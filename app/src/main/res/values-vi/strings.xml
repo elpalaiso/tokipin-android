@@ -103,6 +103,16 @@
     <string name="onboarding_emoji_tool">Chạm vào biểu tượng emoji.</string>
     <string name="onboarding_add_time">Chọn giờ rồi chạm dấu +.</string>
     <string name="onboarding_replay_explore">Xem lại cách xem ghi chú</string>
+    <string name="settings_import">Nhập ghi chú</string>
+    <string name="settings_import_body">Chọn tệp JSON đã xuất từ Tokipin.</string>
+    <string name="settings_import_summary">Ghi chú hiện có được giữ nguyên. Chỉ những mục mới được thêm vào.</string>
+    <string name="settings_import_new">Số mục sẽ thêm: %1$d</string>
+    <string name="settings_import_existing">Số mục đã lưu: %1$d</string>
+    <string name="settings_import_drafts">Số mục bỏ qua ở những ngày có bản nháp: %1$d</string>
+    <string name="settings_import_confirm">Nhập</string>
+    <string name="settings_import_done">Số mục đã nhập: %1$d</string>
+    <string name="settings_import_none">Không có mục mới để nhập.</string>
+    <string name="settings_import_invalid">Không thể nhập tệp này. Hãy chọn tệp JSON đã xuất từ Tokipin.</string>
     <string name="cd_tool_word">Nhập từ</string>
     <string name="cd_tool_emoji">Nhập emoji</string>
     <string name="cd_tool_place">Nhập địa điểm</string>

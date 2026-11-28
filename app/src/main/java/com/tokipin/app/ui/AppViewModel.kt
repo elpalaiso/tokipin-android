@@ -16,7 +16,11 @@ import com.tokipin.app.data.Commit
 import com.tokipin.app.data.DraftRules
 import com.tokipin.app.rules.Level
 import com.tokipin.app.data.Journal
+import com.tokipin.app.data.RecordImport
 import com.tokipin.app.data.JournalStore
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.Dispatchers
@@ -46,6 +50,12 @@ class AppViewModel private constructor(
     var usagePromptOpen by mutableStateOf(false); private set
     var usageEnabled by mutableStateOf(usage?.enabled == true); private set
     private var savingDraft = false
+    private val journalWriter = Mutex()
+    private var importFile: RecordImport? = null
+    private var importReader: Job? = null
+    internal var importCounts by mutableStateOf<RecordImport.Counts?>(null); private set
+    var importReading by mutableStateOf(false); private set
+    var importWriting by mutableStateOf(false); private set
 
     fun usagePromptPresented() { usage?.markPresented() }
 
@@ -192,7 +202,7 @@ class AppViewModel private constructor(
             }
             store.hasLaunchedBefore = true
             usagePromptOpen = shouldOfferUsage
-            selectedDate = journal.recordedDates().firstOrNull() ?: com.tokipin.app.rules.AppClock.today()
+            selectedDate = latestSelectableDate()
             recordedMonth = listedMonth(YearMonth.from(selectedDate))
             when {
                 draft?.hasContent == true -> screen = Screen.Editor
@@ -431,16 +441,20 @@ class AppViewModel private constructor(
         // Removing entries alone is a deletion. Undoing edits back to their original values is a no-op.
         val retained = d.items.mapTo(HashSet()) { it.id }
         val countSave = usageEnabled && d.items.isNotEmpty() && before.filter { it.id in retained } != d.items
-        val next = journal.withDay(d.localDate, d.items)
         savingDraft = true
         viewModelScope.launch {
-            val result = runCatching { store?.saveJournal(next) }
+            val result = runCatching {
+                journalWriter.withLock {
+                    val next = journal.withDay(d.localDate, d.items)
+                    store?.saveJournal(next)
+                    journal = next
+                }
+            }
             savingDraft = false
             if (result.isFailure) {
                 saveFailed = true
                 return@launch
             }
-            journal = next
             if (countSave) usage?.recordSaved()
             closeEditor(d.localDate, keepDraft = false, saved = true)
         }
@@ -785,9 +799,9 @@ class AppViewModel private constructor(
 
     fun deleteSavedItem(date: LocalDate, entry: Entry) {
         val before = journal.itemsOn(date)
-        persistJournal(journal.withDay(date, before.filterNot { it.id == entry.id })) {
+        persistJournal({ current -> current.withDay(date, current.itemsOn(date).filterNot { it.id == entry.id }) }) {
             offerUndo(res.getString(R.string.editor_item_deleted)) {
-                persistJournal(journal.withDay(date, before))
+                persistJournal({ it.withDay(date, before) })
             }
         }
     }
@@ -795,17 +809,22 @@ class AppViewModel private constructor(
     fun deleteDay(date: LocalDate) {
         val before = journal.itemsOn(date)
         if (before.isEmpty()) return
-        persistJournal(journal.withDay(date, emptyList())) {
+        persistJournal({ it.withDay(date, emptyList()) }) {
             offerUndo(res.getQuantityString(R.plurals.day_deleted, before.size, before.size)) {
-                persistJournal(journal.withDay(date, before))
+                persistJournal({ it.withDay(date, before) })
             }
         }
     }
 
-    private fun persistJournal(next: Journal, then: () -> Unit = {}) {
+    private fun persistJournal(update: (Journal) -> Journal, then: () -> Unit = {}) {
         viewModelScope.launch {
-            if (runCatching { store?.saveJournal(next) }.isSuccess) {
-                journal = next
+            if (runCatching {
+                journalWriter.withLock {
+                    val next = update(journal)
+                    store?.saveJournal(next)
+                    journal = next
+                }
+            }.isSuccess) {
                 reconcileRecorded()
                 then()
             } else {
@@ -864,7 +883,9 @@ class AppViewModel private constructor(
 
     fun openSettings() { settingsOpen = true }
     fun closeSettings() {
+        if (importWriting) return
         replayJob?.cancel()
+        cancelImport()
         settingsOpen = false
     }
     fun openPolicy(p: Policy?) { policy = p }
@@ -913,7 +934,7 @@ class AppViewModel private constructor(
     fun clearAllRecords() = replaceAll(Journal(), R.string.debug_cleared)
 
     private fun replaceAll(next: Journal, message: Int) {
-        persistJournal(next) {
+        persistJournal({ next }) {
             draft = null
             keptDrafts = emptyMap()
             persistDraft()
@@ -924,6 +945,104 @@ class AppViewModel private constructor(
             recordedMonth = listedMonth(visibleMonth)
             entry = ListEntry.Anchor(null)
             focusRequest++
+        }
+    }
+
+    /** The file is read into a validated preview; neither cancellation nor a broken file writes anything. */
+    fun previewImport(uri: Uri) {
+        if (tour != null || store == null || !settingsOpen || importWriting) return
+        cancelImport()
+        val resolver = getApplication<Application>().contentResolver
+        importReading = true
+        importReader = viewModelScope.launch {
+            try {
+                val file = withContext(Dispatchers.IO) {
+                    requireNotNull(resolver.openInputStream(uri)).use(RecordImport::read)
+                }
+                val merge = currentImport(file)
+                importFile = file
+                importCounts = merge.counts
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: OutOfMemoryError) {
+                transientMessage = res.getString(R.string.settings_import_invalid)
+            } catch (_: Exception) {
+                transientMessage = res.getString(R.string.settings_import_invalid)
+            } finally {
+                if (importReader == coroutineContext[Job]) importReading = false
+            }
+        }
+    }
+
+    private fun latestSelectableDate(): LocalDate = journal.recordedDates().firstOrNull(range::canWrite) ?: today
+
+    private fun importDraftDates(): Set<String> {
+        val active = draft?.takeIf { it.hasContent }
+        return if (active == null) keptDrafts.keys else keptDrafts.keys + active.date
+    }
+
+    /** A file provider or a large preview can finish after another window action. Use a fresh snapshot. */
+    private suspend fun currentImport(file: RecordImport): RecordImport.Merge {
+        while (true) {
+            val local = journal
+            val drafts = importDraftDates()
+            val merge = withContext(Dispatchers.Default) { file.merge(local, drafts) }
+            if (local === journal && drafts == importDraftDates()) return merge
+        }
+    }
+
+    fun cancelImport() {
+        if (importWriting) return
+        importReader?.cancel()
+        importReader = null
+        importReading = false
+        importFile = null
+        importCounts = null
+    }
+
+    fun confirmImport() {
+        val file = importFile ?: return
+        val store = store ?: return
+        if (!settingsOpen || tour != null || importWriting || importCounts?.added == 0) return
+        importWriting = true
+        viewModelScope.launch {
+            try {
+                journalWriter.withLock {
+                    val wasEmpty = journal.isEmpty
+                    val merge = currentImport(file)
+                    if (merge.counts != importCounts) {
+                        importCounts = merge.counts
+                        return@withLock
+                    }
+                    store.saveJournal(merge.journal)
+                    journal = merge.journal
+                    val active = draft
+                    if (active != null && !active.hasContent && active.items != journal.itemsOn(active.localDate)) {
+                        draft = active.copy(items = journal.itemsOn(active.localDate))
+                        persistDraft()
+                    }
+                    clearUndo()
+                    if (wasEmpty) {
+                        selectedDate = latestSelectableDate()
+                        visibleMonth = YearMonth.from(selectedDate)
+                        recordedMonth = listedMonth(visibleMonth)
+                        entry = ListEntry.Anchor(null)
+                        focusRequest++
+                    }
+                    reconcileRecorded()
+                    importCounts = null
+                    importFile = null
+                    transientMessage = res.getString(R.string.settings_import_done, merge.counts.added)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: OutOfMemoryError) {
+                transientMessage = res.getString(R.string.settings_import_invalid)
+            } catch (_: Exception) {
+                transientMessage = res.getString(R.string.editor_save_failed).lineSequence().first()
+            } finally {
+                importWriting = false
+            }
         }
     }
 

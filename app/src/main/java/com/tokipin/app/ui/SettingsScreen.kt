@@ -18,12 +18,14 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Switch
@@ -67,6 +69,10 @@ fun SettingsSheet(vm: AppViewModel) {
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) vm.export(uri)
     }
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) vm.previewImport(uri)
+    }
+    val canImport = vm.tour == null && !vm.importReading && !vm.importWriting
     val canExport = vm.tour == null && !vm.journal.isEmpty
     val (sheetWidth, sheetPlace) = rememberSheetPlacement()
     ModalBottomSheet(
@@ -113,6 +119,26 @@ fun SettingsSheet(vm: AppViewModel) {
                     TkIcon(R.drawable.ic_download, size = 20.dp, tint = if (canExport) Tk.Primary else Tk.Muted)
                 }
                 HorizontalDivider(color = Tk.Divider, modifier = Modifier.padding(horizontal = 16.dp))
+                if (vm.tour == null) {
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 64.dp)
+                            .clickable(enabled = canImport, role = Role.Button) {
+                                // Some document providers label exported .json files as generic data.
+                                importLauncher.launch(arrayOf("*/*"))
+                            }
+                            .testTag("importRecords")
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(R.string.settings_import), style = TkType.body)
+                            Text(stringResource(R.string.settings_import_body), style = TkType.small)
+                        }
+                        if (vm.importReading) CircularProgressIndicator(modifier = Modifier.size(20.dp))
+                        else TkIcon(R.drawable.ic_upload, size = 20.dp)
+                    }
+                    HorizontalDivider(color = Tk.Divider, modifier = Modifier.padding(horizontal = 16.dp))
+                }
                 // Available with or without records.
                 Row(
                     Modifier.fillMaxWidth().heightIn(min = 56.dp)
@@ -150,6 +176,34 @@ fun SettingsSheet(vm: AppViewModel) {
                 LinkRow(stringResource(R.string.terms)) { vm.openPolicy(Policy.TERMS) }
             }
         }
+    }
+    vm.importCounts?.let { counts ->
+        AlertDialog(
+            onDismissRequest = vm::cancelImport,
+            title = { Text(stringResource(R.string.settings_import)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(if (counts.added == 0) R.string.settings_import_none else R.string.settings_import_summary))
+                    Text(stringResource(R.string.settings_import_new, counts.added))
+                    Text(stringResource(R.string.settings_import_existing, counts.existing))
+                    Text(stringResource(R.string.settings_import_drafts, counts.drafted))
+                }
+            },
+            confirmButton = {
+                if (counts.added > 0) {
+                    TextButton(onClick = vm::confirmImport, enabled = !vm.importWriting) {
+                        Text(stringResource(R.string.settings_import_confirm))
+                    }
+                } else {
+                    TextButton(onClick = vm::cancelImport) { Text(stringResource(R.string.cd_close)) }
+                }
+            },
+            dismissButton = {
+                if (counts.added > 0) {
+                    TextButton(onClick = vm::cancelImport, enabled = !vm.importWriting) { Text(stringResource(R.string.cancel)) }
+                }
+            },
+        )
     }
     if (confirmRangeSamples && com.tokipin.app.data.SampleData.AVAILABLE) {
         AlertDialog(

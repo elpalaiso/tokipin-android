@@ -83,6 +83,8 @@ Stored at `files/tokipin/records.json` (atomic writes) with the draft in `files/
 }
 ```
 
+Settings → Import notes opens the system file picker for a Tokipin version-1 JSON export from Android, iOS, or the web. The preview counts new items, existing UUIDs, and items on days with unsaved drafts. Confirmation appends new items in file order and keeps existing items and drafts. Cancel, invalid files, and repeated imports leave the saved journal intact. The shared interoperability example is in [interop-v1.json](app/src/test/resources/interop-v1.json).
+
 Records are included in Android Auto Backup and device transfer (`res/xml/data_extraction_rules.xml`).
 
 ## Brand

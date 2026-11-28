@@ -103,6 +103,16 @@
     <string name="onboarding_emoji_tool">Ketuk ikon emoji.</string>
     <string name="onboarding_add_time">Pilih waktu, lalu ketuk +.</string>
     <string name="onboarding_replay_explore">Ulangi panduan melihat catatan</string>
+    <string name="settings_import">Impor catatan</string>
+    <string name="settings_import_body">Pilih file JSON yang diekspor dari Tokipin.</string>
+    <string name="settings_import_summary">Catatan yang sudah ada tetap tersimpan. Hanya item baru yang ditambahkan.</string>
+    <string name="settings_import_new">Item yang akan ditambahkan: %1$d</string>
+    <string name="settings_import_existing">Item yang sudah tersimpan: %1$d</string>
+    <string name="settings_import_drafts">Item yang dilewati pada hari dengan draf: %1$d</string>
+    <string name="settings_import_confirm">Impor</string>
+    <string name="settings_import_done">Item yang diimpor: %1$d</string>
+    <string name="settings_import_none">Tidak ada item baru untuk diimpor.</string>
+    <string name="settings_import_invalid">File ini tidak dapat diimpor. Pilih file JSON yang diekspor dari Tokipin.</string>
     <string name="cd_tool_word">Masukkan kata</string>
     <string name="cd_tool_emoji">Masukkan emoji</string>
     <string name="cd_tool_place">Masukkan tempat</string>
