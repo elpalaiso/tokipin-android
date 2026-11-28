@@ -504,7 +504,11 @@ private fun TrackScroll(vm: AppViewModel, level: Level, state: LazyListState, an
         placed = vm.focusRequest
         val saved = vm.savedScroll(level)
         val entry = vm.entry
-        if (entry is AppViewModel.ListEntry.Restore && saved != null) state.scrollToItem(saved.index, saved.offset)
+        // The same request already placed by the list this one replaces: the layout changed (one
+        // column ↔ two panes builds the calendar anew), so it picks up where that list was (§5).
+        val layoutChange = vm.placedRequest(level) == vm.focusRequest
+        vm.markPlaced(level, vm.focusRequest)
+        if ((layoutChange || entry is AppViewModel.ListEntry.Restore) && saved != null) state.scrollToItem(saved.index, saved.offset)
         else anchor((entry as? AppViewModel.ListEntry.Anchor)?.y)
     }
     // Two panes: following the day pane moves this list only as far as needed (§4, 7efb087) —

@@ -13,6 +13,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.text.TextRange
@@ -227,5 +228,24 @@ class PaneDeviceTest {
             visible = androidx.core.view.ViewCompat.getRootWindowInsets(it.window.decorView)?.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime()) == true
         }
         return visible
+    }
+
+    /** §5: the calendar's scroll position survives two panes → one column → two panes. */
+    @Test fun monthScrollSurvivesOneColumnAndBack() {
+        vm { it.changeLevel(Level.MONTH) }
+        compose.waitUntil(3_000) { existsIn("calendarPane", "level_MONTH") }
+        compose.onNode(inPane("calendarPane", hasTestTag("calendarList"))).performScrollToNode(hasTestTag("month_2025-12"))
+        compose.waitForIdle()
+        try {
+            shell("wm size 1000x1600")
+            compose.waitUntil(5_000) { !exists("calendarPane") }
+            compose.waitUntil(3_000) { exists("month_2025-12") }
+        } finally {
+            shell("wm size reset")
+        }
+        compose.waitUntil(5_000) { exists("calendarPane") }
+        compose.waitForIdle()
+        assertTrue("the month list kept its place instead of going back to the selected date",
+            compose.onAllNodes(inPane("calendarPane", hasTestTag("month_2025-12"))).fetchSemanticsNodes().isNotEmpty())
     }
 }
