@@ -103,6 +103,16 @@
     <string name="onboarding_emoji_tool">Tap the emoji button.</string>
     <string name="onboarding_add_time">Choose a time, then tap +.</string>
     <string name="onboarding_replay_explore">Show browsing tips again</string>
+    <string name="settings_import">Import notes</string>
+    <string name="settings_import_body">Choose a JSON file exported from Tokipin.</string>
+    <string name="settings_import_summary">Your existing notes are kept. Only new items are added.</string>
+    <string name="settings_import_new">Items to add: %1$d</string>
+    <string name="settings_import_existing">Items already saved: %1$d</string>
+    <string name="settings_import_drafts">Items skipped on days with drafts: %1$d</string>
+    <string name="settings_import_confirm">Import</string>
+    <string name="settings_import_done">Items imported: %1$d</string>
+    <string name="settings_import_none">There are no new items to import.</string>
+    <string name="settings_import_invalid">This file could not be imported. Choose a JSON file exported from Tokipin.</string>
     <string name="cd_tool_word">Enter a word</string>
     <string name="cd_tool_emoji">Enter an emoji</string>
     <string name="cd_tool_place">Enter a place</string>

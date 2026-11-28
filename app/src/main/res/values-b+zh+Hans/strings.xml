@@ -103,6 +103,16 @@
     <string name="onboarding_emoji_tool">轻点表情符号图标。</string>
     <string name="onboarding_add_time">选好时间，再轻点加号。</string>
     <string name="onboarding_replay_explore">重看浏览指引</string>
+    <string name="settings_import">导入记录</string>
+    <string name="settings_import_body">选择从 Tokipin 导出的 JSON 文件。</string>
+    <string name="settings_import_summary">保留现有记录，只添加新条目。</string>
+    <string name="settings_import_new">待添加的条目：%1$d</string>
+    <string name="settings_import_existing">已保存的条目：%1$d</string>
+    <string name="settings_import_drafts">因当日有草稿而跳过的条目：%1$d</string>
+    <string name="settings_import_confirm">导入</string>
+    <string name="settings_import_done">已导入的条目：%1$d</string>
+    <string name="settings_import_none">没有可导入的新条目。</string>
+    <string name="settings_import_invalid">无法导入此文件。请选择从 Tokipin 导出的 JSON 文件。</string>
     <string name="cd_tool_word">输入词语</string>
     <string name="cd_tool_emoji">输入表情符号</string>
     <string name="cd_tool_place">输入地点</string>

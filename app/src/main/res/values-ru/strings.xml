@@ -103,6 +103,16 @@
     <string name="onboarding_emoji_tool">Нажмите на значок эмодзи.</string>
     <string name="onboarding_add_time">Выберите время и нажмите +.</string>
     <string name="onboarding_replay_explore">Снова показать, как листать календарь</string>
+    <string name="settings_import">Импортировать записи</string>
+    <string name="settings_import_body">Выберите JSON-файл, экспортированный из Tokipin.</string>
+    <string name="settings_import_summary">Существующие записи сохранятся. Будут добавлены только новые элементы.</string>
+    <string name="settings_import_new">Новых элементов: %1$d</string>
+    <string name="settings_import_existing">Уже сохранено: %1$d</string>
+    <string name="settings_import_drafts">Пропущено за дни с черновиками: %1$d</string>
+    <string name="settings_import_confirm">Импортировать</string>
+    <string name="settings_import_done">Импортировано элементов: %1$d</string>
+    <string name="settings_import_none">Новых элементов для импорта нет.</string>
+    <string name="settings_import_invalid">Не удалось импортировать файл. Выберите JSON-файл, экспортированный из Tokipin.</string>
     <string name="cd_tool_word">Ввести слово</string>
     <string name="cd_tool_emoji">Ввести эмодзи</string>
     <string name="cd_tool_place">Ввести место</string>

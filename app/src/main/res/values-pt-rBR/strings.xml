@@ -103,6 +103,16 @@
     <string name="onboarding_emoji_tool">Toque no botão de emoji.</string>
     <string name="onboarding_add_time">Escolha um horário e toque em +.</string>
     <string name="onboarding_replay_explore">Rever como explorar o calendário</string>
+    <string name="settings_import">Importar anotações</string>
+    <string name="settings_import_body">Escolha um arquivo JSON exportado pelo Tokipin.</string>
+    <string name="settings_import_summary">Suas anotações serão mantidas. Só os itens novos serão adicionados.</string>
+    <string name="settings_import_new">Itens a adicionar: %1$d</string>
+    <string name="settings_import_existing">Itens já salvos: %1$d</string>
+    <string name="settings_import_drafts">Itens ignorados em dias com rascunhos: %1$d</string>
+    <string name="settings_import_confirm">Importar</string>
+    <string name="settings_import_done">Itens importados: %1$d</string>
+    <string name="settings_import_none">Não há itens novos para importar.</string>
+    <string name="settings_import_invalid">Não foi possível importar este arquivo. Escolha um arquivo JSON exportado pelo Tokipin.</string>
     <string name="cd_tool_word">Digitar uma palavra</string>
     <string name="cd_tool_emoji">Inserir um emoji</string>
     <string name="cd_tool_place">Digitar um lugar</string>

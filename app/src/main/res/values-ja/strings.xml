@@ -103,6 +103,16 @@
     <string name="onboarding_emoji_tool">絵文字のアイコンをタップ。</string>
     <string name="onboarding_add_time">時刻を選んで、＋をタップ。</string>
     <string name="onboarding_replay_explore">閲覧ガイドをもう一度見る</string>
+    <string name="settings_import">記録を読み込む</string>
+    <string name="settings_import_body">Tokipinから書き出したJSONファイルを選びます。</string>
+    <string name="settings_import_summary">今ある記録を残し、新しい項目だけを追加します。</string>
+    <string name="settings_import_new">追加する項目：%1$d件</string>
+    <string name="settings_import_existing">保存済みの項目：%1$d件</string>
+    <string name="settings_import_drafts">下書きのある日でスキップした項目：%1$d件</string>
+    <string name="settings_import_confirm">読み込む</string>
+    <string name="settings_import_done">読み込んだ項目：%1$d件</string>
+    <string name="settings_import_none">新しく読み込める項目はありません。</string>
+    <string name="settings_import_invalid">このファイルを読み込めません。Tokipinから書き出したJSONファイルを選んでください。</string>
     <string name="cd_tool_word">ことばを入力</string>
     <string name="cd_tool_emoji">絵文字を入力</string>
     <string name="cd_tool_place">場所を入力</string>

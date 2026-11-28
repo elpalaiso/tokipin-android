@@ -103,6 +103,16 @@
     <string name="onboarding_emoji_tool">इमोजी का निशान टैप करें।</string>
     <string name="onboarding_add_time">समय चुनें, फिर + टैप करें।</string>
     <string name="onboarding_replay_explore">नोट देखने का तरीका फिर देखें</string>
+    <string name="settings_import">नोट इम्पोर्ट करें</string>
+    <string name="settings_import_body">Tokipin से एक्सपोर्ट की गई JSON फ़ाइल चुनें।</string>
+    <string name="settings_import_summary">आपके मौजूदा नोट बने रहेंगे। सिर्फ़ नए आइटम जोड़े जाएँगे।</string>
+    <string name="settings_import_new">जोड़े जाने वाले आइटम: %1$d</string>
+    <string name="settings_import_existing">पहले से सेव किए गए आइटम: %1$d</string>
+    <string name="settings_import_drafts">ड्राफ़्ट वाले दिनों के छोड़े गए आइटम: %1$d</string>
+    <string name="settings_import_confirm">इम्पोर्ट करें</string>
+    <string name="settings_import_done">इम्पोर्ट किए गए आइटम: %1$d</string>
+    <string name="settings_import_none">इम्पोर्ट करने के लिए कोई नया आइटम नहीं है।</string>
+    <string name="settings_import_invalid">यह फ़ाइल इम्पोर्ट नहीं हो सकी। Tokipin से एक्सपोर्ट की गई JSON फ़ाइल चुनें।</string>
     <string name="cd_tool_word">शब्द दर्ज करें</string>
     <string name="cd_tool_emoji">इमोजी दर्ज करें</string>
     <string name="cd_tool_place">जगह दर्ज करें</string>

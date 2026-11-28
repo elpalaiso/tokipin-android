@@ -103,6 +103,16 @@
     <string name="onboarding_emoji_tool">แตะไอคอนอีโมจิ</string>
     <string name="onboarding_add_time">เลือกเวลาแล้วแตะ +</string>
     <string name="onboarding_replay_explore">ดูวิธีเปิดดูบันทึกอีกครั้ง</string>
+    <string name="settings_import">นำเข้าบันทึก</string>
+    <string name="settings_import_body">เลือกไฟล์ JSON ที่ส่งออกจาก Tokipin</string>
+    <string name="settings_import_summary">บันทึกเดิมจะยังอยู่ ระบบจะเพิ่มเฉพาะรายการใหม่</string>
+    <string name="settings_import_new">รายการที่จะเพิ่ม: %1$d</string>
+    <string name="settings_import_existing">รายการที่บันทึกไว้แล้ว: %1$d</string>
+    <string name="settings_import_drafts">รายการที่ข้ามเพราะวันนั้นมีฉบับร่าง: %1$d</string>
+    <string name="settings_import_confirm">นำเข้า</string>
+    <string name="settings_import_done">รายการที่นำเข้า: %1$d</string>
+    <string name="settings_import_none">ไม่มีรายการใหม่ให้นำเข้า</string>
+    <string name="settings_import_invalid">ไม่สามารถนำเข้าไฟล์นี้ได้ โปรดเลือกไฟล์ JSON ที่ส่งออกจาก Tokipin</string>
     <string name="cd_tool_word">ป้อนคำ</string>
     <string name="cd_tool_emoji">ป้อนอีโมจิ</string>
     <string name="cd_tool_place">ป้อนสถานที่</string>

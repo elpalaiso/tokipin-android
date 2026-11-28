@@ -103,6 +103,16 @@
     <string name="onboarding_emoji_tool">Emoji simgesine dokun.</string>
     <string name="onboarding_add_time">Bir saat seçip + işaretine dokun.</string>
     <string name="onboarding_replay_explore">Takvim rehberini yeniden aç</string>
+    <string name="settings_import">Notları içe aktar</string>
+    <string name="settings_import_body">Tokipin’den dışa aktarılan bir JSON dosyası seçin.</string>
+    <string name="settings_import_summary">Mevcut notlarınız korunur. Yalnızca yeni öğeler eklenir.</string>
+    <string name="settings_import_new">Eklenecek öğe sayısı: %1$d</string>
+    <string name="settings_import_existing">Kayıtlı öğe sayısı: %1$d</string>
+    <string name="settings_import_drafts">Taslak bulunan günlerde atlanan öğe sayısı: %1$d</string>
+    <string name="settings_import_confirm">İçe aktar</string>
+    <string name="settings_import_done">İçe aktarılan öğe sayısı: %1$d</string>
+    <string name="settings_import_none">İçe aktarılacak yeni öğe yok.</string>
+    <string name="settings_import_invalid">Bu dosya içe aktarılamadı. Tokipin’den dışa aktarılan bir JSON dosyası seçin.</string>
     <string name="cd_tool_word">Kelime yaz</string>
     <string name="cd_tool_emoji">Emoji gir</string>
     <string name="cd_tool_place">Yer adı yaz</string>

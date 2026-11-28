@@ -85,6 +85,16 @@
     <!-- 설정 -->
     <string name="settings_haptics">진동</string>
     <string name="settings_haptics_body">날짜를 넘기거나 보기를 바꿀 때 가볍게 진동해요.</string>
+    <string name="settings_import">기록 가져오기</string>
+    <string name="settings_import_body">토키핀에서 내보낸 JSON 파일을 선택해요.</string>
+    <string name="settings_import_summary">기존 기록을 유지하고 새 조각만 추가해요.</string>
+    <string name="settings_import_new">추가할 조각: %1$d</string>
+    <string name="settings_import_existing">이미 있는 조각: %1$d</string>
+    <string name="settings_import_drafts">초안이 있어 건너뛴 조각: %1$d</string>
+    <string name="settings_import_confirm">가져오기</string>
+    <string name="settings_import_done">가져온 조각: %1$d</string>
+    <string name="settings_import_none">새로 가져올 조각이 없어요.</string>
+    <string name="settings_import_invalid">이 파일을 가져올 수 없어요. 토키핀에서 내보낸 JSON 파일을 선택해 주세요.</string>
     <string name="settings_export">기록 내보내기</string>
     <string name="settings_export_body">저장한 기록을 JSON 파일로 내려받아요.</string>
     <string name="settings_export_empty">기록을 남기면 내보낼 수 있어요.</string>
