@@ -528,6 +528,11 @@ class AppViewModel private constructor(
     fun rememberScroll(level: Level, pos: ScrollPos) { scrollMemory[level] = pos }
     fun savedScroll(level: Level): ScrollPos? = scrollMemory[level]
 
+    /** The focus request each level's list last placed; a new list seeing the same one replaces it. */
+    private val placedRequests = mutableMapOf<Level, Int>()
+    fun placedRequest(level: Level): Int? = placedRequests[level]
+    fun markPlaced(level: Level, request: Int) { placedRequests[level] = request }
+
     // region Calendar range (Tokipin-Calendar-Range)
 
     /** The device's local date; re-read when the app returns to the foreground. */
