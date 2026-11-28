@@ -124,6 +124,8 @@ fun BrowseScreen(vm: AppViewModel, showUsageHint: Boolean) {
     val scope = rememberCoroutineScope()
     // Open menus survive activity recreation (rotation, fold/unfold, resize; UX v0.4 §5).
     var dayMenuFor by rememberSaveable { mutableStateOf<LocalDate?>(null) }
+    // Right-click menu (v0.4 §6.3): the date or month under the pointer, and where to show it.
+    var contextMenu by remember { mutableStateOf<Pair<Any, Offset>?>(null) }
     val pinchTargets = remember { PinchTargets() }
     // Live pinch: the content scales around the first finger midpoint; on release the next view
     // eases in from that same point (or settles back on cancel).
@@ -207,7 +209,17 @@ fun BrowseScreen(vm: AppViewModel, showUsageHint: Boolean) {
                             targets = pinchTargets,
                             preferred = { vm.selectedDate },
                             listener = listener,
-                        ))
+                        ).ctrlWheelLevels(
+                            // Ctrl + wheel changes the level like a pinch, from the date under the pointer.
+                            level = { if (role == PaneRole.CALENDAR) vm.calendarLevel else vm.level },
+                            targets = pinchTargets,
+                            preferred = { vm.selectedDate },
+                        ) { next, target -> haptics.commitIf(vm.pinchTo(next, target, null), NavEvent.LEVEL_COMMIT) })
+                        .onSecondaryClick { position ->
+                            val target: Any? = if (shown == Level.DAILY) vm.selectedDate
+                            else pinchTargets.viewport?.takeIf { it.isAttached }?.localToRoot(position)?.let { pinchTargets.at(it, vm.selectedDate) }
+                            if (target != null) contextMenu = target to position
+                        }
                         .graphicsLayer {
                             scaleX = scale.value; scaleY = scale.value
                             this.alpha = alpha.value
@@ -224,6 +236,9 @@ fun BrowseScreen(vm: AppViewModel, showUsageHint: Boolean) {
                         shown == Level.MONTH -> MonthView(vm)
                         else -> YearView(vm)
                     }
+                    contextMenu?.let { (target, at) ->
+                        ContextMenu(vm, target, at, boxSize.height, onDeleteDay = { dayMenuFor = it }) { contextMenu = null }
+                    }
                 }
             }
         }
@@ -234,7 +249,10 @@ fun BrowseScreen(vm: AppViewModel, showUsageHint: Boolean) {
     dayMenuFor?.let { date ->
         val count = vm.journal.itemsOn(date).size
         if (count == 0) { dayMenuFor = null; return@let }
+        val (sheetWidth, sheetPlace) = rememberSheetPlacement()
         ModalBottomSheet(
+            // Never across a separating fold (v0.4 §6.3).
+            sheetMaxWidth = sheetWidth, modifier = sheetPlace,
             onDismissRequest = { dayMenuFor = null },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
             containerColor = Tk.Sheet,
@@ -262,6 +280,44 @@ fun BrowseScreen(vm: AppViewModel, showUsageHint: Boolean) {
                     contentAlignment = Alignment.Center,
                 ) { Text(stringResource(R.string.cancel), style = TkType.body) }
             }
+        }
+    }
+}
+
+/**
+ * Right-click menu on a date (open it, add or edit its records, delete the day) or, in the year
+ * view, a month (open it). Same actions as tapping, "+"/pencil and the day menu.
+ */
+@Composable
+private fun ContextMenu(vm: AppViewModel, target: Any, at: Offset, boxHeight: Int, onDeleteDay: (LocalDate) -> Unit, dismiss: () -> Unit) {
+    val haptics = LocalHaptics.current
+    val density = LocalDensity.current
+    val offset = with(density) { androidx.compose.ui.unit.DpOffset(at.x.toDp(), (at.y - boxHeight).toDp()) }
+    DropdownMenu(expanded = true, onDismissRequest = dismiss, offset = offset, containerColor = Tk.Sheet, shape = RoundedCornerShape(18.dp)) {
+        when (target) {
+            is LocalDate -> {
+                val count = vm.journal.itemsOn(target).size
+                DropdownMenuItem(
+                    text = { Text(target.fullLabel(), style = TkType.body) },
+                    modifier = Modifier.testTag("contextOpen"),
+                    onClick = { dismiss(); haptics.commitIf(vm.openDay(target), NavEvent.TAP_DATE) },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(if (count > 0) R.string.cd_edit_day else R.string.cd_new_record), style = TkType.body) },
+                    modifier = Modifier.testTag("contextEdit"),
+                    onClick = { dismiss(); vm.openEditor(target, focus = count == 0) },
+                )
+                if (count > 0) DropdownMenuItem(
+                    text = { Text(pluralStringResource(R.plurals.delete_day, count, count), style = TkType.body.copy(color = Tk.DangerText)) },
+                    modifier = Modifier.testTag("contextDelete"),
+                    onClick = { dismiss(); onDeleteDay(target) },
+                )
+            }
+            is YearMonth -> DropdownMenuItem(
+                text = { Text(com.tokipin.app.rules.DateHeaders.month(target), style = TkType.body) },
+                modifier = Modifier.testTag("contextOpen"),
+                onClick = { dismiss(); haptics.commitIf(vm.openMonth(target), NavEvent.LEVEL_COMMIT) },
+            )
         }
     }
 }

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
@@ -27,6 +28,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.window.layout.FoldingFeature
 import androidx.window.layout.WindowInfoTracker
@@ -42,7 +44,7 @@ import kotlinx.coroutines.launch
  */
 @Composable
 fun PaneHost(vm: AppViewModel, single: @Composable () -> Unit, pane: @Composable (PaneRole) -> Unit) {
-    val fold = rememberFold()
+    val fold = LocalWindowFold.current
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val windowWidth = maxWidth.value
         val windowHeight = maxHeight.value
@@ -131,7 +133,7 @@ private fun regionOf(content: Adaptive.Rect, fold: Adaptive.Fold?, width: Float,
 
 /** The window's separating fold in dp window coordinates, or null (flat, no hinge, other windows). */
 @Composable
-private fun rememberFold(): Adaptive.Fold? {
+internal fun rememberFold(): Adaptive.Fold? {
     val context = LocalContext.current
     val activity = remember(context) {
         generateSequence(context) { (it as? android.content.ContextWrapper)?.baseContext }.filterIsInstance<Activity>().firstOrNull()
@@ -193,3 +195,31 @@ fun Modifier.keepFocusAcrossLayouts(focus: androidx.compose.ui.focus.FocusReques
 
 /** How close a lost focus must be to a layout or window change to count as caused by it. */
 private const val FOCUS_RESTORE_WINDOW_MS = 1_000L
+
+
+/** The window's fold (dp window coordinates), provided once at the root for panes and sheets. */
+val LocalWindowFold = androidx.compose.runtime.staticCompositionLocalOf<Adaptive.Fold?> { null }
+
+/**
+ * UX v0.4 §6.3: a bottom sheet never crosses a separating fold. Beside a vertical fold it sits in
+ * one side, at most that side's width: the day pane's side for sheets the day pane opens, the
+ * other side otherwise. Above a horizontal fold it stays below the fold. Returns the sheet's
+ * maximum width and a modifier for its surface.
+ */
+@Composable
+fun rememberSheetPlacement(): Pair<Dp, Modifier> {
+    val fold = LocalWindowFold.current?.takeIf { it.separating } ?: return CONTENT_MAX_WIDTH to Modifier
+    val density = LocalDensity.current
+    val size = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize
+    val width = with(density) { size.width.toDp().value }
+    val height = with(density) { size.height.toDp().value }
+    return if (fold.orientation == Adaptive.FoldOrientation.VERTICAL) {
+        val day = LocalPaneRole.current == PaneRole.DAY
+        val (from, to) = if (day) fold.end to width else 0f to fold.start
+        val sideWidth = minOf(Adaptive.PANE_MAX_WIDTH, to - from)
+        val shift = (from + to) / 2 - width / 2
+        sideWidth.dp to Modifier.offset(x = shift.dp)
+    } else {
+        CONTENT_MAX_WIDTH to Modifier.heightIn(max = (height - fold.end).dp)
+    }
+}

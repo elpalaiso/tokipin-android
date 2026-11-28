@@ -68,7 +68,10 @@ fun SettingsSheet(vm: AppViewModel) {
         if (uri != null) vm.export(uri)
     }
     val canExport = vm.tour == null && !vm.journal.isEmpty
+    val (sheetWidth, sheetPlace) = rememberSheetPlacement()
     ModalBottomSheet(
+        // Never across a separating fold (v0.4 §6.3).
+        sheetMaxWidth = sheetWidth, modifier = sheetPlace,
         onDismissRequest = vm::closeSettings,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = Tk.Sheet,
