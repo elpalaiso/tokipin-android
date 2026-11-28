@@ -462,6 +462,9 @@ private fun TrackScroll(vm: AppViewModel, level: Level, state: LazyListState, an
         val key: Any = if (level == Level.YEAR) YearMonth.from(vm.selectedDate) else vm.selectedDate
         if (targets.isVisible(key)) return@LaunchedEffect
         anchor(null)
+        // The list moved by program, so its scroll collector did not report the month: the title
+        // (the year in view) follows here. Unmoved lists keep theirs.
+        vm.scrolledTo(YearMonth.from(vm.selectedDate))
     }
     DisposableEffect(state) {
         onDispose {

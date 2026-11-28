@@ -209,6 +209,18 @@ class PaneDeviceTest {
         assertEquals(before.top, after.top, 1f)
     }
 
+    /** Review 2: when following moves the month view to another year, the calendar title follows. */
+    @Test fun followingIntoAnotherYearUpdatesTheCalendarTitle() {
+        vm { it.changeLevel(Level.MONTH) }
+        compose.waitUntil(3_000) { existsIn("calendarPane", "level_MONTH") }
+        vm { it.openDay(LocalDate.of(2026, 11, 12)) }
+        compose.waitForIdle()
+        vm { it.selectDay(LocalDate.of(2025, 12, 5)) }
+        compose.waitUntil(3_000) {
+            compose.onAllNodes(inPane("calendarPane", hasTestTag("headerTitle") and hasText("2025"))).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
     private fun imeVisible(): Boolean {
         var visible = false
         scenario!!.onActivity {
