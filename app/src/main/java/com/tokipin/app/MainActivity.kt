@@ -43,6 +43,12 @@ import android.provider.Settings as SystemSettings
 class MainActivity : ComponentActivity() {
     internal val vm: AppViewModel by viewModels()
 
+    private val keyHaptics by lazy { Haptics(window.decorView) { (vm.sample ?: vm).hapticsEnabled } }
+
+    /** Hardware-keyboard shortcuts (UX v0.4 §6.3), before views and text fields see the key. */
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean =
+        com.tokipin.app.ui.Shortcuts.handle(vm.sample ?: vm, keyHaptics, event) || super.dispatchKeyEvent(event)
+
     override fun attachBaseContext(newBase: android.content.Context) {
         super.attachBaseContext(AppLocale.wrap(newBase))
     }
@@ -82,7 +88,9 @@ class MainActivity : ComponentActivity() {
                 androidx.lifecycle.compose.LifecycleResumeEffect(vm) { resumes++; vm.refreshToday(); onPauseOrDispose { } }
                 val timeDisplay = androidx.compose.runtime.remember(resumes) { com.tokipin.app.ui.TimeDisplay.from(context) }
                 val retainedSettings = if (personal.settingsOpen) androidx.compose.runtime.saveable.rememberSaveableStateHolder() else null
+                val fold = com.tokipin.app.ui.rememberFold()
                 CompositionLocalProvider(
+                    com.tokipin.app.ui.LocalWindowFold provides fold,
                     com.tokipin.app.ui.LocalCloseDeveloperReplay provides if (personal.replayingOnboarding) personal::closeDeveloperReplay else null,
                     LocalHaptics provides haptics,
                     com.tokipin.app.ui.LocalReduceMotion provides reduceMotion,

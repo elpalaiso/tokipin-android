@@ -13,6 +13,8 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.pointer.PointerEvent
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.isSecondaryPressed
+import androidx.compose.ui.input.pointer.isCtrlPressed
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
 import com.tokipin.app.rules.Level
@@ -170,3 +172,56 @@ fun Modifier.pinchLevels(
         }
     }
 }
+
+/**
+ * UX v0.4 §6.3: a right click (secondary mouse or trackpad button) at [position] in this element.
+ * The press is consumed so it neither taps nor scrolls what is under it.
+ */
+fun Modifier.onSecondaryClick(onClick: (position: Offset) -> Unit): Modifier = pointerInput(Unit) {
+    awaitPointerEventScope {
+        while (true) {
+            val event = awaitPointerEvent(PointerEventPass.Initial)
+            if (event.type == androidx.compose.ui.input.pointer.PointerEventType.Press && event.buttons.isSecondaryPressed) {
+                event.changes.forEach { it.consume() }
+                onClick(event.changes.first().position)
+            }
+        }
+    }
+}
+
+/**
+ * UX v0.4 §6.3: Ctrl + mouse wheel changes the level like a pinch, one level per wheel gesture
+ * (notches closer than [CTRL_WHEEL_GAP_MS] apart count as one). Wheel up (away) = more detail.
+ * [onLevel] gets the next level and the date or month under the pointer.
+ */
+fun Modifier.ctrlWheelLevels(
+    level: () -> Level,
+    targets: PinchTargets,
+    preferred: () -> Any?,
+    onLevel: (next: Level, target: Any?) -> Unit,
+): Modifier = composed {
+    val holder = remember { arrayOfNulls<LayoutCoordinates>(1) }
+    onGloballyPositioned { holder[0] = it }.pointerInput(Unit) {
+        var lastNotch = 0L
+        awaitPointerEventScope {
+            while (true) {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                if (event.type != androidx.compose.ui.input.pointer.PointerEventType.Scroll || !event.keyboardModifiers.isCtrlPressed) continue
+                val dy = event.changes.sumOf { it.scrollDelta.y.toDouble() }
+                event.changes.forEach { it.consume() }
+                val time = event.changes.first().uptimeMillis
+                val sameGesture = time - lastNotch < CTRL_WHEEL_GAP_MS
+                lastNotch = time
+                if (sameGesture || dy == 0.0) continue
+                val from = level()
+                val next = Level.entries.getOrNull(from.ordinal + if (dy < 0) 1 else -1) ?: continue
+                val local = event.changes.first().position
+                val root = holder[0]?.takeIf { it.isAttached }?.localToRoot(local) ?: local
+                onLevel(next, targets.at(root, preferred()))
+            }
+        }
+    }
+}
+
+/** Wheel notches closer than this belong to one Ctrl+wheel gesture (one level). */
+const val CTRL_WHEEL_GAP_MS = 350L

@@ -113,9 +113,11 @@ internal fun SampleExitSheet(vm: AppViewModel, onStart: () -> Unit) {
     val dismiss = if (finish) tour::explore else tour::cancelOptions
     val keyboard = LocalSoftwareKeyboardController.current
     LaunchedEffect(sheet) { keyboard?.hide() }
+    val (sheetWidth, sheetPlace) = rememberSheetPlacement()
     ModalBottomSheet(onDismissRequest = dismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        // v0.4 §3: the tour's last question stays within the single column's width.
-        containerColor = Tk.Sheet, dragHandle = null, sheetMaxWidth = CONTENT_MAX_WIDTH) {
+        // v0.4 §3: the tour's last question stays within the single column's width, and never
+        // across a separating fold (§6.3).
+        containerColor = Tk.Sheet, dragHandle = null, sheetMaxWidth = sheetWidth, modifier = sheetPlace) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

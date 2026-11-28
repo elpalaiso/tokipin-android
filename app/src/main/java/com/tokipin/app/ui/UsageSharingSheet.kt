@@ -36,7 +36,10 @@ import com.tokipin.app.R
 @Composable
 internal fun UsageSharingSheet(onPresented: () -> Unit, onChoice: (Boolean) -> Unit, onNotNow: () -> Unit) {
     val sheetShape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)
+    val (sheetWidth, sheetPlace) = rememberSheetPlacement()
     ModalBottomSheet(
+        // Never across a separating fold (v0.4 §6.3).
+        sheetMaxWidth = sheetWidth, modifier = sheetPlace,
         onDismissRequest = { onChoice(false) },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = Tk.Sheet,
