@@ -48,30 +48,27 @@ internal fun UsageSharingSheet(onPresented: () -> Unit, onChoice: (Boolean) -> U
     ) {
         LaunchedEffect(Unit) { onPresented() }
         Column(
+            // Figma 561:7878: the question, the body, then two equal glass capsules; 함께하기 in
+            // the confirming sage.
             Modifier.fillMaxWidth().testTag("usageInvitation")
-                .background(Brush.verticalGradient(listOf(Color(0xFF343F39), Color(0xFF28332E))))
-                .border(1.dp, Color(0x995C6A61), sheetShape)
                 .verticalScroll(rememberScrollState())
-                .padding(start = 24.dp, end = 24.dp, top = 10.dp, bottom = 28.dp),
+                .padding(start = 21.dp, end = 21.dp, top = 24.dp, bottom = 28.dp),
         ) {
-            Box(Modifier.align(Alignment.CenterHorizontally).size(40.dp, 4.dp)
-                .background(Color(0xFF8C9A90), RoundedCornerShape(2.dp)))
-            Spacer(Modifier.height(20.dp))
-            Text(stringResource(R.string.usage_prompt), style = TkType.title.copy(fontSize = 23.sp, lineHeight = 33.sp),
+            Text(stringResource(R.string.usage_prompt), style = boldTitle(22.sp, 32.sp),
                 modifier = Modifier.semantics { heading() })
-            Spacer(Modifier.height(12.dp))
-            Text(stringResource(R.string.usage_body), style = TkType.label.copy(fontSize = 15.sp, lineHeight = 23.sp))
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(18.dp))
+            Text(stringResource(R.string.usage_body), style = TkType.label.copy(fontSize = 15.sp, lineHeight = 22.sp, fontWeight = FontWeight.Normal, color = Tk.Primary))
+            Spacer(Modifier.height(30.dp))
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 if (maxWidth < 280.dp || LocalDensity.current.fontScale >= 1.3f) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        ChoiceButton(stringResource(R.string.usage_later), Modifier.fillMaxWidth().testTag("usageLater"), onNotNow)
-                        ChoiceButton(stringResource(R.string.usage_share), Modifier.fillMaxWidth()) { onChoice(true) }
+                        ChoiceButton(stringResource(R.string.usage_later), Modifier.fillMaxWidth().testTag("usageLater"), GlassTokens.cancelText, onNotNow)
+                        ChoiceButton(stringResource(R.string.usage_share), Modifier.fillMaxWidth().testTag("usageShare"), GlassTokens.confirmText) { onChoice(true) }
                     }
                 } else {
-                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        ChoiceButton(stringResource(R.string.usage_later), Modifier.weight(1f).testTag("usageLater"), onNotNow)
-                        ChoiceButton(stringResource(R.string.usage_share), Modifier.weight(1f)) { onChoice(true) }
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        ChoiceButton(stringResource(R.string.usage_later), Modifier.weight(1f).testTag("usageLater"), GlassTokens.cancelText, onNotNow)
+                        ChoiceButton(stringResource(R.string.usage_share), Modifier.weight(1f).testTag("usageShare"), GlassTokens.confirmText) { onChoice(true) }
                     }
                 }
             }
@@ -92,14 +89,6 @@ internal fun UsageLaterHint() {
 }
 
 @Composable
-private fun ChoiceButton(label: String, modifier: Modifier, action: () -> Unit) {
-    val shape = RoundedCornerShape(14.dp)
-    Box(
-        modifier.heightIn(min = 48.dp).clip(shape)
-            .background(Color(0xFF414E46)).border(1.dp, Color(0xFF69766E), shape)
-            .clickable(role = Role.Button, onClick = action).padding(horizontal = 8.dp, vertical = 10.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(label, style = TkType.body.copy(fontWeight = FontWeight.Medium), textAlign = TextAlign.Center)
-    }
+private fun ChoiceButton(label: String, modifier: Modifier, color: Color, action: () -> Unit) {
+    GlassCapsule(label, action, modifier, color = color, horizontalPadding = 8.dp)
 }

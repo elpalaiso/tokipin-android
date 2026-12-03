@@ -801,6 +801,8 @@ class AppViewModel private constructor(
             }
             offerUndo(res.getQuantityString(R.plurals.day_deleted, before.size, before.size)) {
                 persistJournal({ it.withDay(date, before) }) {
+                    // Two panes: the restored card may sit above the calendar pane's reading position.
+                    if (date == selectedDate) followRequest++
                     if (keptBefore != null && keptDrafts[key] == kept) {
                         keptDrafts = keptDrafts + (key to keptBefore)
                         persistDraft()

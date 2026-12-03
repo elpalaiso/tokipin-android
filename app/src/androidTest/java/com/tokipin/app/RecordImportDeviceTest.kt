@@ -6,6 +6,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.net.Uri
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -74,7 +77,9 @@ class RecordImportDeviceTest {
                 compose.onNodeWithText("취소").performClick()
                 assertTrue(runBlocking { JournalStore(context).loadJournal() }.isEmpty)
                 preview()
-                compose.onNodeWithText("가져오기").performClick()
+                // The settings row is also "가져오기" now (Figma 561:7517): press the dialog's button.
+                // The settings sheet is a dialog window too, so leave its row out.
+                compose.onNode(hasText("가져오기") and hasAnyAncestor(isDialog()) and !androidx.compose.ui.test.hasTestTag("importRecords")).performClick()
                 compose.waitUntil(8_000) {
                     var saved = false
                     scenario.onActivity { saved = !it.vm.journal.isEmpty && !it.vm.importWriting }

@@ -164,11 +164,14 @@ fun SearchScreen(vm: AppViewModel) {
     TkBackground {
         Column(Modifier.fillMaxSize().contentColumn().statusBarsPadding().imePadding()) {
             SampleControls(vm)
-            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                RoundIconButton(R.drawable.ic_back, stringResource(R.string.cd_close_search), vm::closeSearch)
+            // Glass ‹ and the field on a glass capsule (the same surface as every other control).
+            Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 16.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                GlassIconButton(R.drawable.ic_back, stringResource(R.string.cd_close_search), vm::closeSearch, Modifier.testTag("closeSearch"))
                 Spacer(Modifier.width(8.dp))
                 Row(
-                    Modifier.weight(1f).height(48.dp).glass(RoundedCornerShape(24.dp)).padding(start = 14.dp, end = 4.dp),
+                    Modifier.weight(1f).height(48.dp)
+                        .glassSurface(if (LocalHighContrast.current) GlassSurface.Opaque else GlassSurface.Normal, CapsuleShape)
+                        .padding(start = 14.dp, end = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     TkIcon(R.drawable.ic_search, size = 18.dp, tint = Tk.Secondary)

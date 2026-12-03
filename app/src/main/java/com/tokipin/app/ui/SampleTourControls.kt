@@ -28,6 +28,8 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
 import com.tokipin.app.R
 import kotlinx.coroutines.delay
 
@@ -37,13 +39,15 @@ private val accent = Color(0xFFD8E6CD)
 private val ink = Color(0xFF203127)
 private val shape = RoundedCornerShape(14.dp)
 
-internal fun Modifier.tourTarget(active: Boolean) = if (active) border(2.dp, accent, shape) else this
+/** The sage ring on the control a hint points at (Figma 561:7745: 2dp, 85 %, radius 15). */
+internal fun Modifier.tourTarget(active: Boolean, ring: androidx.compose.ui.graphics.Shape = RoundedCornerShape(15.dp)) =
+    if (active) border(2.dp, Color(0xD9D7E6C9), ring) else this
 
 @Composable
 internal fun SampleControls(vm: AppViewModel, inline: Boolean = false, onNext: () -> Unit = { vm.tour?.next(vm) }) {
     val tour = vm.tour ?: return
     if (tour.sheet == TourSheet.Invitation || tour.sheet == TourSheet.PreviewUsage) return
-    val rail = if (inline) Modifier else Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp)
+    val rail = if (inline) Modifier else Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp)
     Row(rail.testTag("onboarding"),
         horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
         val close = LocalCloseDeveloperReplay.current
@@ -52,7 +56,7 @@ internal fun SampleControls(vm: AppViewModel, inline: Boolean = false, onNext: (
             Spacer(Modifier.weight(1f))
         }
         if (tour.guided) {
-            if (vm.screen == Screen.Search) RoundIconButton(R.drawable.ic_close, stringResource(R.string.onboarding_dismiss_guide), tour::exitOptions, glass = false)
+            if (vm.screen == Screen.Search) GlassIconButton(R.drawable.ic_close, stringResource(R.string.onboarding_dismiss_guide), tour::exitOptions)
             val screen = vm.screen
             val currentCue = tour.currentCue(vm)
             SampleAction(stringResource(R.string.onboarding_next), {
@@ -61,7 +65,8 @@ internal fun SampleControls(vm: AppViewModel, inline: Boolean = false, onNext: (
             }, Modifier.testTag("sampleNext"), actionLabel = stringResource(R.string.onboarding_run_action))
         } else {
             val replay = if (vm.screen == Screen.Editor) R.string.onboarding_replay_editor else R.string.onboarding_replay_explore
-            RoundIconButton(R.drawable.ic_bubble, stringResource(replay), { tour.replay(vm) }, Modifier.testTag("sampleReplay"), glass = false)
+            GlassIconButton(R.drawable.ic_bubble, stringResource(replay), { tour.replay(vm) }, Modifier.testTag("sampleReplay"))
+            Spacer(Modifier.width(9.dp))
             SampleAction(stringResource(R.string.onboarding_start), tour::invite, Modifier.testTag("sampleEarlyStart"))
         }
     }
@@ -69,20 +74,21 @@ internal fun SampleControls(vm: AppViewModel, inline: Boolean = false, onNext: (
 
 @Composable
 internal fun DeveloperReplayClose(onClose: () -> Unit) {
-    RoundIconButton(R.drawable.ic_close, stringResource(R.string.cd_close), onClose, Modifier.testTag("developerReplayClose"), glass = false)
+    GlassIconButton(R.drawable.ic_close, stringResource(R.string.cd_close), onClose, Modifier.testTag("developerReplayClose"))
 }
 
 @Composable
-internal fun SampleHint(vm: AppViewModel, message: Int, modifier: Modifier = Modifier) {
+internal fun SampleHint(vm: AppViewModel, message: Int, modifier: Modifier = Modifier, inset: androidx.compose.ui.unit.Dp = 18.dp) {
     val tour = vm.tour ?: return
     if (!tour.guided || tour.sheet == TourSheet.Invitation) return
-    Row(modifier.padding(horizontal = 12.dp, vertical = 2.dp).widthIn(max = 380.dp).background(accent, shape).testTag("sampleGuide"),
+    // Figma 561:7732: a light sage bubble (radius 14) with its own 48dp ×.
+    Row(modifier.padding(horizontal = inset, vertical = 2.dp).widthIn(max = 380.dp).heightIn(min = 52.dp).background(accent, shape).testTag("sampleGuide"),
         verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(message), style = TkType.label.copy(color = ink),
-            modifier = Modifier.weight(1f, fill = false).padding(start = 12.dp, top = 7.dp, bottom = 7.dp)
+        Text(stringResource(message), style = TkType.label.copy(color = ink, fontSize = 15.sp, lineHeight = 22.sp, fontWeight = FontWeight.Normal),
+            modifier = Modifier.weight(1f, fill = false).padding(start = 12.dp, top = 8.dp, bottom = 8.dp)
                 .semantics { liveRegion = LiveRegionMode.Polite })
         val close = if (vm.screen == Screen.Editor) R.string.onboarding_dismiss_editor else R.string.onboarding_dismiss_guide
-        RoundIconButton(R.drawable.ic_close, stringResource(close), tour::exitOptions, Modifier.testTag("sampleDismiss"), glass = false, tint = ink)
+        RoundIconButton(R.drawable.ic_close, stringResource(close), tour::exitOptions, Modifier.testTag("sampleDismiss"), glass = false, tint = ink, iconSize = 16.dp)
     }
 }
 
@@ -117,14 +123,17 @@ internal fun SampleExitSheet(vm: AppViewModel, onStart: () -> Unit) {
     ModalBottomSheet(onDismissRequest = dismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         // v0.4 §3: the tour's last question stays within the single column's width, and never
         // across a separating fold (§6.3).
-        containerColor = Tk.Sheet, dragHandle = null, sheetMaxWidth = sheetWidth, modifier = sheetPlace) {
+        containerColor = Tk.Sheet, dragHandle = null, sheetMaxWidth = sheetWidth, modifier = sheetPlace,
+        // Design review 2026-12-03: 내 기록 시작 asks for 시작 alone, so a tap outside or a drag
+        // does not close it. System back still returns to the tour (the platform's way out).
+        sheetGesturesEnabled = !finish,
+        properties = androidx.compose.material3.ModalBottomSheetProperties(shouldDismissOnClickOutside = !finish)) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                val title = if (finish) R.string.onboarding_invitation else if (vm.screen == Screen.Editor) R.string.onboarding_dismiss_editor else R.string.onboarding_dismiss_guide
-                Text(stringResource(title), style = TkType.title, modifier = Modifier.weight(1f).semantics { heading() })
-                RoundIconButton(R.drawable.ic_close, stringResource(R.string.cd_close), dismiss, Modifier.testTag("sampleSheetClose"), glass = false)
-            }
+            // Design review 2026-12-03: neither sheet has an ×. 내 기록 시작 asks only for 시작; the
+            // guide sheet's own 계속 둘러보기 returns to the tour.
+            val title = if (finish) R.string.onboarding_invitation else if (vm.screen == Screen.Editor) R.string.onboarding_dismiss_editor else R.string.onboarding_dismiss_guide
+            Text(stringResource(title), style = TkType.title, modifier = Modifier.padding(top = 6.dp, bottom = 4.dp).semantics { heading() })
             if (!finish) SampleAction(stringResource(R.string.onboarding_keep_exploring), tour::explore, Modifier.fillMaxWidth().testTag("sampleExplore"), primary = false)
             SampleAction(stringResource(R.string.onboarding_start), if (finish) onStart else tour::invite,
                 Modifier.fillMaxWidth().testTag(if (finish) "onboardingStart" else "sampleEarlyStart"))
@@ -132,10 +141,11 @@ internal fun SampleExitSheet(vm: AppViewModel, onStart: () -> Unit) {
     }
 }
 
+/** 다음 · 시작 and the sheet choices: glass capsules (Figma 561:7698 · 561:7783). */
 @Composable
 private fun SampleAction(text: String, click: () -> Unit, modifier: Modifier, primary: Boolean = true, actionLabel: String? = null) {
-    Box(modifier.heightIn(min = 48.dp).clip(shape).background(if (primary) accent else Tk.SheetRow)
-        .clickable(role = Role.Button, onClickLabel = actionLabel, onClick = click).padding(horizontal = 15.dp, vertical = 7.dp), contentAlignment = Alignment.Center) {
-        Text(text, style = TkType.label.copy(color = if (primary) ink else Tk.Primary), textAlign = TextAlign.Center)
-    }
+    GlassCapsule(
+        text, click, modifier, color = if (primary) GlassTokens.onboardingText else GlassTokens.cancelText,
+        horizontalPadding = 20.dp, onClickLabel = actionLabel,
+    )
 }

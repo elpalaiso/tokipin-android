@@ -176,7 +176,8 @@ class UxSpecDeviceTest {
         launch()
         val case = case("calendar.monthOverflow")["expected"]!!.jsonObject
         menu("MONTH")
-        compose.onNode(list).performScrollToNode(hasTestTag("monthLabel_2026-10"))
+        // Bring the month's first week on screen too: its label alone can land on the last row of a short screen.
+        compose.onNode(list).performScrollToNode(hasTestTag("day_2026-10-01"))
         compose.waitForIdle()
         val label = bounds(compose.onNodeWithTag("monthLabel_2026-10"))
         val first = bounds(compose.onNodeWithTag("day_2026-10-01"))
@@ -570,29 +571,32 @@ class UxSpecDeviceTest {
         scenario!!.onActivity { assertTrue("typed text arrived", it.vm.draft!!.raw.isNotEmpty()) }
     }
 
-    /** Figma 267-1270: "진동" with its explanation, toggling the app's haptics, on every device. */
+    /**
+     * Figma 561:7447: "진동" under 사용 환경 (its explanation read by TalkBack), toggling the app's
+     * haptics, on every device. Settings open from their own gear button.
+     */
     @Test fun vibrationRowTogglesHaptics() {
         launch(data = editData)
-        compose.onNodeWithContentDescription("탐색 보기").performClick()
-        compose.onNodeWithText("설정").performClick()
+        compose.onNodeWithTag("openSettings").performClick()
         compose.waitForIdle()
+        compose.onNodeWithText("사용 환경").assertExists()
         compose.onNodeWithText("진동").assertExists()
-        compose.onNodeWithText("날짜를 넘기거나 보기를 바꿀 때 가볍게 진동해요.").assertExists()
+        compose.onNode(hasTestTag("hapticsRow") and hasContentDescription("날짜를 넘기거나 보기를 바꿀 때 가볍게 진동해요.", substring = true)).assertExists()
         compose.onNodeWithTag("hapticsRow").performClick()
         scenario!!.onActivity { assertEquals(false, it.vm.hapticsEnabled) }
         compose.onNodeWithTag("hapticsRow").performClick()
         scenario!!.onActivity { assertEquals(true, it.vm.hapticsEnabled) }
     }
 
-    /** Tokipin에 한마디 (Figma 267-1266): under 기록 내보내기, copy confirms for ~2s, back keeps the sheet. */
+    /** Tokipin에 한마디 (Figma 561:7542): under 도움말 및 정보, copy confirms for ~2s, back keeps the sheet. */
     @Test fun feedbackCopiesTheAddressAndBackReturnsToSettings() {
         launch(data = editData)
-        compose.onNodeWithContentDescription("탐색 보기").performClick()
-        compose.onNodeWithText("설정").performClick()
+        compose.onNodeWithTag("openSettings").performClick()
         compose.waitForIdle()
-        val export = bounds(compose.onNodeWithText("기록 내보내기"))
+        val export = bounds(compose.onNodeWithText("내보내기"))
+        val help = bounds(compose.onNodeWithText("도움말 및 정보"))
         val row = bounds(compose.onNodeWithTag("feedbackRow"))
-        assertTrue("row sits under 기록 내보내기", row.top >= export.bottom)
+        assertTrue("row sits under 도움말 및 정보, after 기록", row.top >= help.bottom && help.top >= export.bottom)
         compose.onNodeWithTag("feedbackRow").performClick()
         compose.onNodeWithTag("feedbackPage").assertExists()
         compose.onNodeWithText("쓰면서 떠오른 생각이 있나요?\n어떤 이야기든 반가워요.").assertExists()
@@ -1026,49 +1030,67 @@ class UxSpecDeviceTest {
         assertTrue("then September (October is empty)", railSelected("2026-09"))
     }
 
-    private fun assertTitleCentred(tag: String, title: String?) {
+    /**
+     * Figma 08 headers: the browse title sits in the ‹ capsule at the start (it is the button back
+     * up), and the editor's date capsule sits on the centre line unless the buttons beside it need
+     * the room, when it moves just clear of them (8dp). Either way no button overlaps it and every
+     * button keeps a 48dp target.
+     */
+    private fun assertHeaderTitle(tag: String, title: String?) {
         val rootW = bounds(compose.onRoot()).width
-        if (title != null) compose.onNode(hasTestTag(tag) and hasText(title, substring = true)).assertExists()
-        assertEquals("$tag on the screen's centre line", rootW / 2, bounds(compose.onNodeWithTag(tag)).center.x, 2f)
-        // No button overlaps the title.
-        val t = bounds(compose.onNodeWithTag(tag))
-        compose.onAllNodes(androidx.compose.ui.test.hasClickAction() and hasAnyAncestor(hasTestTag("topBar") or hasTestTag("editorTopBar")) and !hasTestTag(tag))
-            .fetchSemanticsNodes().forEach { n ->
-                val b = n.boundsInRoot
-                assertTrue("button ${n.config} overlaps $tag", b.right <= t.left || b.left >= t.right || b.bottom <= t.top || b.top >= t.bottom)
-                assertTrue("touch target ≥ 48dp", b.width >= 47.5f * density && b.height >= 47.5f * density)
+        // The browse title is a label inside the merged ‹ capsule; the editor date is the capsule itself.
+        val inner = tag == "headerTitle"
+        if (title != null) compose.onNode(hasTestTag(tag) and hasText(title, substring = true), useUnmergedTree = inner).assertExists()
+        val t = bounds(compose.onNodeWithTag(tag, useUnmergedTree = inner))
+        val buttons = compose.onAllNodes(androidx.compose.ui.test.hasClickAction() and hasAnyAncestor(hasTestTag("topBar") or hasTestTag("editorTopBar")) and !hasTestTag(tag))
+            .fetchSemanticsNodes().map { it.boundsInRoot }
+            .filter { !(it.left <= t.left && it.right >= t.right && it.top <= t.top && it.bottom >= t.bottom) } // the capsule holding the title
+        if (tag == "editorDate") {
+            val gap = buttons.filter { it.top < t.bottom && it.bottom > t.top }
+                .minOfOrNull { minOf(abs(it.left - t.right), abs(t.left - it.right)) } ?: Float.MAX_VALUE
+            assertTrue("$tag on the centre line, or just clear of the buttons",
+                abs(rootW / 2 - t.center.x) <= 2f || gap in (7.5f * density)..(8.5f * density))
+        } else {
+            val capsule = listOf("backButton", "searchReturn").firstNotNullOfOrNull { c ->
+                runCatching { bounds(compose.onNodeWithTag(c)) }.getOrNull()
             }
+            if (capsule != null) assertTrue("$tag inside the ‹ capsule", t.left >= capsule.left && t.right <= capsule.right)
+        }
+        buttons.forEach { b ->
+            assertTrue("a button overlaps $tag", b.right <= t.left || b.left >= t.right || b.bottom <= t.top || b.top >= t.bottom)
+            assertTrue("touch target ≥ 48dp", b.width >= 47.5f * density && b.height >= 47.5f * density)
+        }
     }
 
     private fun walkHeaders() {
         selectDay("2017-05-14")
-        assertTitleCentred("headerTitle", "2017.05")
+        assertHeaderTitle("headerTitle", "2017.05")
         menu("RECORDS")
         showRecordedMonth("2024-01")
-        assertTitleCentred("headerTitle", "2024")
+        assertHeaderTitle("headerTitle", "2024")
         menu("MONTH")
-        assertTitleCentred("headerTitle", null)
+        assertHeaderTitle("headerTitle", null)
         menu("YEAR")
-        compose.onNodeWithTag("headerTitle").assertDoesNotExist()
-        // Day opened from a search result: "검색 결과" on the left, title still centred.
+        compose.onNodeWithTag("headerTitle", useUnmergedTree = true).assertDoesNotExist()
+        // Day opened from a search result: the ‹ capsule goes back to the results.
         scenario!!.onActivity {
             val date = java.time.LocalDate.parse("2023-04-08")
             it.vm.openSearchResult(date, it.vm.journal.itemsOn(date).first())
         }
         compose.waitUntil(3_000) { exists(level("DAILY")) }
         compose.onNodeWithTag("searchReturn").assertExists()
-        assertTitleCentred("headerTitle", "2023.04")
+        assertHeaderTitle("headerTitle", "2023.04")
         scenario!!.onActivity { it.vm.openEditor(java.time.LocalDate.parse("2026-11-25")) }
         compose.waitForIdle()
-        assertTitleCentred("editorDate", "2026.11.25")
+        assertHeaderTitle("editorDate", "2026.11.25")
     }
 
-    @Test fun dateHeadersSitOnTheCentreLine() {
+    @Test fun dateHeadersFollowTheGlassHeader() {
         launchRange()
         walkHeaders()
     }
 
-    @Test fun dateHeadersStayCentredAndClearOfButtonsWithLargeText() {
+    @Test fun dateHeadersStayClearOfButtonsWithLargeText() {
         val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
         val old = ui.executeShellCommand("settings get system font_scale").let { fd ->
             android.os.ParcelFileDescriptor.AutoCloseInputStream(fd).reader().readText().trim()

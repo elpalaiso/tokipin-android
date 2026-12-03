@@ -125,7 +125,15 @@ class SampleCalendarTest {
         compose.onNodeWithTag("sampleExplore").performClick()
         compose.onNodeWithTag("sampleNext").assertDoesNotExist()
         compose.onNodeWithTag("sampleEarlyStart").performClick()
-        compose.onNodeWithTag("sampleSheetClose").performClick()
+        // The invitation has no × and a tap outside leaves it open; back closes it and returns to the tour.
+        compose.onNodeWithTag("onboardingStart").assertIsDisplayed()
+        compose.onAllNodes(androidx.compose.ui.test.isRoot())
+            .filter(androidx.compose.ui.test.hasAnyDescendant(androidx.compose.ui.test.hasTestTag("onboardingStart")))
+            .onFirst().performTouchInput { click(androidx.compose.ui.geometry.Offset(width / 2f, 12f)) }
+        compose.waitForIdle()
+        compose.onNodeWithTag("onboardingStart").assertIsDisplayed()
+        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+        compose.waitForIdle()
         compose.onNodeWithTag("sampleReplay").performClick()
         compose.onNodeWithText(res.getString(R.string.onboarding_day_swipe)).assertIsDisplayed()
         scenario!!.onActivity {
@@ -227,9 +235,18 @@ class SampleCalendarTest {
         launch("sampleNext")
         val res = AppLocale.resources(app)
         compose.onNodeWithContentDescription(res.getString(R.string.kind_time)).performClick()
+        compose.waitForIdle()
         scenario!!.onActivity { it.vm.sample!!.updateRaw("17:35") }
+        compose.waitForIdle()
         compose.onNodeWithTag("sampleNext").performClick()
-        compose.onNodeWithText(res.getString(R.string.onboarding_save_guide)).assertIsDisplayed()
+        val saveGuide = res.getString(R.string.onboarding_save_guide)
+        runCatching { compose.waitUntil(5_000) { compose.onAllNodes(hasText(saveGuide)).fetchSemanticsNodes().isNotEmpty() } }.onFailure {
+            var state = ""
+            scenario!!.onActivity { a -> val d = a.vm.sample!!.draft!!; state = "kind=${d.kind} raw='${d.raw}' items=${d.items.map { i -> i.value }}" }
+            val shown = compose.onAllNodes(hasTestTag("sampleGuide"), useUnmergedTree = true).fetchSemanticsNodes().map { n -> n.config.toString() }
+            throw AssertionError("save guide missing: $state guide=$shown", it)
+        }
+        compose.onNodeWithText(saveGuide).assertIsDisplayed()
         compose.onNodeWithTag("sampleNext").performClick()
         waitFor("level_DAILY")
         scenario!!.onActivity {
@@ -318,6 +335,8 @@ class SampleCalendarTest {
         compose.onNodeWithText(label).performScrollTo().performClick()
         waitFor("sampleNext")
         compose.onNodeWithContentDescription("Enter a word").performTextInput("throwaway")
+        // The replay window may still be settling over settings for a frame or two.
+        compose.waitUntil(8_000) { compose.onAllNodesWithTag("developerReplayClose").fetchSemanticsNodes().size == 1 }
         compose.onNodeWithTag("developerReplayClose").performClick()
         compose.waitUntil(8_000) { compose.onAllNodes(hasText(label)).fetchSemanticsNodes().isNotEmpty() }
         scenario!!.onActivity {

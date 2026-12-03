@@ -186,4 +186,10 @@
     <string name="onboarding_next">ถัดไป</string>
     <string name="onboarding_keep_exploring">สำรวจต่อ</string>
     <string name="debug_replay_onboarding">ลองขั้นตอนแนะนำแอปอีกครั้ง</string>
+    <!-- Figma 561:7447: section titles and the short row labels under 기록. -->
+    <string name="settings_section_general">การใช้งาน</string>
+    <string name="settings_section_records">บันทึก</string>
+    <string name="settings_section_help">ความช่วยเหลือและข้อมูล</string>
+    <string name="settings_export_short">ส่งออก</string>
+    <string name="settings_import_short">นำเข้า</string>
 </resources>
