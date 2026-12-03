@@ -276,7 +276,8 @@ fun BrowseScreen(vm: AppViewModel, showUsageHint: Boolean) {
                 }
                 Box(
                     Modifier.fillMaxWidth().heightIn(min = 52.dp).glass(RoundedCornerShape(14.dp))
-                        .clickable(role = Role.Button) { dayMenuFor = null },
+                        .clickable(role = Role.Button) { dayMenuFor = null }
+                        .testTag("cancelDayDelete"),
                     contentAlignment = Alignment.Center,
                 ) { Text(stringResource(R.string.cancel), style = TkType.body) }
             }
@@ -376,7 +377,7 @@ private fun BrowseTopBar(vm: AppViewModel, role: PaneRole, shown: Level, onDayMe
         },
         trailing = { Row(verticalAlignment = Alignment.CenterVertically) {
         if (shown == Level.DAILY && vm.journal.itemsOn(vm.selectedDate).isNotEmpty()) {
-            RoundIconButton(R.drawable.ic_more, stringResource(R.string.cd_day_menu), onDayMenu, glass = false)
+            RoundIconButton(R.drawable.ic_more, stringResource(R.string.cd_day_menu), onDayMenu, glass = false, modifier = Modifier.testTag("dayMore"))
         }
         // The day pane carries only its date and 더보기; search and views live in the calendar pane.
         if (role != PaneRole.DAY) RoundIconButton(R.drawable.ic_search, stringResource(R.string.cd_search), vm::openSearch, glass = false)

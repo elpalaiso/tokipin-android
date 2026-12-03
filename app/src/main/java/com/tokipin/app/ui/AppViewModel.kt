@@ -281,18 +281,6 @@ class AppViewModel private constructor(
         persistDraft()
     }
 
-    /** Opens an existing day's item straight into edit mode. */
-    fun editSavedItem(date: LocalDate, entry: Entry) {
-        draft = Draft(
-            date = date.toString(), items = journal.itemsOn(date),
-            kind = entry.kind, raw = entry.value, editId = entry.id,
-        )
-        editorAutoFocus = true
-        resetEditorFeedback()
-        screen = Screen.Editor
-        persistDraft()
-    }
-
     /**
      * The editor's date picker confirmed [target] (the draft only; ✓ still saves):
      * - a draft of new fragments moves to [target], after that day's saved fragments (or its kept
@@ -305,21 +293,12 @@ class AppViewModel private constructor(
         if (draft?.editId != null && !commitRaw()) return // finish an edit in progress where it belongs
         val d = draft ?: return
         if (target.toString() == d.date || !range.canWrite(target)) return
-        val saved = journal.itemsOn(d.localDate)
-        val savedIds = saved.map { it.id }.toSet()
         val base = keptDrafts[target.toString()]?.takeIf { it.hasContent }
             ?: Draft(date = target.toString(), items = journal.itemsOn(target))
-        // New fragments (and the value being typed) go to the target day, after what it has.
-        val carried = d.items.filter { it.id !in savedIds && base.items.none { b -> b.id == it.id } }
-        draft = base.copy(
-            items = base.items + carried,
-            raw = if (d.editId == null) d.raw else "", kind = d.kind, editId = null,
-            changed = base.changed || carried.isNotEmpty(),
-        )
         // What was done to the old day's saved fragments stays there as that day's draft.
-        val left = d.copy(items = d.items.filter { it.id in savedIds }, raw = "", editId = null)
-        keptDrafts = keptDrafts - target.toString() - d.date +
-            (if (left.items != saved) mapOf(d.date to left.copy(changed = true)) else emptyMap())
+        val (next, left) = DraftRules.changeDate(d, journal.itemsOn(d.localDate), base)
+        draft = next
+        keptDrafts = keptDrafts - target.toString() - d.date + (left?.let { mapOf(d.date to it) } ?: emptyMap())
         editorMessage = null
         selection = null
         clearUndo()
@@ -802,24 +781,37 @@ class AppViewModel private constructor(
         focusRequest++
     }
 
-    fun deleteSavedItem(date: LocalDate, entry: Entry) {
+    /**
+     * 이날 기록 삭제: every saved fragment of [date] goes. A kept draft of that day stays (it is not
+     * part of the deletion) but loses the deleted fragments, so opening the editor or saving it
+     * later never brings them back. Undo puts the records back, and the draft as it was if it has
+     * not been touched since.
+     */
+    fun deleteDay(date: LocalDate) {
         val before = journal.itemsOn(date)
-        persistJournal({ current -> current.withDay(date, current.itemsOn(date).filterNot { it.id == entry.id }) }) {
-            offerUndo(res.getString(R.string.editor_item_deleted)) {
-                persistJournal({ it.withDay(date, before) })
+        if (before.isEmpty()) return
+        val key = date.toString()
+        persistJournal({ it.withDay(date, emptyList()) }) {
+            val ids = before.mapTo(HashSet()) { it.id }
+            val keptBefore = keptDrafts[key]
+            val kept = keptBefore?.let { DraftRules.withoutSaved(it, ids) }
+            if (keptBefore != null) {
+                keptDrafts = if (kept == null) keptDrafts - key else keptDrafts + (key to kept)
+                persistDraft()
+            }
+            offerUndo(res.getQuantityString(R.plurals.day_deleted, before.size, before.size)) {
+                persistJournal({ it.withDay(date, before) }) {
+                    if (keptBefore != null && keptDrafts[key] == kept) {
+                        keptDrafts = keptDrafts + (key to keptBefore)
+                        persistDraft()
+                    }
+                }
             }
         }
     }
 
-    fun deleteDay(date: LocalDate) {
-        val before = journal.itemsOn(date)
-        if (before.isEmpty()) return
-        persistJournal({ it.withDay(date, emptyList()) }) {
-            offerUndo(res.getQuantityString(R.plurals.day_deleted, before.size, before.size)) {
-                persistJournal({ it.withDay(date, before) })
-            }
-        }
-    }
+    /** Tests: the kept (unsaved) draft of [date], if any. */
+    internal fun keptDraftFor(date: LocalDate): Draft? = keptDrafts[date.toString()]
 
     private fun persistJournal(update: (Journal) -> Journal, then: () -> Unit = {}) {
         viewModelScope.launch {

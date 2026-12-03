@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.platform.testTag
 import com.tokipin.app.R
 import com.tokipin.app.data.EntryKind
 
@@ -120,7 +121,7 @@ fun UndoBar(undo: Undo, modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(undo.message, style = TkType.label.copy(color = Tk.Primary), modifier = Modifier.weight(1f))
-        TextButton(onClick = undo.action) {
+        TextButton(onClick = undo.action, modifier = Modifier.testTag("undoAction")) {
             Text(stringResource(R.string.undo), color = Tk.Focus, fontSize = 14.sp, fontWeight = FontWeight.Medium)
         }
     }

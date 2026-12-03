@@ -334,7 +334,7 @@ private fun EditorHeader(vm: AppViewModel, hasItems: Boolean, compactTour: Boole
     @Composable fun EditorActions() {
         if (hasItems) RoundIconButton(R.drawable.ic_more, stringResource(R.string.cd_select_items), vm::beginSelection)
         RoundIconButton(R.drawable.ic_check, stringResource(R.string.cd_save_record), vm::saveDraft,
-            Modifier.tourTarget(vm.tour?.let { it.guided && it.editorCue(draft) == R.string.onboarding_save_guide } == true))
+            Modifier.testTag("editorSave").tourTarget(vm.tour?.let { it.guided && it.editorCue(draft) == R.string.onboarding_save_guide } == true))
     }
     if (compactTour) {
         // Leave space for the actual composing line above a tall IME on a short screen.

@@ -148,6 +148,52 @@ object DraftRules {
     }
 
     /**
+     * The day's saved fragments [savedIds] were deleted from the calendar (이날 기록 삭제). A kept
+     * draft of that day is not part of the deletion (Figma 04 · 삭제 범위), but it must not bring
+     * the deleted fragments back: they leave the draft, new fragments and the value being typed stay.
+     * An edit of a deleted fragment becomes a new value. Null when nothing is left to keep.
+     */
+    fun withoutSaved(d: Draft, savedIds: Set<String>): Draft? {
+        val items = d.items.filterNot { it.id in savedIds }
+        val editId = d.editId?.takeIf { it !in savedIds }
+        // Whatever is left was never saved, so keeping any of it is a change worth saving.
+        val next = d.copy(items = items, editId = editId, changed = items.isNotEmpty())
+        return next.takeIf { it.hasContent }
+    }
+
+    /**
+     * The editor's date picker moved [d] (no edit in progress) to the day whose working copy is
+     * [base] (its kept draft, or its saved fragments). [saved] are the fragments saved on [d]'s day.
+     * Returns the target's draft and what stays on the old day (null when nothing is left there).
+     * - New fragments of [d] go after the target's fragments, once.
+     * - A value being typed moves along, except when the target already has its own pending value
+     *   or edit: then the moving value is added as a new fragment (if valid) and the target keeps
+     *   its own. An invalid moving value still replaces it, so the person can correct it there.
+     * - With nothing typed, the target keeps its own pending value, tool and edit.
+     */
+    fun changeDate(d: Draft, saved: List<Entry>, base: Draft): Pair<Draft, Draft?> {
+        val savedIds = saved.mapTo(HashSet()) { it.id }
+        val carried = d.items.filter { it.id !in savedIds && base.items.none { b -> b.id == it.id } }
+        val baseHasPending = base.raw.isNotBlank() || base.editId != null
+        var items = base.items + carried
+        var added = false
+        val (raw, kind, editId) = when {
+            d.raw.isBlank() -> if (baseHasPending) Triple(base.raw, base.kind, base.editId) else Triple("", d.kind, null)
+            !baseHasPending -> Triple(d.raw, d.kind, null)
+            else -> when (val value = EntryRules.normalized(d.kind, d.raw)) {
+                null -> Triple(d.raw, d.kind, null)
+                else -> {
+                    if (value.isNotEmpty()) { items = items + Entry(kind = d.kind, value = value); added = true }
+                    Triple(base.raw, base.kind, base.editId)
+                }
+            }
+        }
+        val target = base.copy(items = items, raw = raw, kind = kind, editId = editId, changed = base.changed || carried.isNotEmpty() || added)
+        val left = d.copy(items = d.items.filter { it.id in savedIds }, raw = "", editId = null)
+        return target to (if (left.items != saved) left.copy(changed = true) else null)
+    }
+
+    /**
      * Undo of [remove]: the removed fragments go back at their old positions, and everything done
      * since (edits, reorders, new fragments) is kept as it is now.
      */

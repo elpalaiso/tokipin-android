@@ -33,8 +33,7 @@ class JournalStore(context: Context) {
         decodeJournal(text).warmed()
     }
 
-    internal fun decodeJournal(text: String): Journal =
-        json.decodeFromString(RecordsFile.serializer(), text).toJournal()
+    internal fun decodeJournal(text: String): Journal = decode(text)
 
     suspend fun saveJournal(journal: Journal) = withContext(Dispatchers.IO) {
         journal.warmed() // the indexes the screen will read are built here, not on the main thread
@@ -98,6 +97,10 @@ class JournalStore(context: Context) {
         private const val KEY_LAUNCHED = "launched"
 
         private val exportFormat = Json { prettyPrint = true; encodeDefaults = true }
+        private val readFormat = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+
+        /** Reads records.json (or an export); days without items are dropped. Throws on bad input. */
+        fun decode(text: String): Journal = readFormat.decodeFromString(RecordsFile.serializer(), text).toJournal()
 
         /**
          * The stored file and the export share one schema with the iOS app (see README "Data format"):
