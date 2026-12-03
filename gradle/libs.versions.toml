@@ -6,9 +6,12 @@ agp = "9.2.1"
 kotlin = "2.2.10"
 composeBom = "2026.06.00"
 activity = "1.13.0"
+# Play flags fragment 1.1.0, which Firebase Analytics brings in through play-services-basement
+# (even the newest basement still asks for 1.1.0), so the app requests a current one itself.
+fragment = "1.9.1"
 coreKtx = "1.17.0"
 coreSplashscreen = "1.0.1"
-lifecycle = "2.9.4"
+lifecycle = "2.10.0"
 serialization = "1.8.1"
 junit = "4.13.2"
 androidxTestRunner = "1.6.2"
@@ -24,6 +27,7 @@ window = "1.5.0"
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }
 firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
+androidx-fragment = { module = "androidx.fragment:fragment", version.ref = "fragment" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
 androidx-core-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "coreSplashscreen" }
 androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
