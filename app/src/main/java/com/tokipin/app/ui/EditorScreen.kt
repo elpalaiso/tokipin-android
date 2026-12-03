@@ -323,17 +323,50 @@ fun EditorScreen(vm: AppViewModel, showUsageHint: Boolean) {
 
 }
 
+/**
+ * v0.5 editorHeader (chrome.cjs): back at the leading edge, ⋯ and ✓ at the trailing edge (16dp
+ * insets), and the date capsule centred on the pane, moved toward the back button only as far as
+ * clears ⋯ or ✓ ([com.tokipin.app.rules.Chrome.editorHeader]).
+ */
+@Composable
+private fun EditorTopBar(hasMore: Boolean, back: @Composable () -> Unit, date: @Composable () -> Unit, actions: @Composable () -> Unit) {
+    val chrome = com.tokipin.app.rules.Chrome
+    androidx.compose.ui.layout.Layout(
+        contents = listOf(back, date, actions),
+        modifier = Modifier.fillMaxWidth().testTag("editorTopBar"),
+    ) { (backM, dateM, actionsM), constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val b = backM.first().measure(loose)
+        val a = actionsM.first().measure(loose)
+        val d = dateM.first().measure(loose)
+        val w = constraints.maxWidth
+        val edge = chrome.EDGE_INSET.dp.roundToPx()
+        val spec = chrome.editorHeader(w.toDp().value, hasMore, d.width.toDp().value)
+        // Very large text: a capsule that cannot clear ⋯/✓ even beside the back button gets a row
+        // of its own under them, centred.
+        val oneRow = spec.dateX + spec.dateWidth <= (spec.moreX ?: spec.checkX) + 0.5f
+        val rowH = maxOf(62.dp.roundToPx(), b.height, a.height, if (oneRow) d.height else 0)
+        val h = if (oneRow) rowH else rowH + d.height + 4.dp.roundToPx()
+        layout(w, h) {
+            b.placeRelative(edge, (rowH - b.height) / 2)
+            a.placeRelative(w - edge - a.width, (rowH - a.height) / 2)
+            if (oneRow) d.placeRelative(spec.dateX.dp.roundToPx(), (rowH - d.height) / 2)
+            else d.placeRelative((w - d.width) / 2, rowH)
+        }
+    }
+}
+
 @Composable
 private fun EditorHeader(vm: AppViewModel, hasItems: Boolean, compactTour: Boolean, nextAction: () -> Unit) {
     val draft = vm.draft ?: return
-    // v0.3: the draft's whole date ("2026.11.25 ⌄") on the screen's centre line, one button with
-    // its chevron; choosing a date in the picker moves the draft only, ✓ saves.
+    // v0.5 editorHeader: the draft's whole date ("2026.11.25 ⌄") in a 150dp capsule, one button;
+    // choosing a date in the picker moves the draft only, ✓ saves.
     var picking by rememberSaveable { mutableStateOf(false) }
     val dateLabel = com.tokipin.app.rules.DateHeaders.editor(draft.localDate)
     val spoken = DateWords.spoken(draft.localDate)
     val changeDate = stringResource(R.string.cd_change_date)
-    // Figma 561:7683: glass ‹, the glass date capsule on the centre line, then glass ⋯ (only with
-    // fragments) and ✓, 6dp apart.
+    // Figma 561:7683: glass ‹, the glass date capsule, then glass ⋯ (only with fragments) and ✓,
+    // 8dp apart.
     @Composable fun EditorActions() {
         if (hasItems) GlassIconButton(R.drawable.ic_more, stringResource(R.string.cd_select_items), vm::beginSelection, Modifier.testTag("editorSelect"))
         GlassIconButton(R.drawable.ic_check, stringResource(R.string.cd_save_record), vm::saveDraft,
@@ -346,7 +379,7 @@ private fun EditorHeader(vm: AppViewModel, hasItems: Boolean, compactTour: Boole
     }
     if (compactTour) {
         // Leave space for the actual composing line above a tall IME on a short screen.
-        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp).testTag("editorTopBar"),
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).testTag("editorTopBar"),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             BackButton()
             GlassIconButton(R.drawable.ic_view_month, "$spoken, $changeDate", { picking = true }, Modifier.testTag("editorDate"))
@@ -354,28 +387,28 @@ private fun EditorHeader(vm: AppViewModel, hasItems: Boolean, compactTour: Boole
             EditorActions()
             SampleControls(vm, inline = true, onNext = nextAction)
         }
-    } else CenteredTitleBar(
-        modifier = Modifier.testTag("editorTopBar"),
-        edge = 14.dp,
-        endEdge = 16.dp,
-        leading = { BackButton() },
-        title = {
+    } else EditorTopBar(
+        hasMore = hasItems,
+        back = { BackButton() },
+        date = {
             Row(
                 Modifier
-                    .heightIn(min = 48.dp)
+                    .widthIn(min = com.tokipin.app.rules.Chrome.DATE_CAPSULE_WIDTH.dp)
+                    .heightIn(min = com.tokipin.app.rules.Chrome.DATE_CAPSULE_HEIGHT.dp)
                     .glassButton({ picking = true }, CapsuleShape, onClickLabel = changeDate)
                     .testTag("editorDate")
                     .semantics(mergeDescendants = true) { contentDescription = spoken }
                     .padding(horizontal = 18.dp),
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center,
             ) {
                 Text(dateLabel, style = GlassLabel.copy(color = Tk.Primary), maxLines = 1)
                 Spacer(Modifier.width(6.dp))
                 TkIcon(R.drawable.ic_chevron_down, size = 12.dp, tint = Tk.Secondary)
             }
         },
-        trailing = {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        actions = {
+            Row(horizontalArrangement = Arrangement.spacedBy(com.tokipin.app.rules.Chrome.EDITOR_ACTION_GAP.dp)) {
                 EditorActions()
             }
         },

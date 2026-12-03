@@ -124,16 +124,6 @@ class SampleCalendarTest {
         compose.onNodeWithTag("sampleDismiss").performClick()
         compose.onNodeWithTag("sampleExplore").performClick()
         compose.onNodeWithTag("sampleNext").assertDoesNotExist()
-        compose.onNodeWithTag("sampleEarlyStart").performClick()
-        // The invitation has no × and a tap outside leaves it open; back closes it and returns to the tour.
-        compose.onNodeWithTag("onboardingStart").assertIsDisplayed()
-        compose.onAllNodes(androidx.compose.ui.test.isRoot())
-            .filter(androidx.compose.ui.test.hasAnyDescendant(androidx.compose.ui.test.hasTestTag("onboardingStart")))
-            .onFirst().performTouchInput { click(androidx.compose.ui.geometry.Offset(width / 2f, 12f)) }
-        compose.waitForIdle()
-        compose.onNodeWithTag("onboardingStart").assertIsDisplayed()
-        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
-        compose.waitForIdle()
         compose.onNodeWithTag("sampleReplay").performClick()
         compose.onNodeWithText(res.getString(R.string.onboarding_day_swipe)).assertIsDisplayed()
         scenario!!.onActivity {
@@ -142,6 +132,21 @@ class SampleCalendarTest {
             assertEquals(1, sample.journal.itemsOn(today).count { e -> e.value == "personal-looking practice" })
             assertFalse(it.vm.journal.days.values.flatten().any { e -> e.value.contains("practice") })
         }
+        // v0.5 sheetChrome.startOwnRecords: 내 기록 시작 has only 시작; a tap outside and system back
+        // both leave it open.
+        compose.onNodeWithTag("sampleDismiss").performClick()
+        compose.onNodeWithTag("sampleExplore").performClick()
+        compose.onNodeWithTag("sampleEarlyStart").performClick()
+        compose.onNodeWithTag("onboardingStart").assertIsDisplayed()
+        compose.onNodeWithTag("sampleSheetClose").assertDoesNotExist()
+        compose.onAllNodes(androidx.compose.ui.test.isRoot())
+            .filter(androidx.compose.ui.test.hasAnyDescendant(androidx.compose.ui.test.hasTestTag("onboardingStart")))
+            .onFirst().performTouchInput { click(androidx.compose.ui.geometry.Offset(width / 2f, 12f)) }
+        compose.waitForIdle()
+        compose.onNodeWithTag("onboardingStart").assertIsDisplayed()
+        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+        compose.waitForIdle()
+        compose.onNodeWithTag("onboardingStart").assertIsDisplayed()
         checkPersonalUntouched()
     }
 

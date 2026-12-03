@@ -58,7 +58,7 @@ class UxSpecDeviceTest {
 
     private val spec by lazy {
         Json.parseToJsonElement(
-            InstrumentationRegistry.getInstrumentation().context.assets.open("Tokipin-Native-UX-v0.4.json").reader().readText(),
+            InstrumentationRegistry.getInstrumentation().context.assets.open("Tokipin-Native-UX-v0.5.json").reader().readText(),
         ).jsonObject
     }
     private val swipeSpec get() = spec["swipe"]!!.jsonObject
@@ -1033,8 +1033,8 @@ class UxSpecDeviceTest {
     /**
      * Figma 08 headers: the browse title sits in the ‹ capsule at the start (it is the button back
      * up), and the editor's date capsule sits on the centre line unless the buttons beside it need
-     * the room, when it moves just clear of them (8dp). Either way no button overlaps it and every
-     * button keeps a 48dp target.
+     * the room, when it moves just clear of them (v0.5 editorHeader). Either way no button overlaps
+     * it and every button keeps a 48dp target.
      */
     private fun assertHeaderTitle(tag: String, title: String?) {
         val rootW = bounds(compose.onRoot()).width
@@ -1046,10 +1046,24 @@ class UxSpecDeviceTest {
             .fetchSemanticsNodes().map { it.boundsInRoot }
             .filter { !(it.left <= t.left && it.right >= t.right && it.top <= t.top && it.bottom >= t.bottom) } // the capsule holding the title
         if (tag == "editorDate") {
-            val gap = buttons.filter { it.top < t.bottom && it.bottom > t.top }
-                .minOfOrNull { minOf(abs(it.left - t.right), abs(t.left - it.right)) } ?: Float.MAX_VALUE
-            assertTrue("$tag on the centre line, or just clear of the buttons",
-                abs(rootW / 2 - t.center.x) <= 2f || gap in (7.5f * density)..(8.5f * density))
+            // v0.5 editorHeader: positions from Chrome.editorHeader (the port of chrome.cjs), and on
+            // a 360/390dp phone the shared case itself.
+            val hasMore = compose.onAllNodes(hasTestTag("editorSelect")).fetchSemanticsNodes().isNotEmpty()
+            val chrome = com.tokipin.app.rules.Chrome.editorHeader(rootW / density, hasMore, t.width / density)
+            val check = bounds(compose.onNodeWithTag("editorSave"))
+            assertEquals("✓ x", chrome.checkX * density, check.left, 1.5f)
+            if (hasMore) assertEquals("⋯ x", chrome.moreX!! * density, bounds(compose.onNodeWithTag("editorSelect")).left, 1.5f)
+            assertTrue("date capsule at least 150dp", t.width >= 149.5f * density)
+            if (t.top < check.bottom) assertEquals("$tag x", chrome.dateX * density, t.left, 1.5f)
+            else assertEquals("$tag on its own row, centred", rootW / 2, t.center.x, 1.5f)
+            if (abs(t.width - 150f * density) < 1f) {
+                spec["tests"]!!.jsonArray.map { it.jsonObject }.firstOrNull { it["group"]!!.jsonPrimitive.content == "editorHeader" &&
+                    it["given"]!!.jsonObject["width"]!!.jsonPrimitive.content.toFloat() == rootW / density &&
+                    it["given"]!!.jsonObject["hasSelectableItems"]!!.jsonPrimitive.content.toBoolean() == hasMore }?.let { case ->
+                    val e = case["expected"]!!.jsonObject["dateCapsule"]!!.jsonObject
+                    assertEquals(case["id"]!!.jsonPrimitive.content, e["x"]!!.jsonPrimitive.content.toFloat() * density, t.left, 1.5f)
+                }
+            }
         } else {
             val capsule = listOf("backButton", "searchReturn").firstNotNullOfOrNull { c ->
                 runCatching { bounds(compose.onNodeWithTag(c)) }.getOrNull()

@@ -1,6 +1,7 @@
 package com.tokipin.app
 
 import android.content.Context
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -8,6 +9,7 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ActivityScenario
@@ -57,6 +59,7 @@ class DayDeleteDeviceTest {
     }
 
     @After fun close() {
+        InstrumentationRegistry.getInstrumentation().setInTouchMode(true)
         scenario?.close()
         com.tokipin.app.rules.AppClock.override = null
     }
@@ -81,6 +84,52 @@ class DayDeleteDeviceTest {
         compose.waitUntil(3_000) { exists("deleteDay") }
         compose.onNodeWithTag("deleteDay").performClick()
         compose.waitUntil(3_000) { exists("undoAction") }
+    }
+
+    /** As if a hardware keyboard were in use: no touch mode, so input focus is shown. */
+    private fun keyboardMode() {
+        InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
+        compose.waitForIdle()
+    }
+
+    /** v0.5 deleteDaySheet cases, on the real sheet from either way in. */
+    private fun assertSheetMatches(caseId: String) {
+        val spec = kotlinx.serialization.json.Json.parseToJsonElement(
+            InstrumentationRegistry.getInstrumentation().context.assets.open("Tokipin-Native-UX-v0.5.json").reader().readText(),
+        ).let { it as kotlinx.serialization.json.JsonObject }
+        val case = (spec["tests"] as kotlinx.serialization.json.JsonArray).map { it as kotlinx.serialization.json.JsonObject }
+            .first { (it["id"] as kotlinx.serialization.json.JsonPrimitive).content == caseId }
+        val e = case["expected"] as kotlinx.serialization.json.JsonObject
+        val title = (e["title"] as kotlinx.serialization.json.JsonPrimitive).content
+        compose.waitUntil(3_000) { exists("deleteDay") }
+        assertTrue("title $title", existsText(title))
+        val density = context.resources.displayMetrics.density
+        fun height(tag: String) = compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.height / density
+        assertTrue("delete ≥ 52", height("deleteDay") >= 51.5f)
+        assertTrue("cancel ≥ 48", height("cancelDayDelete") >= 47.5f)
+        assertFalse("no ×", compose.onAllNodes(androidx.compose.ui.test.hasContentDescription("닫기") and
+            androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.isDialog())).fetchSemanticsNodes().isNotEmpty())
+        // Input focus exists with a keyboard (not in touch mode): a stray Enter lands on 취소.
+        compose.waitUntil(3_000) { compose.onNodeWithTag("cancelDayDelete").fetchSemanticsNode().config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Focused) == true }
+    }
+
+    @Test fun theSheetFollowsTheSharedCaseFromTheDayMenu() {
+        launch()
+        openDay()
+        keyboardMode()
+        compose.onNodeWithTag("dayMore").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        assertSheetMatches("deleteDaySheet.fromDayMore")
+    }
+
+    @Test fun theSheetFollowsTheSharedCaseFromARecordedDaysCard() {
+        scenario?.close()
+        dir.resolve("records.json").writeText("""{"version":1,"days":[{"date":"2017-05-14","updatedAt":"2017-05-14T10:00:00Z","items":[${item("word", "봄", "z")}]}]}""")
+        launch()
+        scenario!!.onActivity { it.vm.changeLevel(Level.RECORDS) }
+        compose.waitUntil(3_000) { exists("card_2017-05-14") }
+        keyboardMode()
+        compose.onNodeWithTag("card_2017-05-14").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnLongClick)
+        assertSheetMatches("deleteDaySheet.fromRecordedDayLongPress")
     }
 
     @Test fun deleteFromTheDayRemovesItOnScreenAndOnDisk() {

@@ -14,7 +14,7 @@ import kotlin.math.abs
  * vibration) only converts its events into these calls.
  */
 object UxSpec {
-    const val VERSION = "0.4"
+    const val VERSION = "0.5"
 
     // Swipe (W = usable width of the gesture area, in dp)
     const val AXIS_LOCK_RATIO = 1.3f
@@ -478,7 +478,76 @@ object DateHeaders {
     fun editor(draft: java.time.LocalDate): String =
         "%04d.%02d.%02d".format(java.util.Locale.ROOT, draft.year, draft.monthValue, draft.dayOfMonth)
 
-    /** The title sits on the screen's centre line, whatever the buttons on either side take. */
-    @Suppress("UNUSED_PARAMETER")
-    fun titleCenterX(width: Float, leadingActions: Float, trailingActions: Float): Float = width / 2
+}
+
+/**
+ * Native UX v0.5 screen chrome (Figma 2026-12-03), a port of native-spec/v0.5/chrome.cjs. Lengths
+ * are dp; `width` is the width of the pane the header sits in.
+ */
+object Chrome {
+    const val EDGE_INSET = 16f
+    const val BUTTON_SIZE = 48f
+    const val EDITOR_ACTION_GAP = 8f
+    const val DATE_CAPSULE_WIDTH = 150f
+    const val DATE_CAPSULE_HEIGHT = 48f
+    const val HEADER_CAPSULE_HEIGHT = 44f
+    const val MONTH_RAIL_CAPSULE_WIDTH = 48f
+    const val MONTH_RAIL_CAPSULE_HEIGHT = 34f
+    const val DELETE_BUTTON_HEIGHT = 52f
+    const val CANCEL_BUTTON_HEIGHT = 48f
+    const val DESTRUCTIVE_TONE = 0xFFFFD0C5
+    const val CANCEL_TONE = 0xFFDCE2E7
+
+    enum class Anchor { BACK_CAPSULE, BLOCK_LEADING }
+
+    /**
+     * Single-pane header: the ‹ capsule holds the parent period (none in the year view) and one
+     * tools capsule sits at the trailing edge; nothing on the centre line, no big month title.
+     */
+    data class Header(val back: String?, val title: String?, val anchor: Anchor, val tools: List<String>)
+
+    fun tools(dayHasRecords: Boolean): List<String> =
+        listOf("views", "search", "settings") + if (dayHasRecords) listOf("more") else emptyList()
+
+    fun header(level: Level, selectedDay: java.time.LocalDate, committedMonth: YearMonth, visibleMonth: YearMonth, dayHasRecords: Boolean): Header =
+        when (level) {
+            Level.DAILY -> DateHeaders.day(selectedDay).let { Header(it, it, Anchor.BACK_CAPSULE, tools(dayHasRecords)) }
+            Level.RECORDS -> DateHeaders.recordedDays(committedMonth).let { Header(it, it, Anchor.BACK_CAPSULE, tools(false)) }
+            Level.MONTH -> DateHeaders.month(visibleMonth).let { Header(it, it, Anchor.BACK_CAPSULE, tools(false)) }
+            Level.YEAR -> Header(null, null, Anchor.BLOCK_LEADING, tools(false))
+        }
+
+    /** Editor top bar positions, measured from the pane's leading edge. */
+    data class EditorHeader(val dateX: Float, val dateWidth: Float, val shifted: Boolean, val moreX: Float?, val checkX: Float) {
+        val dateCenterX get() = dateX + dateWidth / 2
+    }
+
+    /**
+     * Back, the 150 date capsule, then ⋯ (only with a confirmed item to select) and ✓ 8 apart. The
+     * capsule is centred, and moves toward the leading side only as far as clears ⋯ or ✓, never
+     * past the back button. [dateWidth] is 150 unless large text needs a wider capsule.
+     */
+    fun editorHeader(width: Float, hasSelectableItems: Boolean, dateWidth: Float = DATE_CAPSULE_WIDTH): EditorHeader {
+        val check = width - EDGE_INSET - BUTTON_SIZE
+        val more = if (hasSelectableItems) check - EDITOR_ACTION_GAP - BUTTON_SIZE else null
+        val limit = more ?: check
+        val centred = width / 2 - dateWidth / 2
+        val x = maxOf(EDGE_INSET + BUTTON_SIZE, minOf(centred, limit - dateWidth))
+        return EditorHeader(x, dateWidth, x != centred, more, check)
+    }
+
+    enum class Dismiss { HANDLE, SCRIM_TAP, SWIPE_DOWN, SYSTEM_BACK }
+    enum class Sheet { SETTINGS, TOUR_GUIDE_CLOSE, START_OWN_RECORDS }
+    data class SheetChrome(val closeButton: Boolean, val handle: Boolean, val dismiss: Set<Dismiss>)
+
+    /** 이날 기록 삭제: yyyy.MM.dd, the destructive button first, focus on 취소, no ×. */
+    data class DeleteDaySheet(val title: String, val count: Int, val initialFocusOnCancel: Boolean = true)
+
+    fun deleteDaySheet(day: java.time.LocalDate, count: Int) = DeleteDaySheet(DateHeaders.editor(day), count)
+
+    /** No sheet has a ×. '내 기록 시작' has only 시작 and nothing else closes it. */
+    fun sheet(kind: Sheet): SheetChrome = when (kind) {
+        Sheet.SETTINGS, Sheet.TOUR_GUIDE_CLOSE -> SheetChrome(false, true, Dismiss.entries.toSet())
+        Sheet.START_OWN_RECORDS -> SheetChrome(false, false, emptySet())
+    }
 }

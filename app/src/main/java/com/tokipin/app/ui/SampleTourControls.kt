@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
 import com.tokipin.app.R
+import com.tokipin.app.rules.Chrome
 import kotlinx.coroutines.delay
 
 internal val LocalCloseDeveloperReplay = androidx.compose.runtime.staticCompositionLocalOf<(() -> Unit)?> { null }
@@ -116,6 +117,7 @@ internal fun SampleExitSheet(vm: AppViewModel, onStart: () -> Unit) {
         return
     }
     val finish = sheet == TourSheet.Invitation
+    val chrome = Chrome.sheet(if (finish) Chrome.Sheet.START_OWN_RECORDS else Chrome.Sheet.TOUR_GUIDE_CLOSE)
     val dismiss = if (finish) tour::explore else tour::cancelOptions
     val keyboard = LocalSoftwareKeyboardController.current
     LaunchedEffect(sheet) { keyboard?.hide() }
@@ -123,11 +125,14 @@ internal fun SampleExitSheet(vm: AppViewModel, onStart: () -> Unit) {
     ModalBottomSheet(onDismissRequest = dismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         // v0.4 §3: the tour's last question stays within the single column's width, and never
         // across a separating fold (§6.3).
-        containerColor = Tk.Sheet, dragHandle = null, sheetMaxWidth = sheetWidth, modifier = sheetPlace,
-        // Design review 2026-12-03: 내 기록 시작 asks for 시작 alone, so a tap outside or a drag
-        // does not close it. System back still returns to the tour (the platform's way out).
-        sheetGesturesEnabled = !finish,
-        properties = androidx.compose.material3.ModalBottomSheetProperties(shouldDismissOnClickOutside = !finish)) {
+        containerColor = Tk.Sheet, dragHandle = if (chrome.handle) { { SheetHandle() } } else null, sheetMaxWidth = sheetWidth, modifier = sheetPlace,
+        // v0.5 sheetChrome: 내 기록 시작 asks for 시작 alone; a tap outside, a drag and system back
+        // all leave it open. The guide sheet closes every way.
+        sheetGesturesEnabled = Chrome.Dismiss.SWIPE_DOWN in chrome.dismiss,
+        properties = androidx.compose.material3.ModalBottomSheetProperties(
+            shouldDismissOnBackPress = Chrome.Dismiss.SYSTEM_BACK in chrome.dismiss,
+            shouldDismissOnClickOutside = Chrome.Dismiss.SCRIM_TAP in chrome.dismiss,
+        )) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // Design review 2026-12-03: neither sheet has an ×. 내 기록 시작 asks only for 시작; the

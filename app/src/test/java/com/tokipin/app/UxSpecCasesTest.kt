@@ -9,6 +9,7 @@ import com.tokipin.app.data.EntryRules
 import com.tokipin.app.data.Journal
 import com.tokipin.app.data.JournalStore
 import com.tokipin.app.rules.CalendarRules
+import com.tokipin.app.rules.Chrome
 import com.tokipin.app.rules.DateHeaders
 import com.tokipin.app.rules.RecordedMonths
 import com.tokipin.app.rules.EmojiRules
@@ -42,13 +43,13 @@ import java.time.YearMonth
 import java.util.Locale
 
 /**
- * Runs every case of the shared Tokipin-Native-UX-v0.4.json (the same file the iOS tests read)
+ * Runs every case of the shared Tokipin-Native-UX-v0.5.json (the same file the iOS tests read)
  * against the Android rules. Cases that need a running UI are listed in [ON_DEVICE] and run in
  * androidTest (UxSpecDeviceTest); a case missing from both fails this test.
  */
 class UxSpecCasesTest {
     private val spec: JsonObject = Json.parseToJsonElement(
-        javaClass.classLoader!!.getResource("Tokipin-Native-UX-v0.4.json")!!.readText(),
+        javaClass.classLoader!!.getResource("Tokipin-Native-UX-v0.5.json")!!.readText(),
     ).jsonObject
 
     private val cases: List<JsonObject> = spec["tests"]!!.jsonArray.map { it.jsonObject }
@@ -119,6 +120,9 @@ class UxSpecCasesTest {
             "visibleMonthIndex" -> visibleMonthIndex(case.s("id"), given, expected)
             "monthYearHints" -> monthYearHints(case.s("id"), given, expected)
             "dateHeaders" -> dateHeaders(case.s("id"), given, expected)
+            "editorHeader" -> editorHeader(case.s("id"), given, expected)
+            "sheetChrome" -> sheetChrome(case.s("id"), given, expected)
+            "deleteDaySheet" -> deleteDaySheet(case.s("id"), given, expected)
             else -> error("unknown group")
         }
     }
@@ -421,23 +425,62 @@ class UxSpecCasesTest {
     }
 
     private fun dateHeaders(id: String, g: JsonObject, e: JsonObject) {
-        val title: String? = when (g.s("level")) {
-            "day" -> DateHeaders.day(LocalDate.parse(g.s("selectedDay")))
-            "recordedDays" -> DateHeaders.recordedDays(YearMonth.parse(g.s("committedMonth")))
-            "month" -> DateHeaders.month(YearMonth.parse(g.s("visibleMonth")))
-            "year" -> DateHeaders.year(g.s("yearBlock").toInt())
-            "editor" -> DateHeaders.editor(LocalDate.parse(g.s("draftDay")))
-            else -> error("level")
+        if (g.s("level") == "editor") return editorHeader(id, g, e)
+        val month = { key: String -> g[key]?.let { YearMonth.parse(it.jsonPrimitive.content) } ?: YearMonth.of(2026, 1) }
+        val day = g["selectedDay"]?.let { LocalDate.parse(it.jsonPrimitive.content) } ?: LocalDate.of(2026, 1, 1)
+        val h = Chrome.header(Level.fromSpec(g.s("level")), day, month("committedMonth"), month("visibleMonth"), g.b("dayHasRecords"))
+        val nullable = { key: String -> e[key]!!.let { if (it is JsonNull) null else it } }
+        assertEquals(id, nullable("back")?.jsonObject?.s("label"), h.back)
+        assertEquals(id, nullable("globalTitle")?.jsonPrimitive?.content, h.title)
+        assertEquals(id, e.s("titleAnchor"), if (h.anchor == Chrome.Anchor.BACK_CAPSULE) "backCapsule" else "blockLeading")
+        assertEquals(id, e["tools"]!!.strings(), h.tools)
+        if ("monthTitle" in e) assertEquals(id, JsonNull, e["monthTitle"]) // no big month title in 월간
+        if (g.s("level") == "year") assertEquals(id, null, DateHeaders.year(g.s("yearBlock").toInt()))
+    }
+
+    private fun editorHeader(id: String, g: JsonObject, e: JsonObject) {
+        assertEquals(id, e.s("title"), DateHeaders.editor(LocalDate.parse(g.s("draftDay"))))
+        val h = Chrome.editorHeader(g.f("width"), g.b("hasSelectableItems"))
+        val cap = e["dateCapsule"]!!.jsonObject
+        assertEquals(id, cap.f("x"), h.dateX, 1e-3f)
+        assertEquals(id, cap.f("width"), Chrome.DATE_CAPSULE_WIDTH, 1e-3f)
+        assertEquals(id, cap.f("centerX"), h.dateCenterX, 1e-3f)
+        assertEquals(id, cap.b("shifted"), h.shifted)
+        assertEquals(id, e["more"]!!.let { if (it is JsonNull) null else it.jsonPrimitive.float }, h.moreX)
+        assertEquals(id, e.f("check"), h.checkX, 1e-3f)
+    }
+
+    private fun sheetChrome(id: String, g: JsonObject, e: JsonObject) {
+        val kind = when (g.s("sheet")) {
+            "settings" -> Chrome.Sheet.SETTINGS
+            "tourGuideClose" -> Chrome.Sheet.TOUR_GUIDE_CLOSE
+            "startOwnRecords" -> Chrome.Sheet.START_OWN_RECORDS
+            else -> error("sheet")
         }
-        val expectedTitle = e["globalTitle"]!!.let { if (it is JsonNull) null else it.jsonPrimitive.content }
-        assertEquals(id, expectedTitle, title)
-        val center = e["titleCenterX"]!!.let { if (it is JsonNull) null else it.jsonPrimitive.float }
-        if (center != null) {
-            assertEquals(id, center, DateHeaders.titleCenterX(g.f("width"), g.f("leadingActionsWidth"), g.f("trailingActionsWidth")))
-            assertEquals(id, "viewportCenter", e.s("anchor"))
-        } else {
-            assertEquals(id, "blockLeading", e.s("anchor"))
-        }
+        val c = Chrome.sheet(kind)
+        assertEquals(id, e.b("closeButton"), c.closeButton)
+        assertEquals(id, e.b("handle"), c.handle)
+        assertEquals(id, "dim", e.s("scrim"))
+        val names = mapOf(Chrome.Dismiss.HANDLE to "handle", Chrome.Dismiss.SCRIM_TAP to "scrimTap",
+            Chrome.Dismiss.SWIPE_DOWN to "swipeDown", Chrome.Dismiss.SYSTEM_BACK to "systemBack")
+        assertEquals(id, e["dismiss"]!!.strings().toSet(), c.dismiss.map { names.getValue(it) }.toSet())
+    }
+
+    private fun deleteDaySheet(id: String, g: JsonObject, e: JsonObject) {
+        val d = Chrome.deleteDaySheet(LocalDate.parse(g.s("day")), g["count"]!!.jsonPrimitive.int)
+        assertEquals(id, e.s("title"), d.title)
+        assertEquals(id, false, e.b("closeButton"))
+        assertEquals(id, "cancel", e.s("initialFocus"))
+        assertTrue(id, d.initialFocusOnCancel)
+        val (delete, cancel) = e["buttons"]!!.jsonArray.map { it.jsonObject }
+        assertEquals(id, "destructive", delete.s("role"))
+        assertEquals(id, "trash", delete.s("icon"))
+        assertEquals(id, delete["count"]!!.jsonPrimitive.int, d.count)
+        assertEquals(id, delete.f("height"), Chrome.DELETE_BUTTON_HEIGHT)
+        assertEquals(id, delete.s("tone").removePrefix("#").toLong(16) or 0xFF000000, Chrome.DESTRUCTIVE_TONE)
+        assertEquals(id, "cancel", cancel.s("role"))
+        assertEquals(id, cancel.f("height"), Chrome.CANCEL_BUTTON_HEIGHT)
+        assertEquals(id, cancel.s("tone").removePrefix("#").toLong(16) or 0xFF000000, Chrome.CANCEL_TONE)
     }
 
     private fun capability(g: JsonObject, e: JsonObject) {
@@ -455,7 +498,7 @@ class UxSpecCasesTest {
             "recordedMonths.detail.restore",
         )
         val OTHER_PLATFORM = setOf("emoji.keyboardUnavailable")
-        /** v0.4 groups, run by AdaptiveSpecTest against the port of adaptive-layout.cjs. */
+        /** v0.4 pane groups (unchanged in v0.5 except paneChrome), run by AdaptiveSpecTest against the port of adaptive-layout.cjs. */
         val ADAPTIVE_GROUPS = setOf("paneLayout", "paneRender", "paneNavigation", "paneTransition", "paneChrome", "yearColumns")
     }
 }

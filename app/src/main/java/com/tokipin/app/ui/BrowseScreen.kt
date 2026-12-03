@@ -266,16 +266,17 @@ fun BrowseScreen(vm: AppViewModel, showUsageHint: Boolean) {
             // Figma 561:7337: the date as yyyy.MM.dd, the glass delete capsule in danger text, and
             // 취소 below it. The first focus is 취소 so a stray Enter never deletes (Figma 04).
             val cancelFocus = remember { FocusRequester() }
-            LaunchedEffect(date) { runCatching { cancelFocus.requestFocus() } }
+            LaunchedEffect(date) { if (com.tokipin.app.rules.Chrome.deleteDaySheet(date, count).initialFocusOnCancel) runCatching { cancelFocus.requestFocus() } }
+            val sheet = com.tokipin.app.rules.Chrome.deleteDaySheet(date, count)
             Column(Modifier.padding(horizontal = 22.dp).padding(top = 18.dp, bottom = 24.dp)) {
-                Text(searchableDate(date), style = TkType.title.copy(fontSize = 23.sp, lineHeight = 33.sp, fontWeight = FontWeight.Bold),
+                Text(sheet.title, style = TkType.title.copy(fontSize = 23.sp, lineHeight = 33.sp, fontWeight = FontWeight.Bold),
                     modifier = Modifier.semantics { heading(); contentDescription = DateWords.spoken(date) })
                 Spacer(Modifier.height(18.dp))
                 // Deletes every fragment of this day at once; TalkBack hears the date with it, so it is
                 // never confused with deleting one fragment in the editor.
                 val deleteText = pluralStringResource(R.plurals.delete_day, count, count)
                 Row(
-                    Modifier.fillMaxWidth().heightIn(min = 52.dp)
+                    Modifier.fillMaxWidth().heightIn(min = com.tokipin.app.rules.Chrome.DELETE_BUTTON_HEIGHT.dp)
                         .glassButton({ vm.deleteDay(date); dayMenuFor = null }, RoundedCornerShape(26.dp))
                         .semantics(mergeDescendants = true) { contentDescription = DateWords.spoken(date) + ", " + deleteText }
                         .testTag("deleteDay")
@@ -290,7 +291,8 @@ fun BrowseScreen(vm: AppViewModel, showUsageHint: Boolean) {
                 Spacer(Modifier.height(11.dp))
                 GlassCapsule(
                     stringResource(R.string.cancel), { dayMenuFor = null },
-                    Modifier.fillMaxWidth().focusRequester(cancelFocus).testTag("cancelDayDelete"),
+                    Modifier.fillMaxWidth().heightIn(min = com.tokipin.app.rules.Chrome.CANCEL_BUTTON_HEIGHT.dp)
+                        .focusRequester(cancelFocus).testTag("cancelDayDelete"),
                     color = GlassTokens.cancelText,
                 )
             }
