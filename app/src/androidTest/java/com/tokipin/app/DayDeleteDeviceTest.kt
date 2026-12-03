@@ -209,6 +209,24 @@ class DayDeleteDeviceTest {
         assertFalse(existsText("살구잼"))
     }
 
+    @Test fun anEditorOpenedWhileTheDeleteIsWrittenLosesTheDeletedRecords() {
+        launch()
+        openDay()
+        // Same main-thread turn: the editor's draft is made before the file write has finished.
+        scenario!!.onActivity {
+            it.vm.deleteDay(day)
+            it.vm.openEditor(day)
+            assertEquals("made from the records still in memory", 3, it.vm.draft!!.items.size)
+        }
+        compose.waitUntil(3_000) { saved().itemsOn(day).isEmpty() }
+        compose.waitUntil(3_000) { exists("editorTopBar") }
+        compose.waitUntil(3_000) { !existsText("살구잼") }
+        scenario!!.onActivity { assertTrue(it.vm.draft!!.items.isEmpty()) }
+        compose.onNode(hasSetTextAction()).performTextInput("오후")
+        compose.onNodeWithTag("editorSave").performClick()
+        compose.waitUntil(3_000) { saved().itemsOn(day).map { e -> e.value } == listOf("오후") }
+    }
+
     @Test fun aDraftOfOnlyTheSavedFragmentsGoesWithTheDay() {
         dir.resolve("draft.json").writeText(
             """{"active":null,"drafts":[{"date":"2026-11-25","items":[${item("word", "살구잼", "a")},${item("place", "연남동", "b")},${item("time", "16:20", "c")}],"kind":"word","raw":"","changed":true}]}""",

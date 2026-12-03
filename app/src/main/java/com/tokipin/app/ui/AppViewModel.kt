@@ -799,8 +799,20 @@ class AppViewModel private constructor(
                 keptDrafts = if (kept == null) keptDrafts - key else keptDrafts + (key to kept)
                 persistDraft()
             }
+            // The editor of this day was opened while the delete was being written: its draft was
+            // made from the records that are now gone, so they leave it the same way.
+            val openBefore = draft?.takeIf { it.date == key }
+            val open = openBefore?.let { DraftRules.withoutSaved(it, ids) ?: Draft(date = key, kind = it.kind) }
+            if (openBefore != null) {
+                draft = open
+                persistDraft()
+            }
             offerUndo(res.getQuantityString(R.plurals.day_deleted, before.size, before.size)) {
                 persistJournal({ it.withDay(date, before) }) {
+                    if (openBefore != null && draft == open) {
+                        draft = openBefore
+                        persistDraft()
+                    }
                     // Two panes: the restored card may sit above the calendar pane's reading position.
                     if (date == selectedDate) followRequest++
                     if (keptBefore != null && keptDrafts[key] == kept) {

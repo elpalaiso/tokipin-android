@@ -1049,14 +1049,17 @@ class UxSpecDeviceTest {
             // v0.5 editorHeader: positions from Chrome.editorHeader (the port of chrome.cjs), and on
             // a 360/390dp phone the shared case itself.
             val hasMore = compose.onAllNodes(hasTestTag("editorSelect")).fetchSemanticsNodes().isNotEmpty()
-            val chrome = com.tokipin.app.rules.Chrome.editorHeader(rootW / density, hasMore, t.width / density)
+            val rules = com.tokipin.app.rules.Chrome
+            val chrome = rules.editorHeader(rootW / density, hasMore, t.width / density, rules.ANDROID_DATE_CLEARANCE)
+            // Where Android's 8dp clearance moves the capsule, the shared case's x does not apply.
+            val shared = rules.editorHeader(rootW / density, hasMore, t.width / density).dateX == chrome.dateX
             val check = bounds(compose.onNodeWithTag("editorSave"))
             assertEquals("✓ x", chrome.checkX * density, check.left, 1.5f)
             if (hasMore) assertEquals("⋯ x", chrome.moreX!! * density, bounds(compose.onNodeWithTag("editorSelect")).left, 1.5f)
             assertTrue("date capsule at least 150dp", t.width >= 149.5f * density)
             if (t.top < check.bottom) assertEquals("$tag x", chrome.dateX * density, t.left, 1.5f)
             else assertEquals("$tag on its own row, centred", rootW / 2, t.center.x, 1.5f)
-            if (abs(t.width - 150f * density) < 1f) {
+            if (shared && abs(t.width - 150f * density) < 1f) {
                 spec["tests"]!!.jsonArray.map { it.jsonObject }.firstOrNull { it["group"]!!.jsonPrimitive.content == "editorHeader" &&
                     it["given"]!!.jsonObject["width"]!!.jsonPrimitive.content.toFloat() == rootW / density &&
                     it["given"]!!.jsonObject["hasSelectableItems"]!!.jsonPrimitive.content.toBoolean() == hasMore }?.let { case ->

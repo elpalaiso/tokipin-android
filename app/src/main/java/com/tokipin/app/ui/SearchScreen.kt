@@ -196,7 +196,10 @@ fun SearchScreen(vm: AppViewModel) {
                     if (vm.searchQuery.isNotEmpty()) {
                         val clear = stringResource(R.string.cd_clear_search)
                         Box(
-                            Modifier.size(40.dp).clip(CircleShape).clickable(role = Role.Button) { vm.updateSearch("") }
+                            // The field is emptied here too: while an IME composition (Hangul) is open the
+                            // sync above leaves the field alone, and the typed text would stay and come back.
+                            Modifier.size(40.dp).clip(CircleShape).clickable(role = Role.Button) { field = TextFieldValue(""); vm.updateSearch("") }
+                                .testTag("clearSearch")
                                 .semantics { contentDescription = clear },
                             contentAlignment = Alignment.Center,
                         ) { TkIcon(R.drawable.ic_close, size = 16.dp, tint = Tk.Secondary) }

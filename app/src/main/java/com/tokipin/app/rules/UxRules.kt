@@ -526,13 +526,19 @@ object Chrome {
      * Back, the 150 date capsule, then ⋯ (only with a confirmed item to select) and ✓ 8 apart. The
      * capsule is centred, and moves toward the leading side only as far as clears ⋯ or ✓, never
      * past the back button. [dateWidth] is 150 unless large text needs a wider capsule.
+     *
+     * [clearance] is the room kept between the capsule and ⋯ or ✓. The shared rule (chrome.cjs)
+     * has none, so at 360dp, the most common Android width, the capsule touches ⋯ and the two read
+     * as one control. Android passes [ANDROID_DATE_CLEARANCE]; 0 gives the shared positions.
      */
-    fun editorHeader(width: Float, hasSelectableItems: Boolean, dateWidth: Float = DATE_CAPSULE_WIDTH): EditorHeader {
+    const val ANDROID_DATE_CLEARANCE = EDITOR_ACTION_GAP
+
+    fun editorHeader(width: Float, hasSelectableItems: Boolean, dateWidth: Float = DATE_CAPSULE_WIDTH, clearance: Float = 0f): EditorHeader {
         val check = width - EDGE_INSET - BUTTON_SIZE
         val more = if (hasSelectableItems) check - EDITOR_ACTION_GAP - BUTTON_SIZE else null
         val limit = more ?: check
         val centred = width / 2 - dateWidth / 2
-        val x = maxOf(EDGE_INSET + BUTTON_SIZE, minOf(centred, limit - dateWidth))
+        val x = maxOf(EDGE_INSET + BUTTON_SIZE, minOf(centred, limit - clearance - dateWidth))
         return EditorHeader(x, dateWidth, x != centred, more, check)
     }
 

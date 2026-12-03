@@ -326,7 +326,7 @@ fun EditorScreen(vm: AppViewModel, showUsageHint: Boolean) {
 /**
  * v0.5 editorHeader (chrome.cjs): back at the leading edge, ⋯ and ✓ at the trailing edge (16dp
  * insets), and the date capsule centred on the pane, moved toward the back button only as far as
- * clears ⋯ or ✓ ([com.tokipin.app.rules.Chrome.editorHeader]).
+ * clears ⋯ or ✓ ([com.tokipin.app.rules.Chrome.editorHeader]), on Android with 8dp kept between them.
  */
 @Composable
 private fun EditorTopBar(hasMore: Boolean, back: @Composable () -> Unit, date: @Composable () -> Unit, actions: @Composable () -> Unit) {
@@ -341,7 +341,7 @@ private fun EditorTopBar(hasMore: Boolean, back: @Composable () -> Unit, date: @
         val d = dateM.first().measure(loose)
         val w = constraints.maxWidth
         val edge = chrome.EDGE_INSET.dp.roundToPx()
-        val spec = chrome.editorHeader(w.toDp().value, hasMore, d.width.toDp().value)
+        val spec = chrome.editorHeader(w.toDp().value, hasMore, d.width.toDp().value, chrome.ANDROID_DATE_CLEARANCE)
         // Very large text: a capsule that cannot clear ⋯/✓ even beside the back button gets a row
         // of its own under them, centred.
         val oneRow = spec.dateX + spec.dateWidth <= (spec.moreX ?: spec.checkX) + 0.5f
@@ -726,8 +726,9 @@ private fun EditorRow(
                 Spacer(Modifier.width(14.dp))
             }
             // Figma 594:27005: a place reads with its 18dp pin, the text 24dp after the pin's start.
-            if (item.kind == com.tokipin.app.data.EntryKind.PLACE) {
-                TkIcon(R.drawable.ic_place, size = 18.dp, tint = Tk.Secondary)
+            // A time gets its clock the same way, as it does in the day view, the cards and search.
+            if (item.kind == EntryKind.PLACE || item.kind == EntryKind.TIME) {
+                TkIcon(item.kind.icon(), size = 18.dp, tint = Tk.Secondary)
                 Spacer(Modifier.width(6.dp))
             }
             Text(shownText, style = TkType.title)
@@ -873,6 +874,16 @@ private fun TimePanel(
                 if (value != initial && !(initial == null && h == start.hour && m == start.minute)) onChoose(value)
             }
     }
+    val cancelText = stringResource(R.string.time_picker_cancel)
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val density = LocalDensity.current
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+    // The 취소 capsule is used only where the time fields keep their full width beside it (Material's
+    // input is 96 + 24 + 96dp, and 12 + 52dp more for 오전/오후). On a narrow screen, with large text
+    // or a long word (Abbrechen) it would squeeze the 오전/오후 choice, so it becomes the × circle.
+    val capsuleWidth = with(density) { measurer.measure(cancelText, GlassLabel, maxLines = 1).size.width.toDp() } + 28.dp
+    val fieldsWidth = if (is24) 216.dp else 280.dp
+    val cancelAsCapsule = maxWidth - 18.dp - fieldsWidth >= capsuleWidth
     Row(
         Modifier.fillMaxWidth().glass(RoundedCornerShape(22.dp)).background(Tk.Surface.copy(alpha = 0.6f))
             .padding(start = 12.dp, end = 6.dp, top = 10.dp, bottom = 2.dp),
@@ -900,8 +911,13 @@ private fun TimePanel(
                 Modifier.testTag("timeAdd"), accent = true,
             )
             Spacer(Modifier.height(8.dp))
-            GlassCapsule(stringResource(R.string.time_picker_cancel), onCancel, Modifier.testTag("timeCancel"),
-                color = GlassTokens.cancelText, horizontalPadding = 14.dp)
+            if (cancelAsCapsule) {
+                GlassCapsule(cancelText, onCancel, Modifier.testTag("timeCancel"),
+                    color = GlassTokens.cancelText, horizontalPadding = 14.dp)
+            } else {
+                GlassIconButton(R.drawable.ic_close, cancelText, onCancel, Modifier.testTag("timeCancel"), tint = GlassTokens.cancelText)
+            }
         }
+    }
     }
 }
