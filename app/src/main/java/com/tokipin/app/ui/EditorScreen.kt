@@ -6,6 +6,7 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.zIndex
@@ -205,7 +206,7 @@ fun EditorScreen(vm: AppViewModel, showUsageHint: Boolean) {
     TkBackground {
         Column(Modifier.fillMaxSize().contentColumn().statusBarsPadding().navigationBarsPadding().imePadding()) {
             if (!compactTour) SampleControls(vm, onNext = ::nextGuideAction)
-            if (selection != null) SelectionHeader(vm, selection) else EditorHeader(vm, draft.items.isNotEmpty(), compactTour, ::nextGuideAction)
+            BarTextScale { if (selection != null) SelectionHeader(vm, selection) else EditorHeader(vm, draft.items.isNotEmpty(), compactTour, ::nextGuideAction) }
             if (showUsageHint) UsageLaterHint()
             if (cue == R.string.onboarding_save_guide) SampleHint(vm, cue, Modifier.align(Alignment.End))
 
@@ -301,6 +302,7 @@ fun EditorScreen(vm: AppViewModel, showUsageHint: Boolean) {
                     EmojiKeyHint()
                 }
                 if (draft.kind == EntryKind.TIME && selection == null) {
+                    BarTextScale {
                     TimePanel(
                         key = Triple(draft.editId, draft.items.size, draft.raw.isEmpty()),
                         initial = draft.raw.takeIf { it.isNotEmpty() },
@@ -309,6 +311,7 @@ fun EditorScreen(vm: AppViewModel, showUsageHint: Boolean) {
                         onAdd = { value -> vm.updateRaw(value); vm.commitRaw() },
                         onCancel = vm::cancelPending,
                     )
+                    }
                 }
                 KindToolbar(draft.kind, guideEmoji = cue == R.string.onboarding_emoji_tool) { kind ->
                     revealedId = null
@@ -328,10 +331,14 @@ fun EditorScreen(vm: AppViewModel, showUsageHint: Boolean) {
 }
 
 /**
- * v0.5 editorHeader (chrome.cjs): back at the leading edge, ⋯ and ✓ at the trailing edge (16dp
- * insets), and the date capsule centred on the pane, moved toward the back button only as far as
- * clears ⋯ or ✓ ([com.tokipin.app.rules.Chrome.editorHeader]), on Android with 8dp kept between them.
+ * v0.6 editorHeader (chrome.cjs): back at the leading edge, ⋯ and ✓ at the trailing edge (16dp
+ * insets), and the date capsule placed by [com.tokipin.app.rules.Chrome.editorHeader] from the
+ * width it wants (150dp, more with larger text) and the width its label needs: centred, moved
+ * clear of its neighbours, narrowed, or on a row of its own. 8dp stays between it and each button.
  */
+private val DATE_CAPSULE_PADDING = 18.dp
+private val DATE_CAPSULE_TIGHT_PADDING = 8.dp
+
 @Composable
 private fun EditorTopBar(hasMore: Boolean, back: @Composable () -> Unit, date: @Composable () -> Unit, actions: @Composable () -> Unit) {
     val chrome = com.tokipin.app.rules.Chrome
@@ -342,20 +349,21 @@ private fun EditorTopBar(hasMore: Boolean, back: @Composable () -> Unit, date: @
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
         val b = backM.first().measure(loose)
         val a = actionsM.first().measure(loose)
-        val d = dateM.first().measure(loose)
         val w = constraints.maxWidth
         val edge = chrome.EDGE_INSET.dp.roundToPx()
-        val spec = chrome.editorHeader(w.toDp().value, hasMore, d.width.toDp().value, chrome.ANDROID_DATE_CLEARANCE)
-        // Very large text: a capsule that cannot clear ⋯/✓ even beside the back button gets a row
-        // of its own under them, centred.
-        val oneRow = spec.dateX + spec.dateWidth <= (spec.moreX ?: spec.checkX) + 0.5f
+        // What the label, ⌄ and padding need at this text size; the capsule is never narrower.
+        val needed = dateM.first().maxIntrinsicWidth(androidx.compose.ui.unit.Constraints.Infinity).toDp().value
+        // Its narrowest: the label alone with the tight padding (the capsule drops the ⌄ itself).
+        val tightest = needed - ((DATE_CAPSULE_PADDING - DATE_CAPSULE_TIGHT_PADDING) * 2 + 18.dp).value
+        val spec = chrome.editorHeader(w.toDp().value, hasMore, maxOf(chrome.DATE_CAPSULE_WIDTH, needed), tightest)
+        val d = dateM.first().measure(androidx.compose.ui.unit.Constraints.fixedWidth(spec.dateWidth.dp.roundToPx()))
+        val oneRow = spec.row == 1
         val rowH = maxOf(62.dp.roundToPx(), b.height, a.height, if (oneRow) d.height else 0)
         val h = if (oneRow) rowH else rowH + d.height + 4.dp.roundToPx()
         layout(w, h) {
             b.placeRelative(edge, (rowH - b.height) / 2)
             a.placeRelative(w - edge - a.width, (rowH - a.height) / 2)
-            if (oneRow) d.placeRelative(spec.dateX.dp.roundToPx(), (rowH - d.height) / 2)
-            else d.placeRelative((w - d.width) / 2, rowH)
+            d.placeRelative(spec.dateX.dp.roundToPx(), if (oneRow) (rowH - d.height) / 2 else rowH)
         }
     }
 }
@@ -363,7 +371,7 @@ private fun EditorTopBar(hasMore: Boolean, back: @Composable () -> Unit, date: @
 @Composable
 private fun EditorHeader(vm: AppViewModel, hasItems: Boolean, compactTour: Boolean, nextAction: () -> Unit) {
     val draft = vm.draft ?: return
-    // v0.5 editorHeader: the draft's whole date ("2026.11.25 ⌄") in a 150dp capsule, one button;
+    // v0.6 editorHeader: the draft's whole date ("2026.11.25 ⌄") in a 150dp capsule, one button;
     // choosing a date in the picker moves the draft only, ✓ saves.
     var picking by rememberSaveable { mutableStateOf(false) }
     val dateLabel = com.tokipin.app.rules.DateHeaders.editor(draft.localDate)
@@ -395,20 +403,33 @@ private fun EditorHeader(vm: AppViewModel, hasItems: Boolean, compactTour: Boole
         hasMore = hasItems,
         back = { BackButton() },
         date = {
-            Row(
-                Modifier
-                    .widthIn(min = com.tokipin.app.rules.Chrome.DATE_CAPSULE_WIDTH.dp)
+            // The width comes from EditorTopBar (v0.6 editorHeader); the label is centred in it. In
+            // a narrow pane the capsule gives up its side padding (18 → 8) and then the ⌄ before
+            // the header takes a second row.
+            androidx.compose.ui.layout.Layout(
+                content = {
+                    Text(dateLabel, style = GlassLabel.copy(color = Tk.Primary), maxLines = 1)
+                    TkIcon(R.drawable.ic_chevron_down, size = 12.dp, tint = Tk.Secondary)
+                },
+                modifier = Modifier
                     .heightIn(min = com.tokipin.app.rules.Chrome.DATE_CAPSULE_HEIGHT.dp)
                     .glassButton({ picking = true }, CapsuleShape, onClickLabel = changeDate)
                     .testTag("editorDate")
-                    .semantics(mergeDescendants = true) { contentDescription = spoken }
-                    .padding(horizontal = 18.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
-            ) {
-                Text(dateLabel, style = GlassLabel.copy(color = Tk.Primary), maxLines = 1)
-                Spacer(Modifier.width(6.dp))
-                TkIcon(R.drawable.ic_chevron_down, size = 12.dp, tint = Tk.Secondary)
+                    .semantics(mergeDescendants = true) { contentDescription = spoken },
+            ) { (labelM, chevronM), c ->
+                val loose = c.copy(minWidth = 0, minHeight = 0)
+                val label = labelM.measure(loose)
+                val chevron = chevronM.measure(loose)
+                val full = label.width + 6.dp.roundToPx() + chevron.width
+                val w = if (c.hasFixedWidth) c.maxWidth else full + DATE_CAPSULE_PADDING.roundToPx() * 2
+                val withChevron = w >= full + DATE_CAPSULE_TIGHT_PADDING.roundToPx() * 2
+                val contentW = if (withChevron) full else label.width
+                val h = maxOf(c.minHeight, label.height)
+                layout(w, h) {
+                    val x = (w - contentW) / 2
+                    label.placeRelative(x, (h - label.height) / 2)
+                    if (withChevron) chevron.placeRelative(x + contentW - chevron.width, (h - chevron.height) / 2)
+                }
             }
         },
         actions = {
@@ -477,20 +498,43 @@ private fun EntryDatePicker(initial: java.time.LocalDate, lastMonth: java.time.Y
 private fun SelectionHeader(vm: AppViewModel, selection: Set<String>) {
     val draft = vm.draft ?: return
     // Same as iOS: 취소 and 삭제 are glass capsules; 삭제 is dimmed until something is chosen.
-    Box(Modifier.fillMaxWidth().height(62.dp).padding(horizontal = 14.dp)) {
-        GlassCapsule(stringResource(R.string.editor_cancel), vm::endSelection, Modifier.align(Alignment.CenterStart).testTag("selectionCancel"),
-            color = GlassTokens.cancelText)
-        Text(
-            pluralStringResource(R.plurals.editor_selected_count, selection.size, selection.size),
-            style = TkType.body.copy(fontWeight = FontWeight.Medium),
-            modifier = Modifier.align(Alignment.Center),
-        )
-        GlassCapsule(
-            stringResource(R.string.cd_delete),
-            { vm.deleteDraftItems(selection.filter { id -> draft.items.any { it.id == id } }.toSet()) },
-            Modifier.align(Alignment.CenterEnd).testTag("selectionDelete"),
-            color = GlassTokens.dangerText, enabled = selection.isNotEmpty(),
-        )
+    // v0.6 selectionHeader: the three are placed by their measured widths, and a count that does
+    // not fit between the buttons (long translations, narrow panes) gets a row of its own.
+    val chrome = com.tokipin.app.rules.Chrome
+    androidx.compose.ui.layout.Layout(
+        content = {
+            GlassCapsule(stringResource(R.string.editor_cancel), vm::endSelection, Modifier.testTag("selectionCancel"),
+                color = GlassTokens.cancelText)
+            Text(
+                pluralStringResource(R.plurals.editor_selected_count, selection.size, selection.size),
+                style = TkType.body.copy(fontWeight = FontWeight.Medium, textAlign = androidx.compose.ui.text.style.TextAlign.Center),
+                modifier = Modifier.testTag("selectionCount"),
+            )
+            GlassCapsule(
+                stringResource(R.string.cd_delete),
+                { vm.deleteDraftItems(selection.filter { id -> draft.items.any { it.id == id } }.toSet()) },
+                Modifier.testTag("selectionDelete"),
+                color = GlassTokens.dangerText, enabled = selection.isNotEmpty(),
+            )
+        },
+        modifier = Modifier.fillMaxWidth().testTag("selectionHeader"),
+    ) { (cancelM, countM, deleteM), constraints ->
+        val w = constraints.maxWidth
+        val edge = chrome.EDGE_INSET.dp.roundToPx()
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val cancel = cancelM.measure(loose)
+        val delete = deleteM.measure(loose)
+        // On its own row the count may wrap, but never past the pane's insets.
+        val count = countM.measure(loose.copy(maxWidth = (w - 2 * edge).coerceAtLeast(0)))
+        val spec = chrome.selectionHeader(w.toDp().value, cancel.width.toDp().value, count.width.toDp().value, delete.width.toDp().value)
+        val oneRow = spec.countRow == 1
+        val rowH = maxOf(62.dp.roundToPx(), cancel.height, delete.height, if (oneRow) count.height else 0)
+        val h = if (oneRow) rowH else rowH + count.height + 8.dp.roundToPx()
+        layout(w, h) {
+            cancel.placeRelative(edge, (rowH - cancel.height) / 2)
+            delete.placeRelative(w - edge - delete.width, (rowH - delete.height) / 2)
+            count.placeRelative(spec.countX.dp.roundToPx(), if (oneRow) (rowH - count.height) / 2 else rowH)
+        }
     }
 }
 
@@ -888,14 +932,21 @@ private fun TimePanel(
     val capsuleWidth = with(density) { measurer.measure(cancelText, GlassLabel, maxLines = 1).size.width.toDp() } + 28.dp
     val fieldsWidth = if (is24) 216.dp else 280.dp
     val cancelAsCapsule = maxWidth - 18.dp - fieldsWidth >= capsuleWidth
-    Row(
-        Modifier.fillMaxWidth().glass(RoundedCornerShape(22.dp)).background(Tk.Surface.copy(alpha = 0.6f))
-            .padding(start = 12.dp, end = 6.dp, top = 10.dp, bottom = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    // Beside the buttons the fields need their full width, or Material squeezes the 오전/오후 choice
+    // away (seen at 320dp: it disappears). When they are a little short of it they are drawn
+    // slightly smaller with the panel's padding trimmed, which keeps the panel's height (a 320dp
+    // phone is short too, and a taller panel pushes the tool bar under the keyboard). In a pane
+    // narrower than that (300dp, always a tall window) the buttons go under the fields.
+    val panelWidth = maxWidth
+    val narrowInset = 4.dp
+    val besideScale = ((panelWidth - narrowInset * 2 - 48.dp) / fieldsWidth).coerceAtMost(1f)
+    val fits = panelWidth - 18.dp - 48.dp >= fieldsWidth
+    val stacked = !fits && besideScale < 0.8f
+    val panel = Modifier.fillMaxWidth().glass(RoundedCornerShape(22.dp)).background(Tk.Surface.copy(alpha = 0.6f))
+    val fields: @Composable (Modifier) -> Unit = { modifier ->
         TimeInput(
             state = state,
-            modifier = Modifier.weight(1f),
+            modifier = modifier,
             colors = TimePickerDefaults.colors(
                 timeSelectorSelectedContainerColor = Tk.Focus,
                 timeSelectorSelectedContentColor = Tk.OnFocus,
@@ -907,19 +958,64 @@ private fun TimePanel(
                 periodSelectorBorderColor = Tk.GlassBorder,
             ),
         )
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            // Same as iOS: + on the sage 강조 glass, 취소 as a glass capsule.
-            GlassIconButton(
-                R.drawable.ic_plus, stringResource(R.string.cd_add_time),
-                { onAdd(com.tokipin.app.rules.TimeRules.canonical(state.hour, state.minute)) },
-                Modifier.testTag("timeAdd"), accent = true,
-            )
-            Spacer(Modifier.height(8.dp))
-            if (cancelAsCapsule) {
-                GlassCapsule(cancelText, onCancel, Modifier.testTag("timeCancel"),
-                    color = GlassTokens.cancelText, horizontalPadding = 14.dp)
-            } else {
-                GlassIconButton(R.drawable.ic_close, cancelText, onCancel, Modifier.testTag("timeCancel"), tint = GlassTokens.cancelText)
+    }
+    val add: @Composable () -> Unit = {
+        // Same as iOS: + on the sage 강조 glass, 취소 as a glass capsule.
+        GlassIconButton(
+            R.drawable.ic_plus, stringResource(R.string.cd_add_time),
+            { onAdd(com.tokipin.app.rules.TimeRules.canonical(state.hour, state.minute)) },
+            Modifier.testTag("timeAdd"), accent = true,
+        )
+    }
+    val cancel: @Composable (Boolean) -> Unit = { capsule ->
+        if (capsule) {
+            GlassCapsule(cancelText, onCancel, Modifier.testTag("timeCancel"),
+                color = GlassTokens.cancelText, horizontalPadding = 14.dp)
+        } else {
+            GlassIconButton(R.drawable.ic_close, cancelText, onCancel, Modifier.testTag("timeCancel"), tint = GlassTokens.cancelText)
+        }
+    }
+    fun scaled(scale: Float) = Modifier.layout { measurable, _ ->
+        val wanted = fieldsWidth.roundToPx()
+        val placeable = measurable.measure(androidx.compose.ui.unit.Constraints(minWidth = wanted, maxWidth = wanted))
+        layout((placeable.width * scale).toInt(), (placeable.height * scale).toInt()) {
+            placeable.placeWithLayer(0, 0) {
+                scaleX = scale
+                scaleY = scale
+                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0f)
+            }
+        }
+    }
+    if (stacked) {
+        val scale = ((panelWidth - narrowInset * 2) / fieldsWidth).coerceAtMost(1f)
+        Column(panel.padding(horizontal = narrowInset).padding(top = 10.dp, bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            fields(scaled(scale))
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                cancel(panelWidth - 16.dp - 48.dp - 8.dp >= capsuleWidth)
+                add()
+            }
+        }
+    } else if (!fits) {
+        Row(panel.padding(horizontal = narrowInset).padding(top = 10.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            fields(scaled(besideScale))
+            Spacer(Modifier.weight(1f))
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                add()
+                Spacer(Modifier.height(8.dp))
+                cancel(false)
+            }
+        }
+    } else {
+        Row(panel.padding(start = 12.dp, end = 6.dp, top = 10.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            fields(Modifier.weight(1f))
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                add()
+                Spacer(Modifier.height(8.dp))
+                cancel(cancelAsCapsule)
             }
         }
     }

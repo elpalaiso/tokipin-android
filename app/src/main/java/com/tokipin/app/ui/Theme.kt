@@ -85,7 +85,7 @@ val LocalPaneRole = androidx.compose.runtime.staticCompositionLocalOf { PaneRole
  * component once it copes with every scale (tokipin `native-spec/proposals/responsive-layout.md`,
  * stage 1).
  */
-const val LIMITED_FONT_SCALE = 1.3f
+const val LIMITED_FONT_SCALE = com.tokipin.app.rules.Chrome.TEXT_SCALE_LIMIT
 
 /** The density the system gave the window, with its font scale as the user set it. */
 private val LocalSystemDensity = androidx.compose.runtime.staticCompositionLocalOf<androidx.compose.ui.unit.Density?> { null }
@@ -95,6 +95,27 @@ private val LocalSystemDensity = androidx.compose.runtime.staticCompositionLocal
 fun FullTextScale(content: @Composable () -> Unit) {
     val system = LocalSystemDensity.current ?: androidx.compose.ui.platform.LocalDensity.current
     androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides system, content = content)
+}
+
+/** Width of the pane a composable sits in; unset in one column, where it is the window's width. */
+val LocalPaneWidth = androidx.compose.runtime.compositionLocalOf { androidx.compose.ui.unit.Dp.Unspecified }
+
+/**
+ * The bars at the top and bottom of a screen. In a pane narrower than 480dp their text ignores the
+ * system font scale, so they keep their frame and what grows is the content between them; a wider
+ * pane lets it grow up to the limit, so the bars do not look small beside enlarged content on a
+ * tablet (native-spec v0.6 §1, barTextScale).
+ */
+@Composable
+fun BarTextScale(content: @Composable () -> Unit) {
+    val current = androidx.compose.ui.platform.LocalDensity.current
+    val system = LocalSystemDensity.current ?: current
+    val pane = LocalPaneWidth.current
+    val width = if (pane != androidx.compose.ui.unit.Dp.Unspecified) pane.value
+        else androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.toFloat()
+    val scale = com.tokipin.app.rules.Chrome.barTextScale(width, system.fontScale)
+    val density = androidx.compose.runtime.remember(current.density, scale) { androidx.compose.ui.unit.Density(current.density, scale) }
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides density, content = content)
 }
 
 @Composable

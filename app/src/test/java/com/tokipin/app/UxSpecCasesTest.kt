@@ -43,13 +43,13 @@ import java.time.YearMonth
 import java.util.Locale
 
 /**
- * Runs every case of the shared Tokipin-Native-UX-v0.5.json (the same file the iOS tests read)
+ * Runs every case of the shared Tokipin-Native-UX-v0.6.json (the same file the iOS tests read)
  * against the Android rules. Cases that need a running UI are listed in [ON_DEVICE] and run in
  * androidTest (UxSpecDeviceTest); a case missing from both fails this test.
  */
 class UxSpecCasesTest {
     private val spec: JsonObject = Json.parseToJsonElement(
-        javaClass.classLoader!!.getResource("Tokipin-Native-UX-v0.5.json")!!.readText(),
+        javaClass.classLoader!!.getResource("Tokipin-Native-UX-v0.6.json")!!.readText(),
     ).jsonObject
 
     private val cases: List<JsonObject> = spec["tests"]!!.jsonArray.map { it.jsonObject }
@@ -121,6 +121,10 @@ class UxSpecCasesTest {
             "monthYearHints" -> monthYearHints(case.s("id"), given, expected)
             "dateHeaders" -> dateHeaders(case.s("id"), given, expected)
             "editorHeader" -> editorHeader(case.s("id"), given, expected)
+            "fitRow" -> fitRow(case.s("id"), given, expected)
+            "dateHeaderRow" -> dateHeaderRow(case.s("id"), given, expected)
+            "barTextScale" -> assertEquals(case.s("id"), expected.f("scale"), Chrome.barTextScale(given.f("paneWidth"), given.f("textScale")), 1e-3f)
+            "selectionHeader" -> selectionHeader(case.s("id"), given, expected)
             "sheetChrome" -> sheetChrome(case.s("id"), given, expected)
             "deleteDaySheet" -> deleteDaySheet(case.s("id"), given, expected)
             else -> error("unknown group")
@@ -440,12 +444,15 @@ class UxSpecCasesTest {
 
     private fun editorHeader(id: String, g: JsonObject, e: JsonObject) {
         assertEquals(id, e.s("title"), DateHeaders.editor(LocalDate.parse(g.s("draftDay"))))
-        val h = Chrome.editorHeader(g.f("width"), g.b("hasSelectableItems"))
+        val want = g["capsuleWidth"]?.jsonPrimitive?.float ?: Chrome.DATE_CAPSULE_WIDTH
+        val h = Chrome.editorHeader(g.f("width"), g.b("hasSelectableItems"), want, g["capsuleMinWidth"]?.jsonPrimitive?.float ?: want)
         val cap = e["dateCapsule"]!!.jsonObject
         assertEquals(id, cap.f("x"), h.dateX, 1e-3f)
-        assertEquals(id, cap.f("width"), Chrome.DATE_CAPSULE_WIDTH, 1e-3f)
+        assertEquals(id, cap.f("width"), h.dateWidth, 1e-3f)
         assertEquals(id, cap.f("centerX"), h.dateCenterX, 1e-3f)
+        assertEquals(id, cap["row"]!!.jsonPrimitive.int, h.row)
         assertEquals(id, cap.b("shifted"), h.shifted)
+        assertEquals(id, cap.b("narrowed"), h.narrowed)
         assertEquals(id, e["more"]!!.let { if (it is JsonNull) null else it.jsonPrimitive.float }, h.moreX)
         assertEquals(id, e.f("check"), h.checkX, 1e-3f)
     }
@@ -481,6 +488,54 @@ class UxSpecCasesTest {
         assertEquals(id, "cancel", cancel.s("role"))
         assertEquals(id, cancel.f("height"), Chrome.CANCEL_BUTTON_HEIGHT)
         assertEquals(id, cancel.s("tone").removePrefix("#").toLong(16) or 0xFF000000, Chrome.CANCEL_TONE)
+    }
+
+    private fun JsonObject.floats(key: String) = this[key]?.jsonArray?.map { it.jsonPrimitive.float } ?: emptyList()
+    private fun assertFloats(id: String, expected: List<Float>, actual: List<Float>) {
+        assertEquals(id, expected.size, actual.size)
+        expected.zip(actual).forEach { (x, y) -> assertEquals(id, x, y, 1e-3f) }
+    }
+
+    private fun fitRow(id: String, g: JsonObject, e: JsonObject) {
+        val centre = g["centre"]?.takeIf { it !is JsonNull }?.jsonObject?.let { Chrome.RowCentre(it.f("ideal"), it.f("min")) }
+        val row = Chrome.fitRow(g.f("width"), g.floats("leading"), g.floats("trailing"), centre)
+        assertEquals(id, e["rows"]!!.jsonPrimitive.int, row.rows)
+        assertFloats(id, e.floats("leading"), row.leading)
+        assertFloats(id, e.floats("trailing"), row.trailing)
+        assertEquals(id, e["trailingRow"]!!.jsonPrimitive.int, row.trailingRow)
+        val c = e["centre"]!!
+        if (c is JsonNull) assertEquals(id, null, row.centre) else {
+            val placed = row.centre!!
+            assertEquals(id, c.jsonObject.f("x"), placed.x, 1e-3f)
+            assertEquals(id, c.jsonObject.f("width"), placed.width, 1e-3f)
+            assertEquals(id, c.jsonObject["row"]!!.jsonPrimitive.int, placed.row)
+            assertEquals(id, c.jsonObject["step"]!!.jsonPrimitive.int, placed.step)
+        }
+    }
+
+    private fun dateHeaderRow(id: String, g: JsonObject, e: JsonObject) {
+        val row = Chrome.dateHeaderRow(g.f("width"), g.f("backWidth"), g.f("toolsWidth"), if ("toolsMinWidth" in g) g.f("toolsMinWidth") else g.f("toolsWidth"))
+        assertEquals(id, e["rows"]!!.jsonPrimitive.int, row.rows)
+        val back = e["back"]!!
+        if (back is JsonNull) assertEquals(id, null, row.backX) else {
+            assertEquals(id, back.jsonObject.f("x"), row.backX!!, 1e-3f)
+            assertEquals(id, 1, back.jsonObject["row"]!!.jsonPrimitive.int)
+        }
+        val tools = e["tools"]!!.jsonObject
+        assertEquals(id, tools.f("x"), row.toolsX, 1e-3f)
+        assertEquals(id, tools["row"]!!.jsonPrimitive.int, row.toolsRow)
+        assertEquals(id, tools.f("width"), row.toolsWidth, 1e-3f)
+    }
+
+    private fun selectionHeader(id: String, g: JsonObject, e: JsonObject) {
+        val h = Chrome.selectionHeader(g.f("width"), g.f("cancelWidth"), g.f("countWidth"), g.f("deleteWidth"))
+        assertEquals(id, e["rows"]!!.jsonPrimitive.int, h.rows)
+        assertEquals(id, e.f("cancel"), h.cancelX, 1e-3f)
+        assertEquals(id, e.f("delete"), h.deleteX, 1e-3f)
+        val count = e["count"]!!.jsonObject
+        assertEquals(id, count.f("x"), h.countX, 1e-3f)
+        assertEquals(id, count.f("width"), h.countWidth, 1e-3f)
+        assertEquals(id, count["row"]!!.jsonPrimitive.int, h.countRow)
     }
 
     private fun capability(g: JsonObject, e: JsonObject) {
