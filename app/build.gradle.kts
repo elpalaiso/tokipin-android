@@ -47,8 +47,8 @@ android {
         buildConfigField("boolean", "USAGE_SHARING_AVAILABLE", hasUsageConfig.toString())
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.1.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Each device test runs in its own process with fresh app data (no state carried over).
         testInstrumentationRunnerArguments["clearPackageData"] = "true"
@@ -157,6 +157,7 @@ kotlin {
 dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.analytics)
+    implementation(libs.androidx.fragment)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.activity.compose)
