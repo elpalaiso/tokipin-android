@@ -234,11 +234,13 @@ fun EditorScreen(vm: AppViewModel, showUsageHint: Boolean) {
                     if (item.id == draft.editId && selection == null && draft.kind == EntryKind.TIME) {
                         PendingTime(draft.raw.ifEmpty { item.value }, large = false)
                     } else if (item.id == draft.editId && selection == null) {
+                        FullTextScale {
                         Composer(draft.kind, field, focus, large = draft.items.isEmpty(), onChange = { onFieldChange(it) }, onDone = {
                             if (vm.commitRaw()) focusField()
                         })
+                        }
                     } else {
-                        EditorRow(
+                        FullTextScale { EditorRow(
                             item = item,
                             index = draft.items.indexOf(item),
                             count = draft.items.size,
@@ -264,14 +266,16 @@ fun EditorScreen(vm: AppViewModel, showUsageHint: Boolean) {
                                 val id = vm.draft?.items?.getOrNull(i)?.id
                                 if (id == null) null else listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == id }?.size?.toFloat()
                             },
-                        )
+                        ) }
                     }
                 }
                 if (draft.editId == null && selection == null && draft.kind != EntryKind.TIME) {
                     item(key = "composer_${draft.kind}") {
+                        FullTextScale {
                         Composer(draft.kind, field, focus, large = draft.items.isEmpty(), onChange = { onFieldChange(it) }, onDone = {
                             if (vm.commitRaw()) focusField()
                         })
+                        }
                     }
                 }
                 if (draft.editId == null && selection == null && draft.kind == EntryKind.TIME) {

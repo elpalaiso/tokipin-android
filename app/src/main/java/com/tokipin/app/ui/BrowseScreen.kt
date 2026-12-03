@@ -634,7 +634,7 @@ private fun DayBody(vm: AppViewModel, shown: LocalDate) {
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         items.forEach { entry ->
-            DailyItem(entry = entry, highlighted = vm.highlightId == entry.id)
+            FullTextScale { DailyItem(entry = entry, highlighted = vm.highlightId == entry.id) }
         }
     }
 }
@@ -732,7 +732,7 @@ private fun RecordsView(vm: AppViewModel, onLongPress: (LocalDate) -> Unit) {
             onProgress = { dragFraction = it },
             canMove = { m, d -> slot(m, d) != null },
             modifier = Modifier.fillMaxSize().testTag("recordsBody"),
-        ) { month -> MonthPage(vm, month, onLongPress) }
+        ) { month -> FullTextScale { MonthPage(vm, month, onLongPress) } }
     }
 }
 

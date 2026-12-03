@@ -79,8 +79,38 @@ enum class PaneRole { SINGLE, CALENDAR, DAY }
 
 val LocalPaneRole = androidx.compose.runtime.staticCompositionLocalOf { PaneRole.SINGLE }
 
+/**
+ * The largest font scale headers, buttons, rails and calendars follow. Beyond it only the text of
+ * the records and scrolling prose keeps growing ([FullTextScale]). A temporary guard, lifted per
+ * component once it copes with every scale (tokipin `native-spec/proposals/responsive-layout.md`,
+ * stage 1).
+ */
+const val LIMITED_FONT_SCALE = 1.3f
+
+/** The density the system gave the window, with its font scale as the user set it. */
+private val LocalSystemDensity = androidx.compose.runtime.staticCompositionLocalOf<androidx.compose.ui.unit.Density?> { null }
+
+/** Text inside follows the system font scale all the way: the records themselves and scrolling prose. */
+@Composable
+fun FullTextScale(content: @Composable () -> Unit) {
+    val system = LocalSystemDensity.current ?: androidx.compose.ui.platform.LocalDensity.current
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides system, content = content)
+}
+
 @Composable
 fun TokipinTheme(content: @Composable () -> Unit) {
+    val system = androidx.compose.ui.platform.LocalDensity.current
+    val limited = androidx.compose.runtime.remember(system) {
+        androidx.compose.ui.unit.Density(system.density, minOf(system.fontScale, LIMITED_FONT_SCALE))
+    }
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalSystemDensity provides system,
+        androidx.compose.ui.platform.LocalDensity provides limited,
+    ) { TokipinMaterialTheme(content) }
+}
+
+@Composable
+private fun TokipinMaterialTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = darkColorScheme(
             primary = Tk.Focus,

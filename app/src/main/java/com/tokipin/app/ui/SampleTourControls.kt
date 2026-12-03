@@ -113,7 +113,7 @@ internal fun SampleExitSheet(vm: AppViewModel, onStart: () -> Unit) {
     val sheet = tour.sheet ?: return
     if (sheet == TourSheet.PreviewUsage) {
         val close = LocalCloseDeveloperReplay.current ?: return
-        UsageSharingSheet(onPresented = {}, onChoice = { close() }, onNotNow = close)
+        FullTextScale { UsageSharingSheet(onPresented = {}, onChoice = { close() }, onNotNow = close) }
         return
     }
     val finish = sheet == TourSheet.Invitation
