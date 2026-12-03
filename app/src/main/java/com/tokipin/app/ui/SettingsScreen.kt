@@ -48,6 +48,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -81,99 +83,56 @@ fun SettingsSheet(vm: AppViewModel) {
         onDismissRequest = vm::closeSettings,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = Tk.Sheet,
+        shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp),
+        dragHandle = { SheetHandle() },
     ) {
         if (feedbackOpen) {
             BackHandler { feedbackOpen = false }
             FeedbackPage(onBack = { feedbackOpen = false })
             return@ModalBottomSheet
         }
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.settings), style = TkType.title, modifier = Modifier.weight(1f).semantics { heading() })
-                RoundIconButton(R.drawable.ic_close, stringResource(R.string.cd_close), vm::closeSettings, glass = false, background = Tk.SheetRow)
-            }
-            Group {
+        // Figma 561:7447: 설정 with a glass ×, then three sections of plain 52dp rows
+        // (사용 환경 · 기록 · 도움말 및 정보). What each row does is read by TalkBack instead of
+        // being printed under it (the same as iOS).
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 22.dp, end = 19.dp).padding(bottom = 28.dp)) {
+            // Design review 2026-12-03: no ×; the sheet closes by its handle, a swipe down or back.
+            Text(stringResource(R.string.settings), style = boldTitle(25.sp, 36.sp),
+                modifier = Modifier.padding(top = 6.dp, bottom = 6.dp).semantics { heading() })
+            Column(Modifier.padding(end = 3.dp)) {
+                SectionTitle(stringResource(R.string.settings_section_general), top = 10.dp)
                 SettingsSwitch(stringResource(R.string.settings_haptics), stringResource(R.string.settings_haptics_body),
                     vm.hapticsEnabled, "hapticsRow", vm::setHaptics)
                 if (vm.usageAvailable) {
-                    HorizontalDivider(color = Tk.Divider, modifier = Modifier.padding(horizontal = 16.dp))
                     SettingsSwitch(stringResource(R.string.usage_label), stringResource(R.string.usage_body),
                         vm.usageEnabled, "usageRow", vm::chooseUsageSharing)
                 }
-                HorizontalDivider(color = Tk.Divider, modifier = Modifier.padding(horizontal = 16.dp))
-                Row(
-                    Modifier.fillMaxWidth().heightIn(min = 64.dp)
-                        .clickable(enabled = canExport, role = Role.Button) {
-                            exportLauncher.launch("tokipin-records-${com.tokipin.app.rules.AppClock.today()}.json")
-                        }
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.settings_export), style = TkType.body.copy(color = if (canExport) Tk.Primary else Tk.Muted))
-                        Text(
-                            stringResource(if (canExport) R.string.settings_export_body else R.string.settings_export_empty),
-                            style = TkType.small,
-                        )
-                    }
-                    TkIcon(R.drawable.ic_download, size = 20.dp, tint = if (canExport) Tk.Primary else Tk.Muted)
-                }
-                HorizontalDivider(color = Tk.Divider, modifier = Modifier.padding(horizontal = 16.dp))
+                SectionTitle(stringResource(R.string.settings_section_records))
+                SettingsRow(
+                    stringResource(R.string.settings_export_short),
+                    stringResource(if (canExport) R.string.settings_export_body else R.string.settings_export_empty),
+                    enabled = canExport,
+                ) { exportLauncher.launch("tokipin-records-${com.tokipin.app.rules.AppClock.today()}.json") }
                 if (vm.tour == null) {
-                    Row(
-                        Modifier.fillMaxWidth().heightIn(min = 64.dp)
-                            .clickable(enabled = canImport, role = Role.Button) {
-                                // Some document providers label exported .json files as generic data.
-                                importLauncher.launch(arrayOf("*/*"))
-                            }
-                            .testTag("importRecords")
-                            .padding(horizontal = 16.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(stringResource(R.string.settings_import), style = TkType.body)
-                            Text(stringResource(R.string.settings_import_body), style = TkType.small)
-                        }
-                        if (vm.importReading) CircularProgressIndicator(modifier = Modifier.size(20.dp))
-                        else TkIcon(R.drawable.ic_upload, size = 20.dp)
-                    }
-                    HorizontalDivider(color = Tk.Divider, modifier = Modifier.padding(horizontal = 16.dp))
+                    // Some document providers label exported .json files as generic data.
+                    SettingsRow(
+                        stringResource(R.string.settings_import_short), stringResource(R.string.settings_import_body),
+                        enabled = canImport, busy = vm.importReading, tag = "importRecords",
+                    ) { importLauncher.launch(arrayOf("*/*")) }
                 }
+                SectionTitle(stringResource(R.string.settings_section_help))
                 // Available with or without records.
-                Row(
-                    Modifier.fillMaxWidth().heightIn(min = 56.dp)
-                        .clickable(role = Role.Button) { feedbackOpen = true }
-                        .testTag("feedbackRow")
-                        .padding(horizontal = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    TkIcon(R.drawable.ic_bubble, size = 20.dp)
-                    Spacer(Modifier.width(10.dp))
-                    Text(stringResource(R.string.settings_feedback), style = TkType.body, modifier = Modifier.weight(1f))
-                    TkIcon(R.drawable.ic_chevron_right, size = 18.dp)
+                SettingsRow(stringResource(R.string.settings_feedback), tag = "feedbackRow") { feedbackOpen = true }
+                SettingsRow(stringResource(R.string.terms), tag = "termsRow") { vm.openPolicy(Policy.TERMS) }
+                SettingsRow(stringResource(R.string.privacy_policy), tag = "privacyRow") { vm.openPolicy(Policy.PRIVACY) }
+                if (vm.tour == null && com.tokipin.app.data.SampleData.AVAILABLE) {
+                    // Debug builds only (src/debug); release builds omit these seed replacement controls.
+                    SectionTitle(stringResource(R.string.debug_section))
+                    SettingsRow(stringResource(R.string.debug_replay_onboarding), onClick = vm::replayOnboarding)
+                    SettingsRow(stringResource(R.string.debug_samples)) { vm.replaceWithSamples(); vm.closeSettings() }
+                    SettingsRow(stringResource(R.string.debug_range_samples)) { confirmRangeSamples = true }
+                    SettingsRow(stringResource(R.string.debug_large_samples)) { confirmLargeSamples = true }
+                    SettingsRow(stringResource(R.string.debug_clear)) { vm.clearAllRecords(); vm.closeSettings() }
                 }
-            }
-            if (vm.tour == null && com.tokipin.app.data.SampleData.AVAILABLE) {
-                // Debug builds only (src/debug); release builds omit these seed replacement controls.
-                Text(stringResource(R.string.debug_section), style = TkType.body.copy(fontSize = 15.sp), modifier = Modifier.padding(top = 4.dp))
-                Group {
-                    LinkRow(stringResource(R.string.debug_replay_onboarding), vm::replayOnboarding)
-                    HorizontalDivider(color = Tk.Divider, modifier = Modifier.padding(horizontal = 16.dp))
-                    LinkRow(stringResource(R.string.debug_samples)) { vm.replaceWithSamples(); vm.closeSettings() }
-                    HorizontalDivider(color = Tk.Divider, modifier = Modifier.padding(horizontal = 16.dp))
-                    LinkRow(stringResource(R.string.debug_range_samples)) { confirmRangeSamples = true }
-                    HorizontalDivider(color = Tk.Divider, modifier = Modifier.padding(horizontal = 16.dp))
-                    LinkRow(stringResource(R.string.debug_large_samples)) { confirmLargeSamples = true }
-                    HorizontalDivider(color = Tk.Divider, modifier = Modifier.padding(horizontal = 16.dp))
-                    LinkRow(stringResource(R.string.debug_clear)) { vm.clearAllRecords(); vm.closeSettings() }
-                }
-            }
-            Text(stringResource(R.string.settings_storage_title), style = TkType.body.copy(fontSize = 15.sp), modifier = Modifier.padding(top = 4.dp))
-            Text(stringResource(R.string.settings_storage_body), style = TkType.label)
-            Group {
-                LinkRow(stringResource(R.string.privacy_policy)) { vm.openPolicy(Policy.PRIVACY) }
-                HorizontalDivider(color = Tk.Divider, modifier = Modifier.padding(horizontal = 16.dp))
-                LinkRow(stringResource(R.string.terms)) { vm.openPolicy(Policy.TERMS) }
             }
         }
     }
@@ -282,44 +241,38 @@ private fun FeedbackPage(onBack: () -> Unit) {
     }
 
     val fade = androidx.compose.animation.core.tween<Float>(if (reduceMotion) 0 else 200)
-    Column(Modifier.fillMaxWidth().padding(bottom = 28.dp).testTag("feedbackPage")) {
-        Row(Modifier.fillMaxWidth().height(62.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            RoundIconButton(R.drawable.ic_back, stringResource(R.string.cd_back_to_settings), onBack, glass = false)
-            Spacer(Modifier.width(2.dp))
-            Text(stringResource(R.string.settings_feedback), style = TkType.title, modifier = Modifier.semantics { heading() })
-        }
+    // Figma 561:7542 · 561:7612: "‹ 설정" capsule, the title, the lead, then two full-width glass
+    // buttons; when no mail app opens, the address under them to select by hand.
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 28.dp).testTag("feedbackPage")) {
+        GlassBackCapsule(
+            stringResource(R.string.settings), stringResource(R.string.cd_back_to_settings), onBack,
+            Modifier.padding(start = 18.dp, top = 10.dp).testTag("feedbackBack"),
+        )
         Column(Modifier.padding(horizontal = 22.dp)) {
+            Text(stringResource(R.string.settings_feedback), style = boldTitle(25.sp, 36.sp),
+                modifier = Modifier.padding(top = 25.dp).semantics { heading() })
             Text(
                 stringResource(R.string.feedback_lead),
-                style = TkType.body.copy(fontSize = 19.sp, lineHeight = 30.sp),
-                modifier = Modifier.padding(top = 28.dp),
+                style = TkType.body.copy(fontSize = 19.sp, lineHeight = 27.sp, fontWeight = FontWeight.Normal),
+                modifier = Modifier.padding(top = 25.dp),
             )
-            Row(
-                Modifier.padding(top = 40.dp).fillMaxWidth().heightIn(min = 52.dp)
-                    .clip(RoundedCornerShape(26.dp)).background(Color(0xFFD5E0CC))
-                    .clickable(role = Role.Button, onClick = ::sendMail)
-                    .testTag("feedbackMail"),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                TkIcon(R.drawable.ic_mail, size = 18.dp, tint = Color(0xFF263028))
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.feedback_mail), style = TkType.body.copy(fontSize = 16.sp, color = Color(0xFF263028)))
-            }
-            Row(
-                Modifier.padding(top = 16.dp).fillMaxWidth().heightIn(min = 48.dp)
-                    .clip(RoundedCornerShape(24.dp))
-                    .clickable(role = Role.Button, onClick = ::copyAddress)
+            GlassCapsule(
+                stringResource(R.string.feedback_mail), ::sendMail,
+                Modifier.padding(top = 36.dp).fillMaxWidth().heightIn(min = 52.dp).testTag("feedbackMail"),
+                leading = R.drawable.ic_mail, iconSize = 22.dp, iconGap = 6.dp,
+            )
+            Box(
+                Modifier.padding(top = 15.dp).fillMaxWidth().heightIn(min = 52.dp)
+                    .glassButton(::copyAddress, CapsuleShape)
                     .testTag("feedbackCopy")
                     .semantics(mergeDescendants = true) { },
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically,
+                contentAlignment = Alignment.Center,
             ) {
                 androidx.compose.animation.Crossfade(copied, animationSpec = fade, label = "copied") { done ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        TkIcon(if (done) R.drawable.ic_check else R.drawable.ic_copy, size = 16.dp)
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(if (done) R.string.feedback_copied else R.string.feedback_copy), style = TkType.label.copy(fontSize = 15.sp, color = Tk.Primary))
+                        TkIcon(if (done) R.drawable.ic_check else R.drawable.ic_copy, size = 22.dp)
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(if (done) R.string.feedback_copied else R.string.feedback_copy), style = GlassLabel.copy(color = Tk.Primary))
                     }
                 }
             }
@@ -328,11 +281,11 @@ private fun FeedbackPage(onBack: () -> Unit) {
                 enter = androidx.compose.animation.fadeIn(fade),
                 exit = androidx.compose.animation.fadeOut(fade),
             ) {
-                Column(Modifier.fillMaxWidth().padding(top = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(stringResource(R.string.feedback_fallback), style = TkType.small.copy(fontSize = 13.sp, color = Tk.Secondary), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                    Spacer(Modifier.height(12.dp))
+                Column(Modifier.fillMaxWidth().padding(top = 34.dp)) {
+                    Text(stringResource(R.string.feedback_fallback), style = TkType.small.copy(fontSize = 14.sp, lineHeight = 20.sp, color = Color(0xFFC5D0C7)))
+                    Spacer(Modifier.height(19.dp))
                     androidx.compose.foundation.text.selection.SelectionContainer {
-                        Text(address, style = TkType.body.copy(fontSize = 16.sp), modifier = Modifier.testTag("feedbackAddress"))
+                        Text(address, style = boldTitle(18.sp, 26.sp), modifier = Modifier.testTag("feedbackAddress"))
                     }
                 }
             }
@@ -340,36 +293,68 @@ private fun FeedbackPage(onBack: () -> Unit) {
     }
 }
 
+/** 42 × 4dp handle of the settings sheets (Figma 561:7490). */
 @Composable
-private fun Group(content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Tk.SheetRow.copy(alpha = 0.7f))) { content() }
+internal fun SheetHandle(width: androidx.compose.ui.unit.Dp = 42.dp) {
+    Box(Modifier.padding(top = 10.dp).size(width, 4.dp).background(Color(0xFFAEBAB2), RoundedCornerShape(2.dp)))
+}
+
+/** A section title (13sp bold sage) over its rows. */
+@Composable
+private fun SectionTitle(text: String, top: androidx.compose.ui.unit.Dp = 18.dp) {
+    Text(
+        text, style = boldTitle(13.sp, 19.sp, Color(0xFFB9CDBD)),
+        modifier = Modifier.padding(top = top, bottom = 6.dp).semantics { heading() },
+    )
+}
+
+private val RowLine = Color(0x26C3CDC5)
+
+/** A 52dp row that opens something: label, chevron (or a spinner while busy), the line under it. */
+@Composable
+private fun SettingsRow(
+    label: String,
+    hint: String? = null,
+    enabled: Boolean = true,
+    busy: Boolean = false,
+    tag: String? = null,
+    onClick: () -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 52.dp)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .then(if (tag != null) Modifier.testTag(tag) else Modifier)
+            .semantics(mergeDescendants = true) { if (hint != null) contentDescription = "$label, $hint" }
+            .drawBehind { drawLine(RowLine, androidx.compose.ui.geometry.Offset(0f, size.height - 0.5f), androidx.compose.ui.geometry.Offset(size.width, size.height - 0.5f), 1.dp.toPx()) }
+            .padding(start = 4.dp, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, style = TkType.body.copy(fontSize = 16.sp, fontWeight = FontWeight.Normal, color = if (enabled) Tk.Primary else Tk.Muted),
+            modifier = Modifier.weight(1f).padding(vertical = 12.dp))
+        if (busy) CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+        else TkIcon(R.drawable.ic_chevron_right, size = 18.dp, tint = if (enabled) Tk.Primary else Tk.Muted)
+    }
 }
 
 @Composable
 private fun SettingsSwitch(label: String, description: String, checked: Boolean, tag: String, onChange: (Boolean) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 62.dp).toggleable(checked, role = Role.Switch, onValueChange = onChange)
-            .testTag(tag).padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.Top,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(label, style = TkType.body)
-            Text(description, style = TkType.small.copy(fontSize = 13.sp, lineHeight = 19.sp))
-        }
-        Spacer(Modifier.width(8.dp))
-        Switch(checked = checked, onCheckedChange = null,
-            colors = SwitchDefaults.colors(checkedTrackColor = Tk.Focus, checkedThumbColor = Tk.Surface))
-    }
-}
-
-@Composable
-private fun LinkRow(text: String, onClick: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp),
+        Modifier.fillMaxWidth().heightIn(min = 52.dp).toggleable(checked, role = Role.Switch, onValueChange = onChange)
+            .testTag(tag)
+            .semantics(mergeDescendants = true) { contentDescription = "$label, $description" }
+            .drawBehind { drawLine(RowLine, androidx.compose.ui.geometry.Offset(0f, size.height - 0.5f), androidx.compose.ui.geometry.Offset(size.width, size.height - 0.5f), 1.dp.toPx()) }
+            .padding(start = 4.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text, style = TkType.body, modifier = Modifier.weight(1f))
-        TkIcon(R.drawable.ic_chevron_right, size = 18.dp)
+        Text(label, style = TkType.body.copy(fontSize = 16.sp, fontWeight = FontWeight.Normal), modifier = Modifier.weight(1f).padding(vertical = 12.dp))
+        Spacer(Modifier.width(8.dp))
+        Switch(
+            checked = checked, onCheckedChange = null,
+            colors = SwitchDefaults.colors(
+                checkedTrackColor = Color(0xFFAACADB), checkedThumbColor = Color(0xFF24392F), checkedBorderColor = Color(0xFFAACADB),
+                uncheckedTrackColor = Color(0xFF526159), uncheckedThumbColor = Color(0xFFD0D9D1), uncheckedBorderColor = Color(0xFF526159),
+            ),
+        )
     }
 }
 
@@ -381,11 +366,13 @@ fun PolicyScreen(policy: Policy, onBack: () -> Unit) {
     val lead = if (privacy) R.string.privacy_lead else R.string.terms_lead
     TkBackground {
         Column(Modifier.fillMaxSize().contentColumn().statusBarsPadding()) {
-            Row(Modifier.fillMaxWidth().height(62.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                RoundIconButton(R.drawable.ic_back, stringResource(R.string.cd_close), onBack)
-                Spacer(Modifier.width(10.dp))
-                Text(stringResource(title), style = TkType.title, modifier = Modifier.semantics { heading() })
-            }
+            // Same chrome as Tokipin에 한마디: "‹ 설정" glass capsule, then the title (iOS matches).
+            GlassBackCapsule(
+                stringResource(R.string.settings), stringResource(R.string.cd_back_to_settings), onBack,
+                Modifier.padding(start = 16.dp, top = 12.dp).testTag("policyBack"),
+            )
+            Text(stringResource(title), style = boldTitle(25.sp, 36.sp),
+                modifier = Modifier.padding(start = 22.dp, end = 22.dp, top = 22.dp, bottom = 14.dp).semantics { heading() })
             HorizontalDivider(color = Tk.Divider, modifier = Modifier.padding(horizontal = 20.dp))
             Column(
                 Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 24.dp, vertical = 20.dp),
@@ -481,7 +468,7 @@ fun LoadFailedScreen(onRetry: () -> Unit) {
         Column(Modifier.fillMaxSize().statusBarsPadding().padding(24.dp).padding(top = 48.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(stringResource(R.string.load_failed_title), style = TkType.title, modifier = Modifier.semantics { heading() })
             Text(stringResource(R.string.load_failed_body), style = TkType.label)
-            GlassPill(stringResource(R.string.editor_retry), onClick = onRetry)
+            GlassCapsule(stringResource(R.string.editor_retry), onRetry, Modifier.testTag("loadRetry"))
         }
     }
 }

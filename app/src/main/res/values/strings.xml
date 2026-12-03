@@ -193,4 +193,10 @@
     <string name="onboarding_next">Next</string>
     <string name="onboarding_keep_exploring">Keep exploring</string>
     <string name="debug_replay_onboarding">Replay onboarding</string>
+    <!-- Figma 561:7447: section titles and the short row labels under 기록. -->
+    <string name="settings_section_general">Preferences</string>
+    <string name="settings_section_records">Notes</string>
+    <string name="settings_section_help">Help &amp; info</string>
+    <string name="settings_export_short">Export</string>
+    <string name="settings_import_short">Import</string>
 </resources>

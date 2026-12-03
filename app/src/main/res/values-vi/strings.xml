@@ -186,4 +186,10 @@
     <string name="onboarding_next">Tiếp</string>
     <string name="onboarding_keep_exploring">Tiếp tục khám phá</string>
     <string name="debug_replay_onboarding">Trải nghiệm lại phần hướng dẫn ban đầu</string>
+    <!-- Figma 561:7447: section titles and the short row labels under 기록. -->
+    <string name="settings_section_general">Tùy chọn</string>
+    <string name="settings_section_records">Ghi chú</string>
+    <string name="settings_section_help">Trợ giúp và thông tin</string>
+    <string name="settings_export_short">Xuất</string>
+    <string name="settings_import_short">Nhập</string>
 </resources>

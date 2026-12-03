@@ -25,6 +25,7 @@ import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -289,7 +290,7 @@ fun EditorScreen(vm: AppViewModel, showUsageHint: Boolean) {
                 }
                 if (vm.saveFailed) SaveFailedBanner(onRetry = vm::saveDraft)
                 vm.undo?.let { UndoBar(it) }
-                if (cue != null && cue != R.string.onboarding_save_guide) SampleHint(vm, cue)
+                if (cue != null && cue != R.string.onboarding_save_guide) SampleHint(vm, cue, inset = 2.dp)
                 if (tour == null && draft.kind == EntryKind.EMOJI && selection == null && (field.text.isEmpty() || emojiBlocked)) {
                     // Android cannot open an arbitrary keyboard on its emoji panel, so a short hint shows
                     // only while it helps: the field is empty, or something that is not an emoji was typed.
@@ -322,53 +323,92 @@ fun EditorScreen(vm: AppViewModel, showUsageHint: Boolean) {
 
 }
 
+/**
+ * v0.5 editorHeader (chrome.cjs): back at the leading edge, ⋯ and ✓ at the trailing edge (16dp
+ * insets), and the date capsule centred on the pane, moved toward the back button only as far as
+ * clears ⋯ or ✓ ([com.tokipin.app.rules.Chrome.editorHeader]), on Android with 8dp kept between them.
+ */
+@Composable
+private fun EditorTopBar(hasMore: Boolean, back: @Composable () -> Unit, date: @Composable () -> Unit, actions: @Composable () -> Unit) {
+    val chrome = com.tokipin.app.rules.Chrome
+    androidx.compose.ui.layout.Layout(
+        contents = listOf(back, date, actions),
+        modifier = Modifier.fillMaxWidth().testTag("editorTopBar"),
+    ) { (backM, dateM, actionsM), constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val b = backM.first().measure(loose)
+        val a = actionsM.first().measure(loose)
+        val d = dateM.first().measure(loose)
+        val w = constraints.maxWidth
+        val edge = chrome.EDGE_INSET.dp.roundToPx()
+        val spec = chrome.editorHeader(w.toDp().value, hasMore, d.width.toDp().value, chrome.ANDROID_DATE_CLEARANCE)
+        // Very large text: a capsule that cannot clear ⋯/✓ even beside the back button gets a row
+        // of its own under them, centred.
+        val oneRow = spec.dateX + spec.dateWidth <= (spec.moreX ?: spec.checkX) + 0.5f
+        val rowH = maxOf(62.dp.roundToPx(), b.height, a.height, if (oneRow) d.height else 0)
+        val h = if (oneRow) rowH else rowH + d.height + 4.dp.roundToPx()
+        layout(w, h) {
+            b.placeRelative(edge, (rowH - b.height) / 2)
+            a.placeRelative(w - edge - a.width, (rowH - a.height) / 2)
+            if (oneRow) d.placeRelative(spec.dateX.dp.roundToPx(), (rowH - d.height) / 2)
+            else d.placeRelative((w - d.width) / 2, rowH)
+        }
+    }
+}
+
 @Composable
 private fun EditorHeader(vm: AppViewModel, hasItems: Boolean, compactTour: Boolean, nextAction: () -> Unit) {
     val draft = vm.draft ?: return
-    // v0.3: the draft's whole date ("2026.11.25 ⌄") on the screen's centre line, one button with
-    // its chevron; choosing a date in the picker moves the draft only, ✓ saves.
+    // v0.5 editorHeader: the draft's whole date ("2026.11.25 ⌄") in a 150dp capsule, one button;
+    // choosing a date in the picker moves the draft only, ✓ saves.
     var picking by rememberSaveable { mutableStateOf(false) }
     val dateLabel = com.tokipin.app.rules.DateHeaders.editor(draft.localDate)
     val spoken = DateWords.spoken(draft.localDate)
     val changeDate = stringResource(R.string.cd_change_date)
+    // Figma 561:7683: glass ‹, the glass date capsule, then glass ⋯ (only with fragments) and ✓,
+    // 8dp apart.
     @Composable fun EditorActions() {
-        if (hasItems) RoundIconButton(R.drawable.ic_more, stringResource(R.string.cd_select_items), vm::beginSelection)
-        RoundIconButton(R.drawable.ic_check, stringResource(R.string.cd_save_record), vm::saveDraft,
-            Modifier.tourTarget(vm.tour?.let { it.guided && it.editorCue(draft) == R.string.onboarding_save_guide } == true))
+        if (hasItems) GlassIconButton(R.drawable.ic_more, stringResource(R.string.cd_select_items), vm::beginSelection, Modifier.testTag("editorSelect"))
+        GlassIconButton(R.drawable.ic_check, stringResource(R.string.cd_save_record), vm::saveDraft,
+            Modifier.testTag("editorSave").tourTarget(vm.tour?.let { it.guided && it.editorCue(draft) == R.string.onboarding_save_guide } == true, CircleShape))
+    }
+    @Composable fun BackButton() {
+        val closeReplay = LocalCloseDeveloperReplay.current
+        if (closeReplay != null) DeveloperReplayClose(closeReplay)
+        else GlassIconButton(R.drawable.ic_back, stringResource(R.string.cd_back_keep_draft), vm::leaveEditor, Modifier.testTag("editorBack"))
     }
     if (compactTour) {
         // Leave space for the actual composing line above a tall IME on a short screen.
-        Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp).testTag("editorTopBar"), verticalAlignment = Alignment.CenterVertically) {
-            val closeReplay = LocalCloseDeveloperReplay.current
-            if (closeReplay != null) DeveloperReplayClose(closeReplay)
-            else RoundIconButton(R.drawable.ic_back, stringResource(R.string.cd_back_keep_draft), vm::leaveEditor)
-            RoundIconButton(R.drawable.ic_view_month, "$spoken, $changeDate", { picking = true }, Modifier.testTag("editorDate"))
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).testTag("editorTopBar"),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            BackButton()
+            GlassIconButton(R.drawable.ic_view_month, "$spoken, $changeDate", { picking = true }, Modifier.testTag("editorDate"))
             Spacer(Modifier.weight(1f))
             EditorActions()
             SampleControls(vm, inline = true, onNext = nextAction)
         }
-    } else CenteredTitleBar(
-        modifier = Modifier.testTag("editorTopBar"),
-        edge = 12.dp,
-        leading = { RoundIconButton(R.drawable.ic_back, stringResource(R.string.cd_back_keep_draft), vm::leaveEditor) },
-        title = {
+    } else EditorTopBar(
+        hasMore = hasItems,
+        back = { BackButton() },
+        date = {
             Row(
                 Modifier
-                    .heightIn(min = 48.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .clickable(onClickLabel = changeDate, role = Role.Button) { picking = true }
+                    .widthIn(min = com.tokipin.app.rules.Chrome.DATE_CAPSULE_WIDTH.dp)
+                    .heightIn(min = com.tokipin.app.rules.Chrome.DATE_CAPSULE_HEIGHT.dp)
+                    .glassButton({ picking = true }, CapsuleShape, onClickLabel = changeDate)
                     .testTag("editorDate")
                     .semantics(mergeDescendants = true) { contentDescription = spoken }
-                    .padding(horizontal = 10.dp),
+                    .padding(horizontal = 18.dp),
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center,
             ) {
-                Text(dateLabel, style = TkType.title, maxLines = 1)
-                Spacer(Modifier.width(4.dp))
-                TkIcon(R.drawable.ic_chevron_right, size = 12.dp, tint = Tk.Secondary, modifier = Modifier.graphicsLayer { rotationZ = 90f })
+                Text(dateLabel, style = GlassLabel.copy(color = Tk.Primary), maxLines = 1)
+                Spacer(Modifier.width(6.dp))
+                TkIcon(R.drawable.ic_chevron_down, size = 12.dp, tint = Tk.Secondary)
             }
         },
-        trailing = {
-            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        actions = {
+            Row(horizontalArrangement = Arrangement.spacedBy(com.tokipin.app.rules.Chrome.EDITOR_ACTION_GAP.dp)) {
                 EditorActions()
             }
         },
@@ -432,20 +472,20 @@ private fun EntryDatePicker(initial: java.time.LocalDate, lastMonth: java.time.Y
 @Composable
 private fun SelectionHeader(vm: AppViewModel, selection: Set<String>) {
     val draft = vm.draft ?: return
-    Box(Modifier.fillMaxWidth().height(62.dp).padding(horizontal = 12.dp)) {
-        TextButton(onClick = vm::endSelection, modifier = Modifier.align(Alignment.CenterStart)) {
-            Text(stringResource(R.string.editor_cancel), style = TkType.body.copy(color = Tk.Secondary))
-        }
+    // Same as iOS: 취소 and 삭제 are glass capsules; 삭제 is dimmed until something is chosen.
+    Box(Modifier.fillMaxWidth().height(62.dp).padding(horizontal = 14.dp)) {
+        GlassCapsule(stringResource(R.string.editor_cancel), vm::endSelection, Modifier.align(Alignment.CenterStart).testTag("selectionCancel"),
+            color = GlassTokens.cancelText)
         Text(
             pluralStringResource(R.plurals.editor_selected_count, selection.size, selection.size),
             style = TkType.body.copy(fontWeight = FontWeight.Medium),
             modifier = Modifier.align(Alignment.Center),
         )
-        RoundIconButton(
-            R.drawable.ic_trash, stringResource(R.string.cd_delete),
-            onClick = { vm.deleteDraftItems(selection.filter { id -> draft.items.any { it.id == id } }.toSet()) },
-            enabled = selection.isNotEmpty(), glass = false, background = Tk.Surface.copy(alpha = 0.6f),
-            modifier = Modifier.align(Alignment.CenterEnd),
+        GlassCapsule(
+            stringResource(R.string.cd_delete),
+            { vm.deleteDraftItems(selection.filter { id -> draft.items.any { it.id == id } }.toSet()) },
+            Modifier.align(Alignment.CenterEnd).testTag("selectionDelete"),
+            color = GlassTokens.dangerText, enabled = selection.isNotEmpty(),
         )
     }
 }
@@ -685,6 +725,12 @@ private fun EditorRow(
                 ) { if (checked) TkIcon(R.drawable.ic_check, tint = Tk.Surface, size = 14.dp) }
                 Spacer(Modifier.width(14.dp))
             }
+            // Figma 594:27005: a place reads with its 18dp pin, the text 24dp after the pin's start.
+            // A time gets its clock the same way, as it does in the day view, the cards and search.
+            if (item.kind == EntryKind.PLACE || item.kind == EntryKind.TIME) {
+                TkIcon(item.kind.icon(), size = 18.dp, tint = Tk.Secondary)
+                Spacer(Modifier.width(6.dp))
+            }
             Text(shownText, style = TkType.title)
         }
         Box(Modifier.align(Alignment.BottomStart)) {
@@ -710,13 +756,12 @@ private fun SaveFailedBanner(onRetry: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
-            .glass(RoundedCornerShape(18.dp))
-            .background(Tk.Surface.copy(alpha = 0.6f))
-            .padding(start = 16.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
+            .glassSurface(GlassSurface.Opaque, RoundedCornerShape(28.dp))
+            .padding(start = 16.dp, end = 5.dp, top = 5.dp, bottom = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(stringResource(R.string.editor_save_failed), style = TkType.small.copy(color = Tk.Primary), modifier = Modifier.weight(1f))
-        TextButton(onClick = onRetry) { Text(stringResource(R.string.editor_retry), color = Tk.Focus) }
+        GlassCapsule(stringResource(R.string.editor_retry), onRetry, Modifier.testTag("saveRetry"))
     }
 }
 
@@ -724,9 +769,15 @@ private fun SaveFailedBanner(onRetry: () -> Unit) {
 @Composable
 fun KindToolbar(current: EntryKind, guideEmoji: Boolean = false, onSelect: (EntryKind) -> Unit) {
     val selectedText = stringResource(R.string.cd_selected)
+    // Figma 561:7739: one glass capsule, 56dp, four 48dp tools; the chosen one on a 42dp
+    // #BBD2F2 pill (radius 16). The tool a hint points at gets the sage ring. 352dp at most, centred
+    // in a wide editor pane (Figma 09 편집).
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
     Row(
-        Modifier.fillMaxWidth().height(56.dp).glass(RoundedCornerShape(28.dp)).padding(5.dp),
-        horizontalArrangement = Arrangement.SpaceEvenly,
+        Modifier.widthIn(max = 352.dp).fillMaxWidth().height(56.dp)
+            .glassSurface(if (LocalHighContrast.current) GlassSurface.Opaque else GlassSurface.Normal, CapsuleShape)
+            .padding(horizontal = 7.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         EntryKind.entries.forEach { kind ->
@@ -735,11 +786,9 @@ fun KindToolbar(current: EntryKind, guideEmoji: Boolean = false, onSelect: (Entr
             Box(
                 Modifier
                     .weight(1f)
-                    .height(46.dp)
-                    .padding(horizontal = 10.dp)
+                    .height(48.dp)
                     .tourTarget(guideEmoji && kind == EntryKind.EMOJI)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(if (active) Tk.Focus else androidx.compose.ui.graphics.Color.Transparent)
+                    .clip(RoundedCornerShape(15.dp))
                     .clickable(role = Role.Tab) { onSelect(kind) }
                     .semantics {
                         contentDescription = label
@@ -747,8 +796,12 @@ fun KindToolbar(current: EntryKind, guideEmoji: Boolean = false, onSelect: (Entr
                         if (active) stateDescription = selectedText
                     },
                 contentAlignment = Alignment.Center,
-            ) { TkIcon(kind.icon(), tint = if (active) Tk.OnFocus else Tk.Primary) }
+            ) {
+                if (active) Box(Modifier.fillMaxWidth().height(42.dp).padding(horizontal = 1.dp).background(Tk.Focus, RoundedCornerShape(16.dp)))
+                TkIcon(kind.icon(), tint = if (active) Tk.OnFocus else Tk.Primary, size = 23.dp)
+            }
         }
+    }
     }
 }
 
@@ -821,6 +874,16 @@ private fun TimePanel(
                 if (value != initial && !(initial == null && h == start.hour && m == start.minute)) onChoose(value)
             }
     }
+    val cancelText = stringResource(R.string.time_picker_cancel)
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val density = LocalDensity.current
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+    // The 취소 capsule is used only where the time fields keep their full width beside it (Material's
+    // input is 96 + 24 + 96dp, and 12 + 52dp more for 오전/오후). On a narrow screen, with large text
+    // or a long word (Abbrechen) it would squeeze the 오전/오후 choice, so it becomes the × circle.
+    val capsuleWidth = with(density) { measurer.measure(cancelText, GlassLabel, maxLines = 1).size.width.toDp() } + 28.dp
+    val fieldsWidth = if (is24) 216.dp else 280.dp
+    val cancelAsCapsule = maxWidth - 18.dp - fieldsWidth >= capsuleWidth
     Row(
         Modifier.fillMaxWidth().glass(RoundedCornerShape(22.dp)).background(Tk.Surface.copy(alpha = 0.6f))
             .padding(start = 12.dp, end = 6.dp, top = 10.dp, bottom = 2.dp),
@@ -841,12 +904,20 @@ private fun TimePanel(
             ),
         )
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            RoundIconButton(
+            // Same as iOS: + on the sage 강조 glass, 취소 as a glass capsule.
+            GlassIconButton(
                 R.drawable.ic_plus, stringResource(R.string.cd_add_time),
                 { onAdd(com.tokipin.app.rules.TimeRules.canonical(state.hour, state.minute)) },
-                background = Tk.SheetRow,
+                Modifier.testTag("timeAdd"), accent = true,
             )
-            RoundIconButton(R.drawable.ic_close, stringResource(R.string.time_picker_cancel), onCancel, glass = false)
+            Spacer(Modifier.height(8.dp))
+            if (cancelAsCapsule) {
+                GlassCapsule(cancelText, onCancel, Modifier.testTag("timeCancel"),
+                    color = GlassTokens.cancelText, horizontalPadding = 14.dp)
+            } else {
+                GlassIconButton(R.drawable.ic_close, cancelText, onCancel, Modifier.testTag("timeCancel"), tint = GlassTokens.cancelText)
+            }
         }
+    }
     }
 }

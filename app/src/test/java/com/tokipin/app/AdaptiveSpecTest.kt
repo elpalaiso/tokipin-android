@@ -24,14 +24,14 @@ import java.time.LocalDate
 import java.time.YearMonth
 
 /**
- * UX v0.4 groups (paneLayout, paneRender, paneNavigation, paneTransition, paneChrome, yearColumns)
- * run against [Adaptive], the port of ../tokipin/native-spec/v0.4/adaptive-layout.cjs. Each result
+ * UX v0.4 groups, carried into v0.5 (paneLayout, paneRender, paneNavigation, paneTransition, paneChrome, yearColumns)
+ * run against [Adaptive], the port of ../tokipin/native-spec/v0.5/adaptive-layout.cjs. Each result
  * is turned into the JSON shape the reference returns and compared with the case as a whole, the
  * way tests/adaptive-layout.test.cjs does.
  */
 class AdaptiveSpecTest {
     private val spec: JsonObject = Json.parseToJsonElement(
-        javaClass.classLoader!!.getResource("Tokipin-Native-UX-v0.4.json")!!.readText(),
+        javaClass.classLoader!!.getResource("Tokipin-Native-UX-v0.5.json")!!.readText(),
     ).jsonObject
     private val tests = spec["tests"]!!.jsonArray.map { it.jsonObject }
 
@@ -50,7 +50,7 @@ class AdaptiveSpecTest {
         assertEquals(com.tokipin.app.ui.CONTENT_MAX_WIDTH.value, Adaptive.PANE_MAX_WIDTH)
     }
 
-    @Test fun everyV04CaseMatchesTheReference() {
+    @Test fun everyAdaptiveCaseMatchesTheReference() {
         val groups = setOf("paneLayout", "paneRender", "paneNavigation", "paneTransition", "paneChrome", "yearColumns")
         val added = tests.filter { it.s("group") in groups }
         assertEquals(85, added.size)
@@ -174,29 +174,27 @@ class AdaptiveSpecTest {
     }
 
     private fun chrome(g: JsonObject): JsonObject {
-        val layout = layout(g)
-        val (calendarPane, dayPane) = when (layout) {
-            is Adaptive.Layout.SideBySide -> layout.calendar to layout.day
-            is Adaptive.Layout.Stacked -> layout.calendar to layout.day
+        // Still two-pane cases: the layout must split.
+        when (layout(g)) {
             is Adaptive.Layout.Single -> error("chrome cases are two-pane")
+            else -> Unit
         }
-        val c = Adaptive.calendarChrome(calendarPane, level(g.s("level")), level(g.s("dayReturnLevel")), YearMonth.parse(g.s("visibleMonth")), YearMonth.parse(g.s("recordedMonth")))
+        val c = Adaptive.calendarChrome(level(g.s("level")), level(g.s("dayReturnLevel")), YearMonth.parse(g.s("visibleMonth")), YearMonth.parse(g.s("recordedMonth")))
         val selected = LocalDate.parse(g.s("selectedDay"))
-        val d = Adaptive.dayChrome(dayPane, selected, g.b("dayHasRecords"))
+        val d = Adaptive.dayChrome(selected, g.b("dayHasRecords"))
         return buildJsonObject {
             put("calendar", buildJsonObject {
-                put("back", c.back?.specName?.let(::JsonPrimitive) ?: JsonNull)
-                put("title", c.title?.let(::JsonPrimitive) ?: JsonNull)
-                put("titleCenterX", c.titleCenterX?.let(::JsonPrimitive) ?: JsonNull)
-                put("search", true)
-                put("viewMenu", JsonArray(c.viewMenu.map { JsonPrimitive(it.specName) }))
+                put("back", c.back?.let { label -> buildJsonObject { put("label", label); put("opens", c.backOpens!!.specName) } } ?: JsonNull)
+                put("tools", JsonArray(c.tools.map(::JsonPrimitive)))
                 put("today", true)
             })
             put("day", buildJsonObject {
                 put("back", JsonNull)
                 put("title", d.title)
-                put("titleCenterX", d.titleCenterX)
-                put("more", d.more)
+                put("titleAnchor", "paneLeading")
+                put("tools", JsonArray(d.tools.map(::JsonPrimitive)))
+                put("viewMenu", JsonArray(d.viewMenu.map { JsonPrimitive(it.specName) }))
+                put("searchOpensIn", "calendar")
                 put("action", if (d.editsExisting) "edit" else "add")
                 put("actionOpens", buildJsonObject { put("editorDay", d.opens.toString()); put("keyboard", d.keyboard) })
             })

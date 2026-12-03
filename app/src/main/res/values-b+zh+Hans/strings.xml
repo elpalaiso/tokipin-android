@@ -186,4 +186,10 @@
     <string name="onboarding_next">下一步</string>
     <string name="onboarding_keep_exploring">继续浏览</string>
     <string name="debug_replay_onboarding">重新体验新手引导</string>
+    <!-- Figma 561:7447: section titles and the short row labels under 기록. -->
+    <string name="settings_section_general">偏好设置</string>
+    <string name="settings_section_records">记录</string>
+    <string name="settings_section_help">帮助与信息</string>
+    <string name="settings_export_short">导出</string>
+    <string name="settings_import_short">导入</string>
 </resources>

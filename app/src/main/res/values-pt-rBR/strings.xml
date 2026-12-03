@@ -200,4 +200,10 @@
     <string name="onboarding_next">Avançar</string>
     <string name="onboarding_keep_exploring">Continuar explorando</string>
     <string name="debug_replay_onboarding">Refazer a introdução</string>
+    <!-- Figma 561:7447: section titles and the short row labels under 기록. -->
+    <string name="settings_section_general">Preferências</string>
+    <string name="settings_section_records">Anotações</string>
+    <string name="settings_section_help">Ajuda e informações</string>
+    <string name="settings_export_short">Exportar</string>
+    <string name="settings_import_short">Importar</string>
 </resources>

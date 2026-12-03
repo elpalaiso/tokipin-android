@@ -65,6 +65,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -256,29 +258,43 @@ fun BrowseScreen(vm: AppViewModel, showUsageHint: Boolean) {
             onDismissRequest = { dayMenuFor = null },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
             containerColor = Tk.Sheet,
+            shape = RoundedCornerShape(topStart = 25.dp, topEnd = 25.dp),
+            dragHandle = {
+                Box(Modifier.padding(top = 10.dp).size(38.dp, 4.dp).background(Color(0xFFAEBAB2), RoundedCornerShape(2.dp)))
+            },
         ) {
-            Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(date.fullLabel(), style = TkType.title, modifier = Modifier.semantics { heading() })
+            // Figma 561:7337: the date as yyyy.MM.dd, the glass delete capsule in danger text, and
+            // 취소 below it. The first focus is 취소 so a stray Enter never deletes (Figma 04).
+            val cancelFocus = remember { FocusRequester() }
+            LaunchedEffect(date) { if (com.tokipin.app.rules.Chrome.deleteDaySheet(date, count).initialFocusOnCancel) runCatching { cancelFocus.requestFocus() } }
+            val sheet = com.tokipin.app.rules.Chrome.deleteDaySheet(date, count)
+            Column(Modifier.padding(horizontal = 22.dp).padding(top = 18.dp, bottom = 24.dp)) {
+                Text(sheet.title, style = TkType.title.copy(fontSize = 23.sp, lineHeight = 33.sp, fontWeight = FontWeight.Bold),
+                    modifier = Modifier.semantics { heading(); contentDescription = DateWords.spoken(date) })
+                Spacer(Modifier.height(18.dp))
                 // Deletes every fragment of this day at once; TalkBack hears the date with it, so it is
                 // never confused with deleting one fragment in the editor.
                 val deleteText = pluralStringResource(R.plurals.delete_day, count, count)
                 Row(
-                    Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(14.dp)).background(Tk.DangerSoft)
-                        .clickable(role = Role.Button) { vm.deleteDay(date); dayMenuFor = null }
+                    Modifier.fillMaxWidth().heightIn(min = com.tokipin.app.rules.Chrome.DELETE_BUTTON_HEIGHT.dp)
+                        .glassButton({ vm.deleteDay(date); dayMenuFor = null }, RoundedCornerShape(26.dp))
                         .semantics(mergeDescendants = true) { contentDescription = DateWords.spoken(date) + ", " + deleteText }
                         .testTag("deleteDay")
                         .padding(horizontal = 18.dp),
                     verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
                 ) {
-                    TkIcon(R.drawable.ic_trash, tint = Tk.DangerText, size = 18.dp)
-                    Spacer(Modifier.width(10.dp))
-                    Text(deleteText, style = TkType.body.copy(color = Tk.DangerText))
+                    TkIcon(R.drawable.ic_trash, tint = GlassTokens.dangerText, size = 19.dp)
+                    Spacer(Modifier.width(9.dp))
+                    Text(deleteText, style = GlassLabel.copy(color = GlassTokens.dangerText))
                 }
-                Box(
-                    Modifier.fillMaxWidth().heightIn(min = 52.dp).glass(RoundedCornerShape(14.dp))
-                        .clickable(role = Role.Button) { dayMenuFor = null },
-                    contentAlignment = Alignment.Center,
-                ) { Text(stringResource(R.string.cancel), style = TkType.body) }
+                Spacer(Modifier.height(11.dp))
+                GlassCapsule(
+                    stringResource(R.string.cancel), { dayMenuFor = null },
+                    Modifier.fillMaxWidth().heightIn(min = com.tokipin.app.rules.Chrome.CANCEL_BUTTON_HEIGHT.dp)
+                        .focusRequester(cancelFocus).testTag("cancelDayDelete"),
+                    color = GlassTokens.cancelText,
+                )
             }
         }
     }
@@ -333,9 +349,9 @@ private fun Level.viewName(): Int = when (this) {
 private fun BrowseTopBar(vm: AppViewModel, role: PaneRole, shown: Level, onDayMenu: () -> Unit) {
     val haptics = LocalHaptics.current
     var menuOpen by rememberSaveable { mutableStateOf(false) }
-    // v0.3: one date on the screen's centre line. Day: the selected date's year.month; 기록한 날:
-    // the committed month's year (it changes only when a month settles); month calendar: the year
-    // in view; year calendar: none (each block carries its own year).
+    // Figma 08 (561:7249): the date of the view sits in the "<" capsule on the left (day:
+    // year.month, 기록한 날 and month: the year, year: none and no capsule). The day pane of two
+    // panes shows its year.month read-only; going up belongs to the calendar pane.
     val title: String? = when (shown) {
         Level.DAILY -> com.tokipin.app.rules.DateHeaders.day(vm.selectedDate)
         Level.RECORDS -> com.tokipin.app.rules.DateHeaders.recordedDays(vm.recordedMonth)
@@ -348,74 +364,115 @@ private fun BrowseTopBar(vm: AppViewModel, role: PaneRole, shown: Level, onDayMe
         Level.MONTH -> DateWords.year(vm.visibleMonth.year)
         Level.YEAR -> ""
     }
+    val fromSearch = role == PaneRole.SINGLE && vm.openedFromSearch && vm.level == Level.DAILY
     val upName = vm.upTarget.takeIf { role != PaneRole.DAY }?.let { stringResource(it.viewName()) }
-    CenteredTitleBar(
+    val dayMore = shown == Level.DAILY && role != PaneRole.CALENDAR && vm.journal.itemsOn(vm.selectedDate).isNotEmpty()
+    TopBarRow(
         modifier = Modifier.testTag("topBar"),
-        leading = { compact ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (upName != null) {
-                    RoundIconButton(
-                        R.drawable.ic_back, stringResource(R.string.cd_back_to, upName),
-                        { haptics.commitIf(vm.goUp(), NavEvent.LEVEL_COMMIT) },
-                        glass = false, modifier = Modifier.testTag("backButton"),
+        leading = {
+            when {
+                role == PaneRole.DAY -> if (title != null) Text(
+                    title, style = GlassLabel.copy(fontSize = 18.sp, lineHeight = 26.sp, color = Tk.Primary), maxLines = 1,
+                    modifier = Modifier.padding(start = 6.dp).testTag("headerTitle").semantics { heading(); contentDescription = spoken },
+                )
+                fromSearch || upName != null -> {
+                    val description = if (fromSearch) stringResource(R.string.search_results) else stringResource(R.string.cd_back_to, upName!!)
+                    GlassBackCapsule(
+                        label = title,
+                        description = listOf(description, spoken).filter { it.isNotEmpty() }.joinToString(", "),
+                        onClick = { if (fromSearch) vm.goUp() else haptics.commitIf(vm.goUp(), NavEvent.LEVEL_COMMIT) },
+                        modifier = Modifier.testTag(if (fromSearch) "searchReturn" else "backButton"),
+                        labelModifier = Modifier.testTag("headerTitle"),
                     )
-                }
-                if (role == PaneRole.SINGLE && vm.openedFromSearch && vm.level == Level.DAILY) {
-                    if (compact) RoundIconButton(R.drawable.ic_search, stringResource(R.string.search_results), { vm.goUp() }, glass = false, modifier = Modifier.testTag("searchReturn"))
-                    else GlassPill(stringResource(R.string.search_results), onClick = { vm.goUp() }, leading = R.drawable.ic_search, modifier = Modifier.testTag("searchReturn"))
                 }
             }
         },
-        title = {
-            if (title != null) {
-                Text(
-                    title, style = TkType.title, maxLines = 1,
-                    modifier = Modifier.testTag("headerTitle").semantics { heading(); contentDescription = spoken },
-                )
+        trailing = {
+            // One capsule: 보기 · 검색 · 설정, and 이날 더보기 last on a day with records. In two
+            // panes it sits on the day pane (Figma 09 · 어느 칸에 무엇이).
+            if (role != PaneRole.CALENDAR) GlassToolbar(Modifier.testTag("browseTools")) {
+                Box {
+                    ToolbarButton(R.drawable.ic_views, stringResource(R.string.cd_view_menu), { menuOpen = true }, Modifier.testTag("viewMenu"))
+                    ViewMenu(vm, role, shown, menuOpen, onDismiss = { menuOpen = false }) { lvl ->
+                        menuOpen = false
+                        haptics.commitIf(vm.changeLevel(lvl), NavEvent.LEVEL_COMMIT)
+                    }
+                }
+                ToolbarButton(R.drawable.ic_search, stringResource(R.string.cd_search), vm::openSearch, Modifier.testTag("openSearch"))
+                ToolbarButton(R.drawable.ic_gear, stringResource(R.string.settings), vm::openSettings, Modifier.testTag("openSettings"))
+                if (dayMore) ToolbarButton(R.drawable.ic_more, stringResource(R.string.cd_day_menu), onDayMenu, Modifier.testTag("dayMore"))
             }
         },
-        trailing = { Row(verticalAlignment = Alignment.CenterVertically) {
-        if (shown == Level.DAILY && vm.journal.itemsOn(vm.selectedDate).isNotEmpty()) {
-            RoundIconButton(R.drawable.ic_more, stringResource(R.string.cd_day_menu), onDayMenu, glass = false)
-        }
-        // The day pane carries only its date and 더보기; search and views live in the calendar pane.
-        if (role != PaneRole.DAY) RoundIconButton(R.drawable.ic_search, stringResource(R.string.cd_search), vm::openSearch, glass = false)
-        if (role != PaneRole.DAY) Box {
-            RoundIconButton(R.drawable.ic_views, stringResource(R.string.cd_view_menu), { menuOpen = true }, glass = false)
-            DropdownMenu(
-                expanded = menuOpen,
-                onDismissRequest = { menuOpen = false },
-                containerColor = Tk.Sheet,
-                shape = RoundedCornerShape(18.dp),
-            ) {
-                listOf(
-                    Triple(Level.DAILY, R.string.view_daily, R.drawable.ic_view_day),
-                    Triple(Level.RECORDS, R.string.view_records, R.drawable.ic_view_bento),
-                    Triple(Level.MONTH, R.string.view_month, R.drawable.ic_view_month),
-                    Triple(Level.YEAR, R.string.view_year, R.drawable.ic_view_year),
-                ).filter { (lvl) -> role == PaneRole.SINGLE || lvl in com.tokipin.app.rules.Adaptive.CALENDAR_MENU }.forEach { (lvl, label, icon) ->
-                    val current = shown == lvl
-                    DropdownMenuItem(
-                        text = { Text(stringResource(label), style = TkType.body) },
-                        leadingIcon = { TkIcon(icon, size = 20.dp) },
-                        trailingIcon = if (current) ({ TkIcon(R.drawable.ic_check, size = 18.dp, tint = Tk.Secondary) }) else null,
-                        modifier = Modifier.semantics { selected = current }.testTag("menu_${lvl.name}"),
-                        onClick = {
-                            menuOpen = false
-                            haptics.commitIf(vm.changeLevel(lvl), NavEvent.LEVEL_COMMIT)
-                        },
-                    )
-                }
-                HorizontalDivider(color = Tk.Divider, modifier = Modifier.padding(horizontal = 12.dp))
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.settings), style = TkType.body) },
-                    leadingIcon = { TkIcon(R.drawable.ic_gear, size = 20.dp) },
-                    onClick = { menuOpen = false; vm.openSettings() },
-                )
-            }
-        }
-    } },
     )
+}
+
+/** "< 2026.11": the arrow and the date stay one button, also with large text (Figma 08 · Compose 조작). */
+/**
+ * 보기 menu (Figma 594:28693): the four levels, the current one checked at the start. Two panes
+ * list only the calendar pane's levels. 설정 has its own button now.
+ */
+@Composable
+private fun ViewMenu(vm: AppViewModel, role: PaneRole, shown: Level, expanded: Boolean, onDismiss: () -> Unit, onPick: (Level) -> Unit) {
+    // Two panes: the menu changes the calendar pane, so its current level is the checked one.
+    val current = if (role == PaneRole.SINGLE) shown else vm.calendarLevel
+    DropdownMenu(
+        expanded = expanded,
+        onDismissRequest = onDismiss,
+        containerColor = Tk.Sheet,
+        shape = RoundedCornerShape(18.dp),
+    ) {
+        listOf(
+            Triple(Level.DAILY, R.string.view_daily, R.drawable.ic_view_day),
+            Triple(Level.RECORDS, R.string.view_records, R.drawable.ic_view_bento),
+            Triple(Level.MONTH, R.string.view_month, R.drawable.ic_view_month),
+            Triple(Level.YEAR, R.string.view_year, R.drawable.ic_view_year),
+        ).filter { (lvl) -> role == PaneRole.SINGLE || lvl in com.tokipin.app.rules.Adaptive.CALENDAR_MENU }.forEach { (lvl, label, icon) ->
+            val isCurrent = current == lvl
+            DropdownMenuItem(
+                text = { Text(stringResource(label), style = TkType.body) },
+                leadingIcon = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(18.dp)) { if (isCurrent) TkIcon(R.drawable.ic_check, size = 18.dp) }
+                        Spacer(Modifier.width(8.dp))
+                        TkIcon(icon, size = 20.dp)
+                    }
+                },
+                modifier = Modifier.semantics { selected = isCurrent }.testTag("menu_${lvl.name}"),
+                onClick = { onPick(lvl) },
+            )
+        }
+    }
+}
+
+/**
+ * The leading capsule and the toolbar on one line; when they do not fit (large text, narrow
+ * window) the toolbar moves to its own line under the capsule instead of squeezing either.
+ */
+@Composable
+private fun TopBarRow(leading: @Composable () -> Unit, trailing: @Composable () -> Unit, modifier: Modifier = Modifier) {
+    androidx.compose.ui.layout.SubcomposeLayout(modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) { c ->
+        val loose = c.copy(minWidth = 0, minHeight = 0)
+        val gap = 12.dp.roundToPx()
+        val ld = subcompose("leading", leading).map { it.measure(loose) }
+        val tr = subcompose("trailing", trailing).map { it.measure(loose) }
+        val ldW = ld.maxOfOrNull { it.width } ?: 0
+        val trW = tr.maxOfOrNull { it.width } ?: 0
+        val ldH = ld.maxOfOrNull { it.height } ?: 0
+        val trH = tr.maxOfOrNull { it.height } ?: 0
+        val w = c.maxWidth
+        val row = 48.dp.roundToPx()
+        val oneLine = ldW + trW + (if (ldW > 0 && trW > 0) gap else 0) <= w
+        val height = if (oneLine) maxOf(row, ldH, trH) else ldH + 8.dp.roundToPx() + trH
+        layout(w, height) {
+            if (oneLine) {
+                ld.forEach { it.place(0, (height - it.height) / 2) }
+                tr.forEach { it.place(w - it.width, (height - it.height) / 2) }
+            } else {
+                ld.forEach { it.place(0, 0) }
+                tr.forEach { it.place(w - it.width, ldH + 8.dp.roundToPx()) }
+            }
+        }
+    }
 }
 
 @Composable
@@ -430,22 +487,16 @@ private fun BoxScope.BottomActions(vm: AppViewModel, role: PaneRole, shown: Leve
         if (!vm.journal.isEmpty || shown == Level.DAILY || shown == Level.MONTH) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 // Today keeps the view and is silent (UX v0.1 §3). Two panes: in the calendar pane.
-                if (role != PaneRole.DAY) GlassPill(stringResource(R.string.today), onClick = { vm.goToday(); haptics.report(NavEvent.TODAY) })
+                if (role != PaneRole.DAY) GlassCapsule(stringResource(R.string.today), onClick = { vm.goToday(); haptics.report(NavEvent.TODAY) }, modifier = Modifier.testTag("todayButton"))
                 Spacer(Modifier.weight(1f))
                 if (role == PaneRole.CALENDAR) return@Row
                 // Daily: "+" opens an empty day; a filled day shows one pencil that opens all of its
-                // fragments with the keyboard closed. Other views keep "+".
+                // fragments with the keyboard closed. Other views keep "+". Figma: a 52 × 48 capsule.
                 val filled = shown == Level.DAILY && vm.journal.itemsOn(vm.selectedDate).isNotEmpty()
                 if (filled) {
-                    RoundIconButton(
-                        R.drawable.ic_pencil, stringResource(R.string.cd_edit_day), { vm.openEditor(vm.selectedDate, focus = false) },
-                        modifier = Modifier.size(56.dp).testTag("editDay"), background = Tk.SheetRow.copy(alpha = 0.95f),
-                    )
+                    GlassIconCapsule(R.drawable.ic_pencil, stringResource(R.string.cd_edit_day), { vm.openEditor(vm.selectedDate, focus = false) }, Modifier.testTag("editDay"))
                 } else {
-                    RoundIconButton(
-                        R.drawable.ic_plus, stringResource(R.string.cd_new_record), { vm.openEditor() },
-                        modifier = Modifier.size(56.dp).testTag("addRecord"), background = Tk.SheetRow.copy(alpha = 0.95f),
-                    )
+                    GlassIconCapsule(R.drawable.ic_plus, stringResource(R.string.cd_new_record), { vm.openEditor() }, Modifier.testTag("addRecord"))
                 }
             }
         }
@@ -457,7 +508,10 @@ private fun EmptyHome(vm: AppViewModel) {
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.padding(horizontal = 24.dp, vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
             Text(stringResource(R.string.home_empty), style = TkType.title)
-            GlassPill(stringResource(R.string.home_first_record), onClick = { vm.openEditor(com.tokipin.app.rules.AppClock.today()) }, leading = R.drawable.ic_plus)
+            GlassCapsule(
+                stringResource(R.string.home_first_record), onClick = { vm.openEditor(com.tokipin.app.rules.AppClock.today()) },
+                leading = R.drawable.ic_plus, style = GlassLabel.copy(fontWeight = FontWeight.Medium, fontSize = 15.sp),
+            )
         }
     }
 }
@@ -782,12 +836,19 @@ private fun MonthRail(vm: AppViewModel, list: List<YearMonth>, dragFraction: Flo
                         Modifier.fillMaxWidth().padding(top = RAIL_HINT_BAND).fillMaxSize().testTag("railNumber_$month"),
                         contentAlignment = Alignment.Center,
                     ) {
-                        if (current) Box(Modifier.size(40.dp).clip(CircleShape).background(Tk.Focus.copy(alpha = 0.18f)).testTag("railCapsule"))
+                        // Figma 202:2305: the centred month on a 48 × 34 glass capsule in the focus blue.
+                        if (current) Box(
+                            Modifier.size(48.dp, 34.dp)
+                                .background(Color(0x24BBD2F2), RoundedCornerShape(18.dp))
+                                .border(1.dp, Color(0x6BBBD2F2), RoundedCornerShape(18.dp))
+                                .testTag("railCapsule"),
+                        )
                         Text(
                             month.monthValue.toString(),
                             style = TkType.title.copy(
-                                fontSize = if (current) 20.sp else 16.sp,
-                                color = if (current) Tk.Primary else Tk.Muted,
+                                fontSize = if (current) 21.sp else 18.sp,
+                                fontWeight = if (current) FontWeight.Bold else FontWeight.Medium,
+                                color = if (current) Color(0xFFD5E4F7) else Color(0xFFC3CDC5),
                             ),
                             modifier = Modifier.clearAndSetSemantics { },
                         )

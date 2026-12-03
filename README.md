@@ -59,6 +59,12 @@ The interaction rules come from `Tokipin-Native-UX-v0.2` (md + json with 82 case
 ANDROID_SERIAL=<device> ./gradlew :app:connectedDebugAndroidTest   # gestures, calendar state, haptic counts
 ```
 
+### Android-only differences from the shared spec
+
+Kept here so a later spec change knows they exist. Each one is a named constant in `rules/UxRules.kt`, and passing 0 (or leaving it out) gives the shared behaviour.
+
+- **Editor header, 8dp between the date capsule and ⋯/✓** (`Chrome.ANDROID_DATE_CLEARANCE`, 2026-12-04). The shared rule (v0.5 `chrome.cjs`, `editorHeader`) moves the 150dp capsule only until it is flush with ⋯ or ✓, with no room between. With ⋯ shown, the capsule therefore ends exactly where ⋯ starts at every width up to 390dp, and the two read as one control; that includes 360dp, the default width of Galaxy S phones and the most common Android width. The same arithmetic gives 0pt at 375 and 390pt and 1.5pt at 393pt, so iOS is likely affected too (computed, not checked on a device). The shared spec was not changed in this work, so Android keeps 8dp on its own (the same gap as between ⋯ and ✓). `UxSpecDeviceTest` checks positions with this clearance and skips the shared case's `x` at the widths where it moves the capsule. If a later spec version adds the room itself, remove the constant.
+
 ## Debug sample data
 
 Debug builds show **설정 › 개발용 테스트 데이터** with "예시 기록 넣기" (replace all records with three years of samples ending today) and "모든 기록 지우기" (check the empty home). The samples are an exact port of the homepage generator (`../tokipin/trial.js`, `trial-content.js`) in `app/src/debug/.../SampleData.kt`, with the same item ids as iOS. `SampleDataTest` compares every date, kind and value with the web generator through node (`tools/web-samples.js`). Release builds use `app/src/release/.../SampleData.kt`, which has no data and hides the rows.

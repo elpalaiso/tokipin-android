@@ -95,6 +95,7 @@ class MainActivity : ComponentActivity() {
                     LocalHaptics provides haptics,
                     com.tokipin.app.ui.LocalReduceMotion provides reduceMotion,
                     com.tokipin.app.ui.LocalTimeDisplay provides timeDisplay,
+                    com.tokipin.app.ui.LocalHighContrast provides com.tokipin.app.ui.rememberHighContrast(resumes),
                 ) {
                     var showUsageHint by remember(vm, vm.screen, vm.settingsOpen) { mutableStateOf(false) }
                     val accessibility = LocalAccessibilityManager.current

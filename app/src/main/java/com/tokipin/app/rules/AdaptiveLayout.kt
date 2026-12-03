@@ -152,27 +152,24 @@ object Adaptive {
         return PaneResult(after, shown, if (hapticsEnabled && changed && !silent) 1 else 0)
     }
 
-    data class CalendarChrome(val back: Level?, val title: String?, val titleCenterX: Float?, val viewMenu: List<Level>)
-    data class DayChrome(val title: String, val titleCenterX: Float, val more: Boolean, val editsExisting: Boolean, val opens: LocalDate, val keyboard: Boolean)
+    /** v0.5 (Figma 2026-12-03): the calendar pane carries only the ‹ year capsule (none in the year view) and 오늘. */
+    data class CalendarChrome(val back: String?, val backOpens: Level?, val tools: List<String>)
+    /** The day pane: its yyyy.MM title at the pane's leading edge and the window's one tools capsule. */
+    data class DayChrome(val title: String, val tools: List<String>, val viewMenu: List<Level>, val editsExisting: Boolean, val opens: LocalDate, val keyboard: Boolean)
 
     /** The calendar pane's menu: no 일간 entry, other levels as in one column. */
     val CALENDAR_MENU = listOf(Level.RECORDS, Level.MONTH, Level.YEAR)
 
-    fun calendarChrome(pane: Rect, level: Level, dayReturnLevel: Level, visibleMonth: YearMonth, recordedMonth: YearMonth): CalendarChrome {
+    fun calendarChrome(level: Level, dayReturnLevel: Level, visibleMonth: YearMonth, recordedMonth: YearMonth): CalendarChrome {
         val shown = calendarLevel(level, dayReturnLevel)
         val year = when (shown) { Level.MONTH -> visibleMonth.year.toString(); Level.RECORDS -> recordedMonth.year.toString(); else -> null }
-        return CalendarChrome(
-            back = if (shown == Level.YEAR) null else Level.YEAR,
-            title = year,
-            titleCenterX = year?.let { pane.centerX },
-            viewMenu = CALENDAR_MENU,
-        )
+        return CalendarChrome(back = year, backOpens = year?.let { Level.YEAR }, tools = emptyList())
     }
 
-    fun dayChrome(pane: Rect, selectedDay: LocalDate, dayHasRecords: Boolean) = DayChrome(
+    fun dayChrome(selectedDay: LocalDate, dayHasRecords: Boolean) = DayChrome(
         title = "%04d.%02d".format(selectedDay.year, selectedDay.monthValue),
-        titleCenterX = pane.centerX,
-        more = dayHasRecords,
+        tools = Chrome.tools(dayHasRecords),
+        viewMenu = CALENDAR_MENU,
         editsExisting = dayHasRecords,
         opens = selectedDay,
         keyboard = !dayHasRecords,

@@ -160,7 +160,7 @@ class WindowChangeTest {
     @Test fun dayDeleteConfirmationStaysOpen() {
         scenario!!.onActivity { it.vm.openDay(LocalDate.of(2026, 11, 25)) }
         compose.waitUntil(3_000) { exists("level_DAILY") }
-        compose.onNodeWithContentDescription("이날 메뉴").performClick()
+        compose.onNodeWithTag("dayMore").performClick()
         compose.waitUntil(3_000) { exists("deleteDay") }
         recreate()
         compose.waitUntil(3_000) { exists("deleteDay") }

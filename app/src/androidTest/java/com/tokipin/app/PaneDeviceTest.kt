@@ -84,8 +84,10 @@ class PaneDeviceTest {
     @Test fun calendarAndDayPanesShowTheSameState() {
         assertTrue(existsIn("calendarPane", "level_RECORDS"))
         assertTrue(existsIn("dayPane", "level_DAILY"))
-        // The calendar pane's view menu has no 일간.
-        compose.onNode(inPane("calendarPane", SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("탐색 보기")))).performClick()
+        // Figma 09 · 어느 칸에 무엇이: the toolbar sits on the day pane, and its view menu changes
+        // the calendar pane, so it has no 일간.
+        assertTrue(!existsIn("calendarPane", "viewMenu"))
+        compose.onNode(inPane("dayPane", hasTestTag("viewMenu"))).performClick()
         compose.waitUntil(3_000) { exists("menu_MONTH") }
         assertTrue(!exists("menu_DAILY"))
         compose.onNode(hasTestTag("menu_MONTH")).performClick()
