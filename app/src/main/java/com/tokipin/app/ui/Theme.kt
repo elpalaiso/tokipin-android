@@ -80,11 +80,11 @@ enum class PaneRole { SINGLE, CALENDAR, DAY }
 val LocalPaneRole = androidx.compose.runtime.staticCompositionLocalOf { PaneRole.SINGLE }
 
 /**
- * The largest font scale the calendars (month and year grids, the week rail), the month rail and
- * the Material date picker follow; everything else is either a bar ([BarTextScale]) or follows the
- * system all the way ([FullTextScale]). A temporary guard, lifted per component once it copes with
- * every scale (tokipin `native-spec/proposals/responsive-layout.md`; since stage 2 the sheets,
- * menus, hints and the search field are no longer under it, calendar-large-text.md is stage 3).
+ * The largest font scale the Material time and date dialogs follow; everything else is either a bar
+ * ([BarTextScale]) or follows the system all the way ([FullTextScale]). Since large-text stage 3
+ * (tokipin `native-spec/proposals/calendar-large-text.md`) the calendars, the week rail and the
+ * month rail switch their layout by measured width instead and are no longer under it; the
+ * dialogs stay until they are checked at the largest text (responsive-layout.md, stage 3).
  */
 const val LIMITED_FONT_SCALE = com.tokipin.app.rules.Chrome.TEXT_SCALE_LIMIT
 
