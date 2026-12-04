@@ -90,6 +90,7 @@
     <string name="onboarding_month_zoom">Junta dos dedos para ver todo el año.</string>
     <string name="onboarding_year_open">Toca un mes o separa dos dedos sobre la pantalla para verlo en detalle.</string>
     <string name="onboarding_open_day">Toca una fecha para ver las notas de ese día.</string>
+    <string name="onboarding_story">Debajo de los momentos también puedes escribir la historia del día.</string>
     <string name="onboarding_run_action">Probar este gesto</string>
     <string name="onboarding_dismiss_guide">Cerrar la guía</string>
     <string name="onboarding_replay_editor">Volver a ver cómo crear una nota</string>

@@ -90,6 +90,7 @@
     <string name="onboarding_month_zoom">2本の指を近づけると、1年を見渡せます。</string>
     <string name="onboarding_year_open">月をタップするか、2本の指を広げると月間カレンダーが開きます。</string>
     <string name="onboarding_open_day">日付をタップして、その日の記録を開きます。</string>
+    <string name="onboarding_story">ひとこまの下に、この日のことも書けます。</string>
     <string name="onboarding_run_action">この操作を実行</string>
     <string name="onboarding_dismiss_guide">閲覧ガイドを閉じる</string>
     <string name="onboarding_replay_editor">入力ガイドをもう一度見る</string>

@@ -71,6 +71,8 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -675,10 +677,28 @@ private fun DayBody(vm: AppViewModel, shown: LocalDate) {
         EmptyStateArea(stringResource(R.string.day_empty), tag = "dayEmpty_$shown")
         return
     }
+    val scroll = rememberScrollState()
+    val pointed = vm.tour?.pointsAtStory(vm, shown) == true
+    var storyBounds by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    val reduceMotion = LocalReduceMotion.current
+    val margin = with(LocalDensity.current) { 20.dp.roundToPx() }
+    // The story step brings the story into view once as it begins (reduced motion: at once).
+    LaunchedEffect(pointed, storyBounds != null) {
+        val (top, bottom) = storyBounds ?: return@LaunchedEffect
+        if (!pointed) return@LaunchedEffect
+        val viewport = scroll.viewportSize
+        val from = scroll.value
+        val to = when {
+            top - margin < from -> top - margin
+            bottom + margin > from + viewport -> minOf(top - margin, bottom + margin - viewport)
+            else -> return@LaunchedEffect
+        }.coerceIn(0, scroll.maxValue)
+        if (reduceMotion) scroll.scrollTo(to) else scroll.animateScrollTo(to)
+    }
     Column(
         Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scroll)
             .padding(horizontal = 20.dp, vertical = 20.dp)
             .padding(bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -692,6 +712,12 @@ private fun DayBody(vm: AppViewModel, shown: LocalDate) {
                 story = vm.journal.storyOn(shown),
                 highlighted = vm.highlightId == AppViewModel.STORY_HIGHLIGHT && shown == vm.selectedDate,
                 tag = shown.toString(),
+                guided = pointed,
+                modifier = Modifier.onPlaced { c ->
+                    // In scroll content: the column's own 20 top padding comes first.
+                    val top = c.positionInParent().y.toInt() + margin
+                    storyBounds = top to top + c.size.height
+                },
             ) { vm.openStory(shown) }
         }
     }
@@ -704,15 +730,25 @@ private fun DayBody(vm: AppViewModel, shown: LocalDate) {
  * Both open the story editor.
  */
 @Composable
-private fun StoryBlock(story: String?, highlighted: Boolean, tag: String, onOpen: () -> Unit) {
+private fun StoryBlock(
+    story: String?,
+    highlighted: Boolean,
+    tag: String,
+    guided: Boolean = false,
+    modifier: Modifier = Modifier,
+    onOpen: () -> Unit,
+) {
     val shape = RoundedCornerShape(10.dp)
     val editLabel = stringResource(R.string.item_edit)
     Box(
-        Modifier
+        modifier
             // 20 below the last fragment row: 16 here plus the column's 4.
             .padding(top = 16.dp)
             .fillMaxWidth()
             .heightIn(min = 48.dp)
+            // Story step of the sample tour (Figma 750:286): the same ring as the other steps,
+            // around the whole story or the faint write line.
+            .tourTarget(guided, shape)
             .clip(shape)
             .then(if (highlighted) Modifier.background(Tk.SheetRow.copy(alpha = 0.7f)).border(1.dp, Tk.Focus.copy(alpha = 0.7f), shape) else Modifier)
             .then(

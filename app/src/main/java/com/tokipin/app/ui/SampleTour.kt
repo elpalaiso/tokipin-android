@@ -21,6 +21,8 @@ internal enum class BrowseCue(val message: Int) {
     RecordsSwipe(R.string.onboarding_records_swipe), RecordsZoom(R.string.onboarding_records_zoom),
     MonthScroll(R.string.onboarding_month_scroll), MonthZoom(R.string.onboarding_month_zoom),
     YearOpen(R.string.onboarding_year_open), PickDay(R.string.onboarding_open_day),
+    /** Proposal story-guide-step (A): the opened sample day's story, or its faint write line. */
+    Story(R.string.onboarding_story),
 }
 
 internal enum class TourSheet { ExitOptions, Invitation, PreviewUsage }
@@ -105,6 +107,18 @@ internal class SampleTour(
     fun previewUsage() { sheet = TourSheet.PreviewUsage }
     fun invite() { sheet = TourSheet.Invitation; scrollTarget = null }
 
+    /**
+     * The day picked at the PickDay step has opened. A day with moments has a story line, so the
+     * story step comes first; a day without moments ends the walk as before.
+     */
+    fun pickedDay(hasMoments: Boolean) {
+        if (hasMoments) { cue = BrowseCue.Story; scrollTarget = null } else invite()
+    }
+
+    /** Whether the story block of [date] is the one the story step points at. */
+    fun pointsAtStory(vm: AppViewModel, date: java.time.LocalDate): Boolean =
+        guided && sheet == null && cue == BrowseCue.Story && vm.screen == Screen.Browse && date == vm.selectedDate
+
     fun scrolled() {
         advance(BrowseCue.MonthScroll, BrowseCue.MonthZoom)
         scrollTarget = null
@@ -143,14 +157,22 @@ internal class SampleTour(
             }
             BrowseCue.MonthZoom -> vm.pinchTo(Level.YEAR, vm.visibleMonth, null)
             BrowseCue.YearOpen -> vm.openMonth(YearMonth.from(vm.selectedDate))
-            BrowseCue.PickDay -> {
-                val m = vm.visibleMonth
-                vm.openDay(if (YearMonth.from(vm.selectedDate) == m) vm.selectedDate else vm.journal.datesIn(m).firstOrNull() ?: m.atDay(1))
-            }
+            BrowseCue.PickDay -> vm.openDay(pickDayTarget(vm.journal, vm.visibleMonth, vm.selectedDate))
+            // Next never opens the story editor; it ends the walk with '내 기록 시작'.
+            BrowseCue.Story -> invite()
         }
     }
 
     companion object {
+        /**
+         * The day Next opens at PickDay: the latest day of [month] with a story; without one, the
+         * selected day when it is in [month], else the month's latest recorded day (as before;
+         * [Journal.datesIn] is newest first).
+         */
+        fun pickDayTarget(journal: Journal, month: YearMonth, selected: LocalDate): LocalDate =
+            journal.datesIn(month).firstOrNull { journal.storyOn(it) != null }
+                ?: if (YearMonth.from(selected) == month) selected else journal.datesIn(month).firstOrNull() ?: month.atDay(1)
+
         fun create(today: LocalDate, resources: Resources): SampleTour {
             val words = resources.openRawResource(R.raw.sample_words).bufferedReader().use { Json.decodeFromString<Map<String, String>>(it.readText()) }
             val journal = SampleGenerator.journal(today, words).warmed()

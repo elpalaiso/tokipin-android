@@ -90,6 +90,7 @@
     <string name="onboarding_month_zoom">兩指靠攏，就能看到一整年。</string>
     <string name="onboarding_year_open">點一下月份或張開兩指，就能展開月曆。</string>
     <string name="onboarding_open_day">點一下日期，看看那天的紀錄。</string>
+    <string name="onboarding_story">片段下方還可以寫下這一天的故事。</string>
     <string name="onboarding_run_action">示範這個手勢</string>
     <string name="onboarding_dismiss_guide">關閉瀏覽教學</string>
     <string name="onboarding_replay_editor">再看一次輸入教學</string>

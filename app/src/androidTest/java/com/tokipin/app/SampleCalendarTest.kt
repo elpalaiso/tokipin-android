@@ -82,6 +82,8 @@ class SampleCalendarTest {
         next(R.string.onboarding_month_zoom)
         next(R.string.onboarding_year_open)
         next(R.string.onboarding_open_day)
+        // Proposal story-guide-step (A): the opened day points at its story line; Next opens no editor.
+        next(R.string.onboarding_story)
         waitFor("onboardingStart")
         compose.onNodeWithText(res.getString(R.string.onboarding_invitation)).assertIsDisplayed()
         compose.onNodeWithTag("usageInvitation").assertDoesNotExist()

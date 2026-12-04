@@ -90,6 +90,7 @@
     <string name="onboarding_month_zoom">Junte dois dedos para ver o ano inteiro.</string>
     <string name="onboarding_year_open">Toque em um mês ou afaste dois dedos na tela para vê-lo de perto.</string>
     <string name="onboarding_open_day">Toque em uma data para ver as anotações daquele dia.</string>
+    <string name="onboarding_story">Abaixo dos momentos, você também pode escrever a história do dia.</string>
     <string name="onboarding_run_action">Experimentar este gesto</string>
     <string name="onboarding_dismiss_guide">Fechar o guia</string>
     <string name="onboarding_replay_editor">Rever como fazer uma anotação</string>
