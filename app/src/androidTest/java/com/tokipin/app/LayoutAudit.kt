@@ -64,7 +64,7 @@ object LayoutAudit {
                         // max width), not what the glyphs use: compare the widest line instead.
                         val used = (0 until r.lineCount).maxOfOrNull { r.getLineRight(it) - r.getLineLeft(it) } ?: 0f
                         val wide = used - r.size.width > tol
-                        val tall = r.multiParagraph.height - r.size.height > tol
+                        val tall = r.multiParagraph.height - r.size.height > 2 * tol // DM Sans line boxes run ~2dp past the glyphs
                         // didExceedMaxLines is also set when the line box is a pixel taller than
                         // the space left, and a lone line reports a short visible end then too;
                         // a cut single line already shows as [wide], so only count lines cut off.
