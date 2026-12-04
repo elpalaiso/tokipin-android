@@ -44,7 +44,7 @@ class PaneNavigationReplayTest {
 
     private val cases by lazy {
         Json.parseToJsonElement(
-            InstrumentationRegistry.getInstrumentation().context.assets.open("Tokipin-Native-UX-v0.6.json").reader().readText(),
+            InstrumentationRegistry.getInstrumentation().context.assets.open("Tokipin-Native-UX-v0.7.json").reader().readText(),
         ).jsonObject["tests"]!!.jsonArray.map { it.jsonObject }.filter { it["group"]!!.jsonPrimitive.content == "paneNavigation" }
     }
 
@@ -59,7 +59,7 @@ class PaneNavigationReplayTest {
         TestLocale.set("ko")
         UsageSharing(context).markPresented()
         scenario = ActivityScenario.launch(MainActivity::class.java)
-        compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("calendarPane") or hasTestTag("level_RECORDS")).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("calendarPane") or hasTestTag("level_MONTH")).fetchSemanticsNodes().isNotEmpty() }
         assumeTrue("needs a window with two panes", compose.onAllNodes(hasTestTag("calendarPane")).fetchSemanticsNodes().isNotEmpty())
     }
 

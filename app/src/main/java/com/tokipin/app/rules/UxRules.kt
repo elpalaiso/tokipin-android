@@ -14,7 +14,7 @@ import kotlin.math.abs
  * vibration) only converts its events into these calls.
  */
 object UxSpec {
-    const val VERSION = "0.6"
+    const val VERSION = "0.7"
 
     // Swipe (W = usable width of the gesture area, in dp)
     const val AXIS_LOCK_RATIO = 1.3f
@@ -57,6 +57,66 @@ enum class Level(val specName: String) {
 }
 
 enum class Axis { HORIZONTAL, VERTICAL }
+
+/**
+ * UX v0.7 `launch` (journal-start.cjs): a cold start and 시작 after the sample tour open the month
+ * view with today selected and in view. A kept draft selects its date and reopens the editor; the
+ * first launch with nothing saved opens today's editor. The month view lies under either.
+ */
+object LaunchView {
+    val LEVEL = Level.MONTH
+
+    data class Start(val level: Level, val selectedDay: java.time.LocalDate, val focusedMonth: YearMonth, val revealDay: java.time.LocalDate, val editorDay: java.time.LocalDate?)
+
+    fun start(today: java.time.LocalDate, draftDay: java.time.LocalDate? = null, firstLaunchEmpty: Boolean = false): Start {
+        val selected = draftDay ?: today
+        val editor = draftDay ?: today.takeIf { firstLaunchEmpty }
+        return Start(LEVEL, selected, YearMonth.from(selected), selected, editor)
+    }
+}
+
+/**
+ * UX v0.7 `recordedDaysOrder` / `recordedDaysEntry` (journal-start.cjs): a month's cards run by
+ * date from the 1st down (every month alike). A page that appears brings [entryCard] into view; a
+ * page the person comes back to keeps its place.
+ */
+object RecordedOrder {
+    /** [dates] of one month in any order → the order the cards are laid out in. */
+    fun cards(dates: List<java.time.LocalDate>): List<java.time.LocalDate> = dates.sorted()
+
+    /**
+     * The card a page brings into view, or null for its top: the selected day if it is in [month],
+     * otherwise today if [month] is today's month. A day without a card goes to the month's nearest
+     * card, the earlier one at equal distance.
+     */
+    fun entryCard(
+        month: YearMonth,
+        days: List<java.time.LocalDate>,
+        today: java.time.LocalDate,
+        selected: java.time.LocalDate,
+    ): java.time.LocalDate? {
+        val inMonth = days.filter { YearMonth.from(it) == month }
+        val target = when (month) {
+            YearMonth.from(selected) -> selected
+            YearMonth.from(today) -> today
+            else -> return null
+        }
+        return nearest(inMonth, target)
+    }
+
+    private fun nearest(days: List<java.time.LocalDate>, day: java.time.LocalDate): java.time.LocalDate? {
+        if (day in days) return day
+        var best: java.time.LocalDate? = null
+        for (c in days.sorted()) {
+            if (best == null || abs(c.toEpochDay() - day.toEpochDay()) < abs(best.toEpochDay() - day.toEpochDay())) best = c
+        }
+        return best
+    }
+
+    /** Back from a day whose top card is gone: the card that followed it, else the last one. */
+    fun restoreCard(cards: List<java.time.LocalDate>, topCard: java.time.LocalDate?): java.time.LocalDate? =
+        if (topCard == null) cards.firstOrNull() else cards.firstOrNull { it >= topCard } ?: cards.lastOrNull()
+}
 
 object SwipeRules {
     /** Direction lock once the platform touch slop is exceeded: horizontal needs |dx| ≥ 1.3 |dy|. */

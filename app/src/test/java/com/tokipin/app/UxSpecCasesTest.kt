@@ -43,13 +43,13 @@ import java.time.YearMonth
 import java.util.Locale
 
 /**
- * Runs every case of the shared Tokipin-Native-UX-v0.6.json (the same file the iOS tests read)
+ * Runs every case of the shared Tokipin-Native-UX-v0.7.json (the same file the iOS tests read)
  * against the Android rules. Cases that need a running UI are listed in [ON_DEVICE] and run in
  * androidTest (UxSpecDeviceTest); a case missing from both fails this test.
  */
 class UxSpecCasesTest {
     private val spec: JsonObject = Json.parseToJsonElement(
-        javaClass.classLoader!!.getResource("Tokipin-Native-UX-v0.6.json")!!.readText(),
+        javaClass.classLoader!!.getResource("Tokipin-Native-UX-v0.7.json")!!.readText(),
     ).jsonObject
 
     private val cases: List<JsonObject> = spec["tests"]!!.jsonArray.map { it.jsonObject }
@@ -127,8 +127,32 @@ class UxSpecCasesTest {
             "selectionHeader" -> selectionHeader(case.s("id"), given, expected)
             "sheetChrome" -> sheetChrome(case.s("id"), given, expected)
             "deleteDaySheet" -> deleteDaySheet(case.s("id"), given, expected)
+            "launch" -> launch(case.s("id"), given, expected)
+            "recordedDaysOrder" -> assertEquals(case.s("id"), expected["cards"]!!.strings(),
+                com.tokipin.app.rules.RecordedOrder.cards(given["days"]!!.strings().map(LocalDate::parse)).map { it.toString() })
+            "recordedDaysEntry" -> assertEquals(case.s("id"), expected.nullableString("scrollTo"),
+                com.tokipin.app.rules.RecordedOrder.entryCard(
+                    YearMonth.parse(given.s("month")), given["days"]!!.strings().map(LocalDate::parse),
+                    LocalDate.parse(given.s("today")), LocalDate.parse(given.s("selectedDay")),
+                )?.toString())
             else -> error("unknown group")
         }
+    }
+
+    private fun JsonObject.nullableString(key: String): String? = (this[key] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it !is JsonNull }?.content
+
+    /** v0.7 launch: cold start and 시작 after the tour share the same start. */
+    private fun launch(id: String, g: JsonObject, e: JsonObject) {
+        val start = com.tokipin.app.rules.LaunchView.start(
+            LocalDate.parse(g.s("today")),
+            g.nullableString("draftDay")?.let(LocalDate::parse),
+            g.b("firstLaunchEmpty"),
+        )
+        assertEquals(id, e.s("level"), start.level.specName)
+        assertEquals(id, e.s("selectedDay"), start.selectedDay.toString())
+        assertEquals(id, e.s("focusedMonth"), start.focusedMonth.toString())
+        assertEquals(id, e.s("revealDay"), start.revealDay.toString())
+        assertEquals(id, e.nullableString("editorDay"), start.editorDay?.toString())
     }
 
     private fun swipe(g: JsonObject, e: JsonObject) {

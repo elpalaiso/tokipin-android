@@ -52,6 +52,8 @@ class WindowResizeTest {
         TestLocale.set("ko")
         UsageSharing(context).markPresented()
         scenario = ActivityScenario.launch(MainActivity::class.java)
+        compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("level_MONTH")).fetchSemanticsNodes().isNotEmpty() }
+        scenario!!.onActivity { it.vm.startOnRecordedDaysForTest() } // v0.7 opens on the month
         compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("level_RECORDS")).fetchSemanticsNodes().isNotEmpty() }
     }
 

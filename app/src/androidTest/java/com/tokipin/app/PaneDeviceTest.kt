@@ -62,7 +62,9 @@ class PaneDeviceTest {
         TestLocale.set("ko")
         UsageSharing(context).markPresented()
         scenario = ActivityScenario.launch(MainActivity::class.java)
-        compose.waitUntil(5_000) { exists("calendarPane") || exists("level_RECORDS") }
+        compose.waitUntil(5_000) { exists("level_MONTH") }
+        scenario!!.onActivity { it.vm.startOnRecordedDaysForTest() } // v0.7 opens on the month
+        compose.waitUntil(5_000) { exists("level_RECORDS") }
         assumeTrue("the window is too small for two panes", exists("calendarPane"))
     }
 
