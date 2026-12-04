@@ -183,6 +183,7 @@
     <string name="cd_delete_item">%1$sを削除</string>
     <string name="onboarding_start">始める</string>
     <string name="onboarding_invitation">そろそろ、自分だけの記録を重ねてみませんか？</string>
+    <string name="onboarding_theme_hint">テーマは設定でいつでも変えられます。</string>
     <string name="onboarding_next">次へ</string>
     <string name="onboarding_keep_exploring">もう少し見てみる</string>
     <string name="debug_replay_onboarding">オンボーディングをもう一度体験</string>

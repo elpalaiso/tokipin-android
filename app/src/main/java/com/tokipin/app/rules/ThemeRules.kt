@@ -29,6 +29,14 @@ object ThemeRules {
     const val CHECK_SIZE = 22f
     const val CHECK_GAP = 8f
 
+    // Colour dots on the tour's '내 기록 시작' sheet (proposal "처음 시작할 때"; Figma 740:685).
+    // Same keys, order and storage as the picker; text grows with large text, the dots do not.
+    const val START_DOT = 48f
+    const val START_DOT_CENTRE_GAP = 64f
+    const val START_DOT_ACCENT = 16f
+    const val START_RING = 58f
+    const val START_RING_WIDTH = 2f
+
     /** At this height and below the rabbit is the flat folded-ear silhouette. */
     const val RABBIT_SILHOUETTE_MAX = 24f
     const val RABBIT_BODY_OPACITY = 0.62f

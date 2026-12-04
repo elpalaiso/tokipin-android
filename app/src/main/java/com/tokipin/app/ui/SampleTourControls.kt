@@ -32,6 +32,12 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
 import com.tokipin.app.R
 import com.tokipin.app.rules.Chrome
+import com.tokipin.app.rules.NavEvent
+import com.tokipin.app.rules.ThemeRules
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.semantics.contentDescription
 import kotlinx.coroutines.delay
 
 internal val LocalCloseDeveloperReplay = androidx.compose.runtime.staticCompositionLocalOf<(() -> Unit)?> { null }
@@ -139,11 +145,51 @@ internal fun SampleExitSheet(vm: AppViewModel, onStart: () -> Unit) {
             // guide sheet's own 계속 둘러보기 returns to the tour.
             val title = if (finish) R.string.onboarding_invitation else if (vm.screen == Screen.Editor) R.string.onboarding_dismiss_editor else R.string.onboarding_dismiss_guide
             Text(stringResource(title), style = TkType.title, modifier = Modifier.padding(top = 6.dp, bottom = 4.dp).semantics { heading() })
+            if (finish) {
+                // Themes proposal "처음 시작할 때" (Figma 740:685): four colour dots and one line
+                // above 시작. Choosing is optional; 시작 alone keeps the current theme.
+                StartThemeDots(Modifier.padding(top = 10.dp))
+                Text(stringResource(R.string.onboarding_theme_hint), style = TkType.label.copy(color = Tk.Secondary, fontSize = 13.sp, lineHeight = 18.sp),
+                    modifier = Modifier.padding(top = 3.dp, bottom = 12.dp).testTag("startThemeHint"))
+            }
             if (!finish) SampleAction(stringResource(R.string.onboarding_keep_exploring), tour::explore, Modifier.fillMaxWidth().testTag("sampleExplore"), primary = false)
             SampleAction(stringResource(R.string.onboarding_start), if (finish) onStart else tour::invite,
                 Modifier.fillMaxWidth().testTag(if (finish) "onboardingStart" else "sampleEarlyStart"))
         }
     } }
+}
+
+/**
+ * The colour dots on '내 기록 시작': cocoa, moon, sage, ink, each the theme's backdrop with its accent
+ * in the middle. The current theme carries an `accent.fill` ring; a tap applies and stores the theme
+ * at once (the same key as Settings › 테마) and the sheet stays. One single-choice group, read by name.
+ */
+@Composable
+private fun StartThemeDots(modifier: Modifier = Modifier) {
+    val haptics = LocalHaptics.current
+    val current = TkTheme.key
+    val ring = ThemeRules.START_RING.dp
+    // Each slot is the ring's size, so the ring never overlaps a neighbour and the touch target is ≥ 48.
+    Row(modifier.offset(x = (-(ThemeRules.START_RING - ThemeRules.START_DOT) / 2).dp).selectableGroup().testTag("startThemeDots"),
+        horizontalArrangement = Arrangement.spacedBy((ThemeRules.START_DOT_CENTRE_GAP - ThemeRules.START_RING).dp)) {
+        ThemeKey.entries.forEach { key ->
+            val p = key.palette
+            val selected = key == current
+            val name = stringResource(key.nameRes)
+            Box(Modifier.size(ring).clip(CircleShape)
+                .selectable(selected, role = Role.RadioButton) { if (TkTheme.choose(key)) haptics.report(NavEvent.THEME_PICK) }
+                .semantics { contentDescription = name }
+                .testTag("startTheme_${key.key}"),
+                contentAlignment = Alignment.Center) {
+                if (selected) Box(Modifier.matchParentSize().border(ThemeRules.START_RING_WIDTH.dp, Tk.Focus, CircleShape))
+                Box(Modifier.size(ThemeRules.START_DOT.dp).clip(CircleShape).background(backgroundBrush(p))
+                    .then(if (selected) Modifier else Modifier.border(1.dp, p.lineCardBorder, CircleShape)),
+                    contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(ThemeRules.START_DOT_ACCENT.dp).background(p.accentFill, CircleShape))
+                }
+            }
+        }
+    }
 }
 
 /** 다음 · 시작 and the sheet choices: glass capsules (Figma 561:7698 · 561:7783). */

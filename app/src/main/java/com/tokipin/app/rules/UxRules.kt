@@ -732,7 +732,7 @@ object Chrome {
 
     fun deleteDaySheet(day: java.time.LocalDate, count: Int) = DeleteDaySheet(DateHeaders.editor(day), count)
 
-    /** No sheet has a ×. '내 기록 시작' has only 시작 and nothing else closes it. */
+    /** No sheet has a ×. '내 기록 시작' has the colour dots and 시작, and nothing else closes it. */
     fun sheet(kind: Sheet): SheetChrome = when (kind) {
         Sheet.SETTINGS, Sheet.TOUR_GUIDE_CLOSE -> SheetChrome(false, true, Dismiss.entries.toSet())
         Sheet.START_OWN_RECORDS -> SheetChrome(false, false, emptySet())

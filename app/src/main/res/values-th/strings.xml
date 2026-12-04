@@ -183,6 +183,7 @@
     <string name="cd_delete_item">ลบ %1$s</string>
     <string name="onboarding_start">เริ่ม</string>
     <string name="onboarding_invitation">พร้อมเริ่มเก็บบันทึกของตัวเองหรือยัง</string>
+    <string name="onboarding_theme_hint">เปลี่ยนธีมได้ทุกเมื่อในการตั้งค่า</string>
     <string name="onboarding_next">ถัดไป</string>
     <string name="onboarding_keep_exploring">สำรวจต่อ</string>
     <string name="debug_replay_onboarding">ลองขั้นตอนแนะนำแอปอีกครั้ง</string>

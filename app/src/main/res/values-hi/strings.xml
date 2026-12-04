@@ -188,6 +188,7 @@
     <string name="cd_delete_item">%1$s मिटाएँ</string>
     <string name="onboarding_start">शुरू करें</string>
     <string name="onboarding_invitation">अब अपनी डायरी लिखना शुरू करें?</string>
+    <string name="onboarding_theme_hint">थीम को सेटिंग्स में कभी भी बदला जा सकता है।</string>
     <string name="onboarding_next">आगे</string>
     <string name="onboarding_keep_exploring">और देखें</string>
     <string name="debug_replay_onboarding">शुरुआती गाइड फिर से देखें</string>
