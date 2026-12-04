@@ -90,6 +90,7 @@
     <string name="onboarding_month_zoom">Rapatkan dua jari untuk melihat kalender setahun penuh.</string>
     <string name="onboarding_year_open">Ketuk bulan atau renggangkan dua jari untuk membukanya.</string>
     <string name="onboarding_open_day">Ketuk tanggal untuk membuka catatan hari itu.</string>
+    <string name="onboarding_story">Di bawah momen, kamu juga bisa menulis cerita hari itu.</string>
     <string name="onboarding_run_action">Coba langkah ini</string>
     <string name="onboarding_dismiss_guide">Tutup panduan melihat catatan</string>
     <string name="onboarding_replay_editor">Ulangi panduan membuat catatan</string>

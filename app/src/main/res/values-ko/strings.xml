@@ -163,6 +163,7 @@
     <string name="onboarding_month_zoom">두 손가락을 모으면 한 해가 보여요.</string>
     <string name="onboarding_year_open">월을 누르거나 두 손가락을 벌려 한 달을 펼치세요.</string>
     <string name="onboarding_open_day">날짜를 눌러 그날의 기록을 열어 보세요.</string>
+    <string name="onboarding_story">조각 아래에 그날의 이야기도 쓸 수 있어요.</string>
     <string name="onboarding_run_action">안내 동작 실행</string>
     <string name="onboarding_dismiss_guide">탐색 안내 닫기</string>
     <string name="onboarding_replay_editor">입력 안내 다시 보기</string>

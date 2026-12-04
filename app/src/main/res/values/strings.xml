@@ -90,6 +90,7 @@
     <string name="onboarding_month_zoom">Pinch in to see the whole year.</string>
     <string name="onboarding_year_open">Tap a month or spread two fingers apart to open it.</string>
     <string name="onboarding_open_day">Tap a date to read that day’s note.</string>
+    <string name="onboarding_story">You can also write the day\'s story below the moments.</string>
     <string name="onboarding_run_action">Show this gesture</string>
     <string name="onboarding_dismiss_guide">Dismiss the guide</string>
     <string name="onboarding_replay_editor">Show writing tips again</string>

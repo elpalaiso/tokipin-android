@@ -90,6 +90,7 @@
     <string name="onboarding_month_zoom">पूरा साल देखने के लिए दो उँगलियाँ पास लाएँ।</string>
     <string name="onboarding_year_open">महीना खोलने के लिए उस पर टैप करें या दो उँगलियाँ फैलाएँ।</string>
     <string name="onboarding_open_day">उस दिन के नोट खोलने के लिए तारीख टैप करें।</string>
+    <string name="onboarding_story">पलों के नीचे आप उस दिन की कहानी भी लिख सकते हैं।</string>
     <string name="onboarding_run_action">यह कदम आज़माएँ</string>
     <string name="onboarding_dismiss_guide">नोट देखने की गाइड बंद करें</string>
     <string name="onboarding_replay_editor">नोट लिखने का तरीका फिर देखें</string>

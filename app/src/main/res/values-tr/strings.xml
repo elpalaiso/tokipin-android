@@ -90,6 +90,7 @@
     <string name="onboarding_month_zoom">Tüm yılı görmek için iki parmağını birbirine yaklaştır.</string>
     <string name="onboarding_year_open">Bir ayı açmak için o aya dokun ya da ekranda iki parmağını birbirinden uzaklaştır.</string>
     <string name="onboarding_open_day">O günün notlarını görmek için bir tarihe dokun.</string>
+    <string name="onboarding_story">Anların altına o günün hikâyesini de yazabilirsin.</string>
     <string name="onboarding_run_action">Bu hareketi dene</string>
     <string name="onboarding_dismiss_guide">Rehberi kapat</string>
     <string name="onboarding_replay_editor">Not ekleme rehberini yeniden aç</string>

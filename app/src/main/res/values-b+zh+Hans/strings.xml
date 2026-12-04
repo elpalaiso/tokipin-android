@@ -90,6 +90,7 @@
     <string name="onboarding_month_zoom">双指捏合，看看一整年。</string>
     <string name="onboarding_year_open">轻点月份或张开双指，就能打开月历。</string>
     <string name="onboarding_open_day">轻点日期，看看当天的记录。</string>
+    <string name="onboarding_story">片段下方还可以写下这一天的故事。</string>
     <string name="onboarding_run_action">演示这个手势</string>
     <string name="onboarding_dismiss_guide">关闭浏览指引</string>
     <string name="onboarding_replay_editor">重看输入指引</string>

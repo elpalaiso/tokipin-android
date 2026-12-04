@@ -55,4 +55,43 @@ class SampleTourRulesTest {
         assertNull(tour.sheet)
         assertFalse(tour.guided)
     }
+
+    @Test fun aPickedDayWithMomentsShowsTheStoryStepBeforeTheStartSheet() {
+        val tour = SampleTour(Journal(), emptyList(), emptyMap())
+        tour.enteredLevel(Level.YEAR, Level.MONTH)
+        assertEquals(BrowseCue.PickDay, tour.cue)
+        tour.pickedDay(4)
+        assertEquals(BrowseCue.Story, tour.cue)
+        assertNull(tour.sheet)
+        assertEquals(R.string.onboarding_story, tour.cue.message)
+        tour.invite()
+        assertEquals(TourSheet.Invitation, tour.sheet)
+    }
+
+    @Test fun aPickedDayWithoutMomentsSkipsTheStoryStep() {
+        val tour = SampleTour(Journal(), emptyList(), emptyMap())
+        tour.enteredLevel(Level.YEAR, Level.MONTH)
+        tour.pickedDay(0)
+        assertEquals(TourSheet.Invitation, tour.sheet)
+        assertEquals(BrowseCue.PickDay, tour.cue)
+    }
+
+    @Test fun replayFromTheStartReachesTheStoryStepAgain() {
+        val tour = SampleTour(Journal(), emptyList(), emptyMap())
+        tour.enteredLevel(Level.YEAR, Level.MONTH)
+        tour.pickedDay(4)
+        tour.replayBrowse(Level.DAILY)
+        assertEquals(BrowseCue.DaySwipe, tour.cue)
+        tour.enteredLevel(Level.YEAR, Level.MONTH)
+        tour.pickedDay(4)
+        assertEquals(BrowseCue.Story, tour.cue)
+    }
+
+    @Test fun leavingTheDayAtTheStoryStepEndsTheTourLikeNext() {
+        val tour = SampleTour(Journal(), emptyList(), emptyMap())
+        tour.enteredLevel(Level.YEAR, Level.MONTH)
+        tour.pickedDay(2)
+        tour.enteredLevel(Level.DAILY, Level.RECORDS)
+        assertEquals(TourSheet.Invitation, tour.sheet)
+    }
 }
