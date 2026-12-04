@@ -132,7 +132,7 @@ internal fun SampleExitSheet(vm: AppViewModel, onStart: () -> Unit) {
         properties = androidx.compose.material3.ModalBottomSheetProperties(
             shouldDismissOnBackPress = Chrome.Dismiss.SYSTEM_BACK in chrome.dismiss,
             shouldDismissOnClickOutside = Chrome.Dismiss.SCRIM_TAP in chrome.dismiss,
-        )) {
+        )) { LimitedTextScale {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // Design review 2026-12-03: neither sheet has an ×. 내 기록 시작 asks only for 시작; the
@@ -143,7 +143,7 @@ internal fun SampleExitSheet(vm: AppViewModel, onStart: () -> Unit) {
             SampleAction(stringResource(R.string.onboarding_start), if (finish) onStart else tour::invite,
                 Modifier.fillMaxWidth().testTag(if (finish) "onboardingStart" else "sampleEarlyStart"))
         }
-    }
+    } }
 }
 
 /** 다음 · 시작 and the sheet choices: glass capsules (Figma 561:7698 · 561:7783). */

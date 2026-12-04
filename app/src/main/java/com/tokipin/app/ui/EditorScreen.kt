@@ -793,14 +793,14 @@ private fun EditorRow(
                 onDismissRequest = { menuOpen = false },
                 containerColor = Tk.Sheet,
                 shape = RoundedCornerShape(14.dp),
-            ) {
+            ) { LimitedTextScale {
                 DropdownMenuItem(
                     text = { Text(deleteText, style = TkType.body.copy(color = Tk.DangerText)) },
                     leadingIcon = { TkIcon(R.drawable.ic_trash, size = 18.dp, tint = Tk.DangerText) },
                     onClick = { menuOpen = false; onDelete() },
                     modifier = Modifier.testTag("deleteMenu"),
                 )
-            }
+            } }
         }
     }
 }
