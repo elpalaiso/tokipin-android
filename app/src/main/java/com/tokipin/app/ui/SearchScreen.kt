@@ -58,7 +58,10 @@ import com.tokipin.app.data.EntryKind
 import com.tokipin.app.data.Journal
 import java.time.LocalDate
 
-data class SearchHit(val date: LocalDate, val entry: Entry)
+/** One result: a fragment ([entry]), or the day's story ([story] is the line it shows). */
+data class SearchHit(val date: LocalDate, val entry: Entry?, val story: String? = null) {
+    val key: String get() = entry?.id ?: "story_$date"
+}
 
 /**
  * Words, emoji, places, times and dates are searchable (Figma 03 · 검색 대상). Typing a kind's name
@@ -70,7 +73,8 @@ fun search(
     kindNames: Map<EntryKind, String>,
     locale: java.util.Locale = com.tokipin.app.AppLocale.format,
     shown: (Entry) -> String = { it.value },
-): List<SearchHit> = SearchIndex(journal, locale, shown).find(query, kindNames)
+    storyName: String? = null,
+): List<SearchHit> = SearchIndex(journal, locale, shown).find(query, kindNames, storyName)
 
 /**
  * Searchable text of every saved day, prepared once per journal, language and time format: the
@@ -79,7 +83,10 @@ fun search(
  * folded with the app language's case rules (Turkish İ/ı kept apart) and one kind of space, then compared off the main thread.
  */
 class SearchIndex(journal: Journal, private val locale: java.util.Locale, shown: (Entry) -> String) {
-    private class Day(val date: LocalDate, val dateText: String, val entries: List<Entry>, val texts: List<String>)
+    private class Day(
+        val date: LocalDate, val dateText: String, val entries: List<Entry>, val texts: List<String>,
+        val story: String?, val storyLines: List<String>,
+    )
 
     /**
      * Comparable form: the language's own lower case (Turkish İ→i, I→ı, so kir and kır stay
@@ -100,18 +107,32 @@ class SearchIndex(journal: Journal, private val locale: java.util.Locale, shown:
             fold(searchableDate(date) + " " + date.fullLabel(locale) + " " + date.toString()),
             entries,
             entries.map { e -> fold(if (e.kind == EntryKind.TIME) e.value + " " + shown(e) else e.value) },
+            journal.storyOn(date),
+            // v0.8 storySearch: a match never runs across a line break, so each line is compared alone.
+            journal.storyOn(date)?.split('\n')?.map(::fold).orEmpty(),
         )
     }
 
-    fun find(query: String, kindNames: Map<EntryKind, String>): List<SearchHit> {
+    /**
+     * Fragments, then the day's story (v0.8 `storySearch`): by text, by date, or every entry of a
+     * kind whose name is typed — [storyName] ("이야기") lists every story.
+     */
+    fun find(query: String, kindNames: Map<EntryKind, String>, storyName: String? = null): List<SearchHit> {
         val q = fold(query.trim())
         if (q.isEmpty()) return emptyList()
         val kinds = kindNames.filterValues { fold(it) == q }.keys
+        val stories = storyName != null && fold(storyName) == q
         val hits = ArrayList<SearchHit>()
         for (day in days) {
             val dateMatches = day.dateText.contains(q)
             day.entries.forEachIndexed { i, entry ->
                 if (dateMatches || entry.kind in kinds || day.texts[i].contains(q)) hits += SearchHit(day.date, entry)
+            }
+            val story = day.story ?: continue
+            if (dateMatches || stories || day.storyLines.any { it.contains(q) }) {
+                // The line starts near the match only when the text matched.
+                val lead = if (dateMatches || stories) "" else query
+                hits += SearchHit(day.date, null, com.tokipin.app.data.DayStory.snippet(story, lead, ::fold))
             }
         }
         return hits
@@ -125,6 +146,7 @@ fun SearchScreen(vm: AppViewModel) {
     val keyboard = LocalSoftwareKeyboardController.current
     val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
     val kindNames = remember { EntryKind.entries.associateWith { context.getString(it.label()) } }
+    val storyName = stringResource(R.string.story_name)
     // Results are worked out on a background thread; the field never waits for them. The index is
     // built once per journal, and an older query's result is dropped when a newer one arrives.
     val journal = vm.journal
@@ -138,7 +160,7 @@ fun SearchScreen(vm: AppViewModel) {
     var hitsFor by remember { mutableStateOf("") }
     LaunchedEffect(index, query) {
         val idx = index ?: return@LaunchedEffect
-        hits = withContext(Dispatchers.Default) { idx.find(query, kindNames) }
+        hits = withContext(Dispatchers.Default) { idx.find(query, kindNames, storyName) }
         hitsFor = query
     }
     BackHandler { vm.closeSearch() }
@@ -216,24 +238,30 @@ fun SearchScreen(vm: AppViewModel) {
                 hits.forEach { hit ->
                     val header = hit.date != lastDate
                     lastDate = hit.date
-                    item(key = hit.entry.id) {
+                    item(key = hit.key) {
                         FullTextScale { Column {
                             if (header) Text(hit.date.fullLabel(), style = TkType.small, modifier = Modifier.padding(top = 16.dp, bottom = 4.dp))
+                            val entry = hit.entry
+                            // A story row: no kind icon, one line cut with … (v0.8 storySnippet);
+                            // TalkBack hears "이야기, 〈날짜〉, 〈한 줄〉".
+                            val storyLabel = hit.story?.let { stringResource(R.string.cd_story, DateWords.spoken(hit.date) + ", " + it) }
                             Row(
                                 Modifier.fillMaxWidth().heightIn(min = 52.dp)
                                     .clickable(role = Role.Button) {
                                         // Two panes: the list stays, so put the keyboard away from the day pane (§3).
                                         keyboard?.hide()
                                         focusManager.clearFocus()
-                                        vm.openSearchResult(hit.date, hit.entry)
-                                    },
+                                        vm.openSearchResult(hit.date, entry)
+                                    }
+                                    .then(if (storyLabel != null) Modifier.semantics(mergeDescendants = true) { contentDescription = storyLabel }.testTag("storyResult_${hit.date}") else Modifier),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                if (hit.entry.kind != EntryKind.EMOJI) {
-                                    TkIcon(hit.entry.kind.icon(), size = 16.dp, tint = Tk.Secondary)
+                                if (entry != null && entry.kind != EntryKind.EMOJI) {
+                                    TkIcon(entry.kind.icon(), size = 16.dp, tint = Tk.Secondary)
                                     Spacer(Modifier.width(10.dp))
                                 }
-                                Text(hit.entry.shown(), style = TkType.body, modifier = Modifier.weight(1f))
+                                if (entry != null) Text(entry.shown(), style = TkType.body, modifier = Modifier.weight(1f))
+                                else Text(hit.story.orEmpty(), style = TkType.body, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                                 TkIcon(R.drawable.ic_chevron_right, size = 16.dp, tint = Tk.Secondary)
                             }
                             HorizontalDivider(color = Tk.Divider)

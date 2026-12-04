@@ -23,12 +23,12 @@
     <string name="kind_time">Horário</string>
     <string name="editor_invalid_time">Escolha um horário.</string>
     <string name="editor_invalid_emoji">Escolha um emoji no teclado.</string>
-    <string name="cd_confirm_item">Confirmar item</string>
-    <string name="cd_select_items">Selecionar itens</string>
+    <string name="cd_confirm_item">Confirmar momento</string>
+    <string name="cd_select_items">Selecionar momentos</string>
     <string name="cd_save_record">Salvar anotação</string>
     <string name="move_up">Mover para cima</string>
     <string name="move_down">Mover para baixo</string>
-    <string name="editor_item_deleted">Item excluído.</string>
+    <string name="editor_item_deleted">Momento excluído.</string>
     <string name="editor_retry">Tentar novamente</string>
     <string name="today">Hoje</string>
     <string name="time_picker_cancel">Cancelar</string>
@@ -105,13 +105,13 @@
     <string name="onboarding_replay_explore">Rever como explorar o calendário</string>
     <string name="settings_import">Importar anotações</string>
     <string name="settings_import_body">Escolha um arquivo JSON exportado pelo Tokipin.</string>
-    <string name="settings_import_summary">Suas anotações serão mantidas. Só os itens novos serão adicionados.</string>
-    <string name="settings_import_new">Itens a adicionar: %1$d</string>
-    <string name="settings_import_existing">Itens já salvos: %1$d</string>
-    <string name="settings_import_drafts">Itens ignorados em dias com rascunhos: %1$d</string>
+    <string name="settings_import_summary">Suas anotações serão mantidas. Só os momentos novos serão adicionados.</string>
+    <string name="settings_import_new">Momentos a adicionar: %1$d</string>
+    <string name="settings_import_existing">Momentos já salvos: %1$d</string>
+    <string name="settings_import_drafts">Momentos ignorados em dias com rascunhos: %1$d</string>
     <string name="settings_import_confirm">Importar</string>
-    <string name="settings_import_done">Itens importados: %1$d</string>
-    <string name="settings_import_none">Não há itens novos para importar.</string>
+    <string name="settings_import_done">Momentos importados: %1$d</string>
+    <string name="settings_import_none">Não há momentos novos para importar.</string>
     <string name="settings_import_invalid">Não foi possível importar este arquivo. Escolha um arquivo JSON exportado pelo Tokipin.</string>
     <string name="cd_tool_word">Digitar uma palavra</string>
     <string name="cd_tool_emoji">Inserir um emoji</string>
@@ -140,27 +140,27 @@
     <string name="editor_save_failed">Não foi possível salvar.\nO que você digitou continua nesta tela.\nVerifique o espaço de armazenamento.</string>
     <string name="cd_selected">Selecionado</string>
     <string name="cd_back_keep_draft">Voltar e manter o rascunho</string>
-    <string name="editor_empty_edit">Digite um valor ou exclua o item.</string>
+    <string name="editor_empty_edit">Digite um valor ou exclua o momento.</string>
     <string name="editor_need_one">Adicione pelo menos uma palavra ou um emoji.</string>
     <string name="editor_emoji_prompt">Use a tecla de emoji do seu teclado.</string>
     <plurals name="editor_items_deleted">
-        <item quantity="one">%1$d item excluído.</item>
-        <item quantity="many">%1$d itens excluídos.</item>
-        <item quantity="other">%1$d itens excluídos.</item>
+        <item quantity="one">%1$d momento excluído.</item>
+        <item quantity="many">%1$d momentos excluídos.</item>
+        <item quantity="other">%1$d momentos excluídos.</item>
     </plurals>
     <string name="item_edit">Editar</string>
     <string name="time_picker_ok">OK</string>
     <string name="cd_change_date">Mudar a data da anotação</string>
     <string name="home_empty">Ainda não há anotações.</string>
     <plurals name="delete_day">
-        <item quantity="one">Excluir %1$d item deste dia</item>
-        <item quantity="many">Excluir os %1$d itens deste dia</item>
-        <item quantity="other">Excluir os %1$d itens deste dia</item>
+        <item quantity="one">Excluir %1$d momento deste dia</item>
+        <item quantity="many">Excluir os %1$d momentos deste dia</item>
+        <item quantity="other">Excluir os %1$d momentos deste dia</item>
     </plurals>
     <plurals name="day_deleted">
-        <item quantity="one">%1$d item deste dia foi excluído.</item>
-        <item quantity="many">%1$d itens deste dia foram excluídos.</item>
-        <item quantity="other">%1$d itens deste dia foram excluídos.</item>
+        <item quantity="one">%1$d momento deste dia foi excluído.</item>
+        <item quantity="many">%1$d momentos deste dia foram excluídos.</item>
+        <item quantity="other">%1$d momentos deste dia foram excluídos.</item>
     </plurals>
     <string name="home_first_record">Escrever a primeira anotação</string>
     <string name="cd_edit_day">Editar as anotações deste dia</string>
@@ -206,4 +206,35 @@
     <string name="settings_section_help">Ajuda e informações</string>
     <string name="settings_export_short">Exportar</string>
     <string name="settings_import_short">Importar</string>
+    <!-- 이야기 (proposal day-story) -->
+    <string name="story_name">História</string>
+    <string name="story_write">Escrever a história deste dia</string>
+    <string name="story_placeholder">A história deste dia</string>
+    <string name="cd_story">História, %1$s</string>
+    <string name="story_count">%1$s / %2$s</string>
+    <string name="cd_story_count">%1$s de %2$s caracteres</string>
+    <string name="story_limit_reached">Você pode escrever até %1$s caracteres.</string>
+    <string name="settings_import_stories">Histórias a adicionar: %1$d</string>
+    <string name="settings_import_done_stories">Histórias importadas: %1$d</string>
+    <plurals name="delete_day_with_story">
+        <item quantity="one">Excluir %1$d momento e a história deste dia</item>
+        <item quantity="many">Excluir os %1$d momentos e a história deste dia</item>
+        <item quantity="other">Excluir os %1$d momentos e a história deste dia</item>
+    </plurals>
+    <plurals name="delete_last_with_story">
+        <item quantity="one">Excluir %1$d momento e a história</item>
+        <item quantity="many">Excluir %1$d momentos e a história</item>
+        <item quantity="other">Excluir %1$d momentos e a história</item>
+    </plurals>
+    <plurals name="deleted_with_story">
+        <item quantity="one">%1$d momento e a história foram excluídos.</item>
+        <item quantity="many">%1$d momentos e a história foram excluídos.</item>
+        <item quantity="other">%1$d momentos e a história foram excluídos.</item>
+    </plurals>
+    <string name="cd_save_story">Salvar história</string>
+    <plurals name="day_deleted_with_story">
+        <item quantity="one">%1$d momento e a história deste dia foram excluídos.</item>
+        <item quantity="many">%1$d momentos e a história deste dia foram excluídos.</item>
+        <item quantity="other">%1$d momentos e a história deste dia foram excluídos.</item>
+    </plurals>
 </resources>

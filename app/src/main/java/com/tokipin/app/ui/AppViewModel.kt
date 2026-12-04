@@ -30,7 +30,7 @@ import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.YearMonth
 
-enum class Screen { Loading, LoadFailed, Sample, Editor, Browse, Search }
+enum class Screen { Loading, LoadFailed, Sample, Editor, Browse, Search, Story }
 
 
 enum class Policy { PRIVACY, TERMS }
@@ -210,14 +210,20 @@ class AppViewModel private constructor(
             val drafts = store.loadDrafts()
             keptDrafts = drafts.drafts.filter { it.hasContent }.associateBy { it.date }
             draft = drafts.active?.let { keptDrafts[it] }
+            // Story drafts only for days that still have fragments; one equal to the saved story is no draft.
+            storyDrafts = drafts.stories.filter { (date, text) ->
+                journal.days[date].orEmpty().isNotEmpty() && com.tokipin.app.data.DayStory.unifyBreaks(text) != journal.stories[date].orEmpty()
+            }
+
             val firstLaunch = !store.hasLaunchedBefore
-            if (firstLaunch && journal.isEmpty && drafts.drafts.isEmpty() && usage?.hasChoice != true) {
+            if (firstLaunch && journal.isEmpty && drafts.isEmpty && usage?.hasChoice != true) {
                 sample = newSampleSession()
                 screen = Screen.Sample
                 return@launch
             }
             store.hasLaunchedBefore = true
             usagePromptOpen = shouldOfferUsage
+            // v0.8 §4: reopening an editor at launch (v0.7 `launch`) looks at fragment drafts only.
             showLaunchCalendar(draft?.takeIf { it.hasContent }?.localDate)
             when {
                 draft?.hasContent == true -> screen = Screen.Editor
@@ -451,6 +457,17 @@ class AppViewModel private constructor(
             return
         }
         val before = journal.itemsOn(d.localDate)
+        // The last fragment goes: the day's story (and story draft) go with it, after one question.
+        val asks = d.items.isEmpty() && before.isNotEmpty() && com.tokipin.app.data.DayStory.deleteSheet(
+            com.tokipin.app.data.DayStory.DeleteReason.LAST_MOMENT, before.size, journal.storyOn(d.localDate), storyDrafts[d.date],
+        ) != null
+        if (asks && !confirmedLastDelete) {
+            lastDeleteSheet = LastDelete(d.localDate, before.size)
+            return
+        }
+        confirmedLastDelete = false
+        val story = journal.storyOn(d.localDate)
+        val storyDraft = storyDrafts[d.date]
         // Removing entries alone is a deletion. Undoing edits back to their original values is a no-op.
         val retained = d.items.mapTo(HashSet()) { it.id }
         val countSave = usageEnabled && d.items.isNotEmpty() && before.filter { it.id in retained } != d.items
@@ -470,8 +487,31 @@ class AppViewModel private constructor(
             }
             if (countSave) usage?.recordSaved()
             closeEditor(d.localDate, keepDraft = false, saved = true)
+            if (d.items.isEmpty() && (story != null || storyDraft != null)) {
+                if (storyDraft != null) { storyDrafts = storyDrafts - d.date; persistDraft() }
+                offerUndo(res.getQuantityString(R.plurals.deleted_with_story, before.size, before.size)) {
+                    persistJournal({ it.withRestoredDay(d.localDate, before, story) }) {
+                        if (storyDraft != null && d.date !in storyDrafts) { storyDrafts = storyDrafts + (d.date to storyDraft); persistDraft() }
+                        if (d.localDate == selectedDate) followRequest++
+                    }
+                }
+            }
         }
     }
+
+    /** Asked before ✓ removes a day's last fragment while it has a story or a story draft. */
+    data class LastDelete(val date: LocalDate, val count: Int)
+    var lastDeleteSheet by mutableStateOf<LastDelete?>(null); private set
+    private var confirmedLastDelete = false
+
+    fun confirmLastDelete() {
+        if (lastDeleteSheet == null) return
+        lastDeleteSheet = null
+        confirmedLastDelete = true
+        saveDraft()
+    }
+
+    fun cancelLastDelete() { lastDeleteSheet = null }
 
     /** Back keeps the draft; "+" on the home continues it. */
     fun leaveEditor() {
@@ -487,6 +527,7 @@ class AppViewModel private constructor(
      */
     private fun closeEditor(date: LocalDate, keepDraft: Boolean, saved: Boolean = false) {
         val d = draft
+        lastDeleteSheet = null
         keptDrafts = if (keepDraft && d != null) keptDrafts + (d.date to d) else keptDrafts - date.toString()
         draft = null
         persistDraft()
@@ -526,9 +567,93 @@ class AppViewModel private constructor(
         val store = store ?: return
         val current = draft
         val all = (keptDrafts + (current?.let { mapOf(it.date to it) } ?: emptyMap())).values.filter { it.hasContent || it == current }
-        val file = com.tokipin.app.data.DraftsFile(active = current?.date, drafts = all.toList())
+        val file = com.tokipin.app.data.DraftsFile(
+            active = current?.date, drafts = all.toList(),
+            stories = storyDrafts,
+        )
         // One writer, in order, so a later state is never overwritten by an earlier one.
         viewModelScope.launch(draftWriter) { store.writeDrafts(file) }
+    }
+
+    // endregion
+
+    // region Story (proposal day-story)
+
+    /** Unsaved story texts by date ("yyyy-MM-dd"), apart from the fragment drafts. */
+    private var storyDrafts: Map<String, String> = emptyMap()
+    /** The day whose story editor is open, and the text in it. */
+    var storyDate by mutableStateOf<LocalDate?>(null); private set
+    var storyText by mutableStateOf(""); private set
+    /** ✓ is off while an imported story longer than the limit has been changed but not cut to it. */
+    val storySaveBlocked: Boolean
+        get() = storyDate?.let { com.tokipin.app.data.DayStory.commit(storyText, journal.storyOn(it)).action == com.tokipin.app.data.DayStory.CommitAction.BLOCKED } == true
+
+    fun hasStoryOrDraft(date: LocalDate): Boolean = journal.storyOn(date) != null || date.toString() in storyDrafts
+
+    /** Tests: the kept story draft of [date], if any. */
+    internal fun storyDraftFor(date: LocalDate): String? = storyDrafts[date.toString()]
+
+    /** Only a day with at least one fragment can have a story. Opens its draft, else the saved story. */
+    fun openStory(date: LocalDate) {
+        if (journal.itemsOn(date).isEmpty()) return
+        storyDate = date
+        storyText = storyDrafts[date.toString()] ?: journal.storyOn(date).orEmpty()
+        clearUndo()
+        screen = Screen.Story
+        persistDraft()
+    }
+
+    fun updateStory(text: String) {
+        val date = storyDate ?: return
+        storyText = text
+        // Each change is kept as the day's draft at once (v0.8 `storyBack`), so a killed process loses nothing.
+        val draft = com.tokipin.app.data.DayStory.backDraft(text, journal.storyOn(date))
+        storyDrafts = if (draft == null) storyDrafts - date.toString() else storyDrafts + (date.toString() to draft)
+        persistDraft()
+    }
+
+    /** ✓: trimmed and saved (blank removes the story, without asking); the draft goes; back to the day. */
+    fun saveStory() {
+        val date = storyDate ?: return
+        if (savingDraft) return
+        val commit = com.tokipin.app.data.DayStory.commit(storyText, journal.storyOn(date))
+        when (commit.action) {
+            com.tokipin.app.data.DayStory.CommitAction.BLOCKED -> return
+            com.tokipin.app.data.DayStory.CommitAction.UNCHANGED -> { closeStory(date, saved = true); return }
+            else -> Unit
+        }
+        val value = commit.story
+        savingDraft = true
+        viewModelScope.launch {
+            val result = runCatching {
+                journalWriter.withLock {
+                    val next = journal.withStory(date, value)
+                    store?.saveJournal(next)
+                    journal = next
+                }
+            }
+            savingDraft = false
+            if (result.isFailure) { transientMessage = res.getString(R.string.editor_save_failed).lineSequence().first(); return@launch }
+            closeStory(date, saved = true)
+        }
+    }
+
+    /** ‹ or system back: nothing is saved; the text stays as the day's draft (if it differs). */
+    fun leaveStory() {
+        val date = storyDate ?: return
+        closeStory(date, saved = false)
+    }
+
+    private fun closeStory(date: LocalDate, saved: Boolean) {
+        if (saved) storyDrafts = storyDrafts - date.toString()
+        storyDate = null
+        storyText = ""
+        screen = Screen.Browse
+        persistDraft()
+        if (selectedDate != date) {
+            selectedDate = date
+            if (twoPane) followInCalendar()
+        }
     }
 
     // endregion
@@ -825,7 +950,10 @@ class AppViewModel private constructor(
         val before = journal.itemsOn(date)
         if (before.isEmpty()) return
         val key = date.toString()
+        val story = journal.storyOn(date)
+        val storyDraft = storyDrafts[key]
         persistJournal({ it.withDay(date, emptyList()) }) {
+            if (storyDraft != null) { storyDrafts = storyDrafts - key; persistDraft() }
             val ids = before.mapTo(HashSet()) { it.id }
             val keptBefore = keptDrafts[key]
             val kept = keptBefore?.let { DraftRules.withoutSaved(it, ids) }
@@ -841,8 +969,11 @@ class AppViewModel private constructor(
                 draft = open
                 persistDraft()
             }
-            offerUndo(res.getQuantityString(R.plurals.day_deleted, before.size, before.size)) {
-                persistJournal({ it.withDay(date, before) }) {
+            val message = if (story != null) res.getQuantityString(R.plurals.day_deleted_with_story, before.size, before.size)
+            else res.getQuantityString(R.plurals.day_deleted, before.size, before.size)
+            offerUndo(message) {
+                persistJournal({ it.withRestoredDay(date, before, story) }) {
+                    if (storyDraft != null && key !in storyDrafts) { storyDrafts = storyDrafts + (key to storyDraft); persistDraft() }
                     if (openBefore != null && draft == open) {
                         draft = openBefore
                         persistDraft()
@@ -909,7 +1040,7 @@ class AppViewModel private constructor(
         }
     }
 
-    fun openSearchResult(date: LocalDate, entry: Entry) {
+    fun openSearchResult(date: LocalDate, entry: Entry?) {
         selectedDate = date
         recordedMonth = listedMonth(YearMonth.from(date))
         if (level != Level.DAILY) dailyReturnLevel = level
@@ -917,7 +1048,7 @@ class AppViewModel private constructor(
         tour?.replayBrowse(level)
         this.entry = ListEntry.Anchor(null)
         openedFromSearch = true
-        highlightId = entry.id
+        highlightId = entry?.id ?: STORY_HIGHLIGHT
         screen = Screen.Browse
         focusRequest++
     }
@@ -982,6 +1113,7 @@ class AppViewModel private constructor(
         persistJournal({ next }) {
             draft = null
             keptDrafts = emptyMap()
+            storyDrafts = emptyMap()
             persistDraft()
             clearUndo()
             transientMessage = res.getString(message)
@@ -1031,8 +1163,9 @@ class AppViewModel private constructor(
         while (true) {
             val local = journal
             val drafts = importDraftDates()
-            val merge = withContext(Dispatchers.Default) { file.merge(local, drafts) }
-            if (local === journal && drafts == importDraftDates()) return merge
+            val stories = storyDrafts.keys
+            val merge = withContext(Dispatchers.Default) { file.merge(local, drafts, stories) }
+            if (local === journal && drafts == importDraftDates() && stories == storyDrafts.keys) return merge
         }
     }
 
@@ -1048,7 +1181,7 @@ class AppViewModel private constructor(
     fun confirmImport() {
         val file = importFile ?: return
         val store = store ?: return
-        if (!settingsOpen || tour != null || importWriting || importCounts?.added == 0) return
+        if (!settingsOpen || tour != null || importWriting || importCounts?.hasAdditions != true) return
         importWriting = true
         viewModelScope.launch {
             try {
@@ -1077,7 +1210,8 @@ class AppViewModel private constructor(
                     reconcileRecorded()
                     importCounts = null
                     importFile = null
-                    transientMessage = res.getString(R.string.settings_import_done, merge.counts.added)
+                    transientMessage = res.getString(R.string.settings_import_done, merge.counts.added) +
+                        (if (merge.counts.stories > 0) "\n" + res.getString(R.string.settings_import_done_stories, merge.counts.stories) else "")
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -1135,6 +1269,8 @@ class AppViewModel private constructor(
 
     companion object {
         private const val SKELETON_DELAY_MS = 350L
+        /** [highlightId] of a story opened from search. */
+        const val STORY_HIGHLIGHT = "story"
         // Figma 03 · 기록일 하루 전체: "삭제 후 8초간 실행 취소".
         private const val UNDO_MS = 8_000L
     }

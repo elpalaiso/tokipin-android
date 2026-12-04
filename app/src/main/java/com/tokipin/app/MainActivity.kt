@@ -125,6 +125,7 @@ class MainActivity : ComponentActivity() {
                         val hint = androidx.compose.runtime.rememberUpdatedState(showUsageHint)
                         val editor = remember(vm) { androidx.compose.runtime.movableContentOf { EditorScreen(vm, hint.value) } }
                         val search = remember(vm) { androidx.compose.runtime.movableContentOf { SearchScreen(vm) } }
+                        val story = remember(vm) { androidx.compose.runtime.movableContentOf { com.tokipin.app.ui.StoryScreen(vm) } }
                         com.tokipin.app.ui.PaneHost(
                             vm,
                             single = {
@@ -140,6 +141,7 @@ class MainActivity : ComponentActivity() {
                                         Screen.Editor -> editor()
                                         Screen.Browse -> BrowseScreen(vm, showUsageHint)
                                         Screen.Search -> search()
+                                        Screen.Story -> story()
                                     }
                                 }
                             },
@@ -150,7 +152,11 @@ class MainActivity : ComponentActivity() {
                                         // a result opened from it is highlighted in the day pane.
                                         if (vm.screen == Screen.Search || vm.openedFromSearch) search() else BrowseScreen(vm, showUsageHint)
                                     // The usage hint shows once, in the calendar pane.
-                                    else -> if (vm.screen == Screen.Editor) editor() else BrowseScreen(vm, false)
+                                    else -> when (vm.screen) {
+                                        Screen.Editor -> editor()
+                                        Screen.Story -> story()
+                                        else -> BrowseScreen(vm, false)
+                                    }
                                 }
                             },
                         )

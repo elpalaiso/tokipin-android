@@ -23,12 +23,12 @@
     <string name="kind_time">Время</string>
     <string name="editor_invalid_time">Выберите время.</string>
     <string name="editor_invalid_emoji">Введите эмодзи.</string>
-    <string name="cd_confirm_item">Подтвердить ввод</string>
-    <string name="cd_select_items">Выбрать элементы</string>
+    <string name="cd_confirm_item">Подтвердить момент</string>
+    <string name="cd_select_items">Выбрать моменты</string>
     <string name="cd_save_record">Сохранить запись</string>
     <string name="move_up">Переместить вверх</string>
     <string name="move_down">Переместить вниз</string>
-    <string name="editor_item_deleted">Элемент удалён.</string>
+    <string name="editor_item_deleted">Момент удалён.</string>
     <string name="editor_retry">Попробовать снова</string>
     <string name="today">Сегодня</string>
     <string name="time_picker_cancel">Отмена</string>
@@ -105,13 +105,13 @@
     <string name="onboarding_replay_explore">Снова показать, как листать календарь</string>
     <string name="settings_import">Импортировать записи</string>
     <string name="settings_import_body">Выберите JSON-файл, экспортированный из Tokipin.</string>
-    <string name="settings_import_summary">Существующие записи сохранятся. Будут добавлены только новые элементы.</string>
-    <string name="settings_import_new">Новых элементов: %1$d</string>
-    <string name="settings_import_existing">Уже сохранено: %1$d</string>
-    <string name="settings_import_drafts">Пропущено за дни с черновиками: %1$d</string>
+    <string name="settings_import_summary">Существующие записи сохранятся. Будут добавлены только новые моменты.</string>
+    <string name="settings_import_new">Новых моментов: %1$d</string>
+    <string name="settings_import_existing">Уже сохранено моментов: %1$d</string>
+    <string name="settings_import_drafts">Пропущено моментов за дни с черновиками: %1$d</string>
     <string name="settings_import_confirm">Импортировать</string>
-    <string name="settings_import_done">Импортировано элементов: %1$d</string>
-    <string name="settings_import_none">Новых элементов для импорта нет.</string>
+    <string name="settings_import_done">Импортировано моментов: %1$d</string>
+    <string name="settings_import_none">Новых моментов для импорта нет.</string>
     <string name="settings_import_invalid">Не удалось импортировать файл. Выберите JSON-файл, экспортированный из Tokipin.</string>
     <string name="cd_tool_word">Ввести слово</string>
     <string name="cd_tool_emoji">Ввести эмодзи</string>
@@ -141,30 +141,30 @@
     <string name="editor_save_failed">Не удалось сохранить.\nВведённое осталось на этом экране.\nПроверьте свободное место.</string>
     <string name="cd_selected">Выбрано</string>
     <string name="cd_back_keep_draft">Назад, сохранить черновик</string>
-    <string name="editor_empty_edit">Введите значение или удалите элемент.</string>
+    <string name="editor_empty_edit">Введите значение или удалите момент.</string>
     <string name="editor_need_one">Добавьте хотя бы одно слово или эмодзи.</string>
     <string name="editor_emoji_prompt">Нажмите клавишу эмодзи на клавиатуре.</string>
     <plurals name="editor_items_deleted">
-        <item quantity="one">Удалён %1$d элемент.</item>
-        <item quantity="few">Удалено %1$d элемента.</item>
-        <item quantity="many">Удалено %1$d элементов.</item>
-        <item quantity="other">Удалено %1$d элемента.</item>
+        <item quantity="one">Удалён %1$d момент.</item>
+        <item quantity="few">Удалено %1$d момента.</item>
+        <item quantity="many">Удалено %1$d моментов.</item>
+        <item quantity="other">Удалено %1$d момента.</item>
     </plurals>
     <string name="item_edit">Изменить</string>
     <string name="time_picker_ok">ОК</string>
     <string name="cd_change_date">Изменить дату записи</string>
     <string name="home_empty">Записей пока нет.</string>
     <plurals name="delete_day">
-        <item quantity="one">Удалить %1$d элемент за этот день</item>
-        <item quantity="few">Удалить %1$d элемента за этот день</item>
-        <item quantity="many">Удалить %1$d элементов за этот день</item>
-        <item quantity="other">Удалить %1$d элемента за этот день</item>
+        <item quantity="one">Удалить %1$d момент за этот день</item>
+        <item quantity="few">Удалить %1$d момента за этот день</item>
+        <item quantity="many">Удалить %1$d моментов за этот день</item>
+        <item quantity="other">Удалить %1$d момента за этот день</item>
     </plurals>
     <plurals name="day_deleted">
-        <item quantity="one">Удалён %1$d элемент за этот день.</item>
-        <item quantity="few">Удалено %1$d элемента за этот день.</item>
-        <item quantity="many">Удалено %1$d элементов за этот день.</item>
-        <item quantity="other">Удалено %1$d элемента за этот день.</item>
+        <item quantity="one">Удалён %1$d момент за этот день.</item>
+        <item quantity="few">Удалено %1$d момента за этот день.</item>
+        <item quantity="many">Удалено %1$d моментов за этот день.</item>
+        <item quantity="other">Удалено %1$d момента за этот день.</item>
     </plurals>
     <string name="home_first_record">Сделать первую запись</string>
     <string name="cd_edit_day">Изменить записи за день</string>
@@ -213,4 +213,39 @@
     <string name="settings_section_help">Справка и информация</string>
     <string name="settings_export_short">Экспортировать</string>
     <string name="settings_import_short">Импортировать</string>
+    <!-- 이야기 (proposal day-story) -->
+    <string name="story_name">История</string>
+    <string name="story_write">Написать историю этого дня</string>
+    <string name="story_placeholder">История этого дня</string>
+    <string name="cd_story">История, %1$s</string>
+    <string name="story_count">%1$s / %2$s</string>
+    <string name="cd_story_count">%1$s из %2$s символов</string>
+    <string name="story_limit_reached">Можно написать до %1$s символов.</string>
+    <string name="settings_import_stories">Новых историй: %1$d</string>
+    <string name="settings_import_done_stories">Импортировано историй: %1$d</string>
+    <plurals name="delete_day_with_story">
+        <item quantity="one">Удалить %1$d момент и историю за этот день</item>
+        <item quantity="few">Удалить %1$d момента и историю за этот день</item>
+        <item quantity="many">Удалить %1$d моментов и историю за этот день</item>
+        <item quantity="other">Удалить %1$d момента и историю за этот день</item>
+    </plurals>
+    <plurals name="delete_last_with_story">
+        <item quantity="one">Удалить %1$d момент и историю</item>
+        <item quantity="few">Удалить %1$d момента и историю</item>
+        <item quantity="many">Удалить %1$d моментов и историю</item>
+        <item quantity="other">Удалить %1$d момента и историю</item>
+    </plurals>
+    <plurals name="deleted_with_story">
+        <item quantity="one">Удалены %1$d момент и история.</item>
+        <item quantity="few">Удалены %1$d момента и история.</item>
+        <item quantity="many">Удалены %1$d моментов и история.</item>
+        <item quantity="other">Удалены %1$d момента и история.</item>
+    </plurals>
+    <string name="cd_save_story">Сохранить историю</string>
+    <plurals name="day_deleted_with_story">
+        <item quantity="one">Удалены %1$d момент и история за этот день.</item>
+        <item quantity="few">Удалены %1$d момента и история за этот день.</item>
+        <item quantity="many">Удалены %1$d моментов и история за этот день.</item>
+        <item quantity="other">Удалены %1$d момента и история за этот день.</item>
+    </plurals>
 </resources>

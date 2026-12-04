@@ -23,12 +23,12 @@
     <string name="kind_time">時刻</string>
     <string name="editor_invalid_time">時刻を選んでください。</string>
     <string name="editor_invalid_emoji">絵文字を入力してください。</string>
-    <string name="cd_confirm_item">項目を確定</string>
-    <string name="cd_select_items">項目を選択</string>
+    <string name="cd_confirm_item">ひとこまを確定</string>
+    <string name="cd_select_items">ひとこまを選択</string>
     <string name="cd_save_record">記録を保存</string>
     <string name="move_up">上へ移動</string>
     <string name="move_down">下へ移動</string>
-    <string name="editor_item_deleted">項目を削除しました。</string>
+    <string name="editor_item_deleted">ひとこまを削除しました。</string>
     <string name="editor_retry">もう一度試す</string>
     <string name="today">今日</string>
     <string name="time_picker_cancel">キャンセル</string>
@@ -105,13 +105,13 @@
     <string name="onboarding_replay_explore">閲覧ガイドをもう一度見る</string>
     <string name="settings_import">記録を読み込む</string>
     <string name="settings_import_body">Tokipinから書き出したJSONファイルを選びます。</string>
-    <string name="settings_import_summary">今ある記録を残し、新しい項目だけを追加します。</string>
-    <string name="settings_import_new">追加する項目：%1$d件</string>
-    <string name="settings_import_existing">保存済みの項目：%1$d件</string>
-    <string name="settings_import_drafts">下書きのある日でスキップした項目：%1$d件</string>
+    <string name="settings_import_summary">今ある記録を残し、新しいひとこまだけを追加します。</string>
+    <string name="settings_import_new">追加するひとこま：%1$d件</string>
+    <string name="settings_import_existing">保存済みのひとこま：%1$d件</string>
+    <string name="settings_import_drafts">下書きのある日でスキップしたひとこま：%1$d件</string>
     <string name="settings_import_confirm">読み込む</string>
-    <string name="settings_import_done">読み込んだ項目：%1$d件</string>
-    <string name="settings_import_none">新しく読み込める項目はありません。</string>
+    <string name="settings_import_done">読み込んだひとこま：%1$d件</string>
+    <string name="settings_import_none">新しく読み込めるひとこまはありません。</string>
     <string name="settings_import_invalid">このファイルを読み込めません。Tokipinから書き出したJSONファイルを選んでください。</string>
     <string name="cd_tool_word">ことばを入力</string>
     <string name="cd_tool_emoji">絵文字を入力</string>
@@ -138,21 +138,21 @@
     <string name="editor_save_failed">保存できませんでした。\n入力内容はこの画面に残っています。\n空き容量を確認してください。</string>
     <string name="cd_selected">選択中</string>
     <string name="cd_back_keep_draft">前の画面に戻る、下書きを保存</string>
-    <string name="editor_empty_edit">値を入力するか、項目を削除してください。</string>
+    <string name="editor_empty_edit">値を入力するか、ひとこまを削除してください。</string>
     <string name="editor_need_one">ことばか絵文字をひとつ残してみましょう。</string>
     <string name="editor_emoji_prompt">キーボードの絵文字キーをタップ。</string>
     <plurals name="editor_items_deleted">
-        <item quantity="other">%1$d件の項目を削除しました。</item>
+        <item quantity="other">%1$d件のひとこまを削除しました。</item>
     </plurals>
     <string name="item_edit">編集</string>
     <string name="time_picker_ok">OK</string>
     <string name="cd_change_date">記録の日付を変更</string>
     <string name="home_empty">まだ記録がありません。</string>
     <plurals name="delete_day">
-        <item quantity="other">この日の項目%1$d件を削除</item>
+        <item quantity="other">この日のひとこま%1$d件を削除</item>
     </plurals>
     <plurals name="day_deleted">
-        <item quantity="other">この日の項目%1$d件を削除しました。</item>
+        <item quantity="other">この日のひとこま%1$d件を削除しました。</item>
     </plurals>
     <string name="home_first_record">最初の記録を残す</string>
     <string name="cd_edit_day">この日の記録を編集</string>
@@ -192,4 +192,27 @@
     <string name="settings_section_help">ヘルプと情報</string>
     <string name="settings_export_short">書き出す</string>
     <string name="settings_import_short">読み込む</string>
+    <!-- 이야기 (proposal day-story) -->
+    <string name="story_name">この日のこと</string>
+    <string name="story_write">この日のことを書く</string>
+    <string name="story_placeholder">この日のこと</string>
+    <string name="cd_story">この日のこと、%1$s</string>
+    <string name="story_count">%1$s / %2$s</string>
+    <string name="cd_story_count">%2$s文字中%1$s文字</string>
+    <string name="story_limit_reached">%1$s文字まで書けます。</string>
+    <string name="settings_import_stories">追加する「この日のこと」：%1$d件</string>
+    <string name="settings_import_done_stories">読み込んだ「この日のこと」：%1$d件</string>
+    <plurals name="delete_day_with_story">
+        <item quantity="other">この日のひとこま%1$d件と「この日のこと」を削除</item>
+    </plurals>
+    <plurals name="delete_last_with_story">
+        <item quantity="other">ひとこま%1$d件と「この日のこと」を削除</item>
+    </plurals>
+    <plurals name="deleted_with_story">
+        <item quantity="other">ひとこま%1$d件と「この日のこと」を削除しました。</item>
+    </plurals>
+    <string name="cd_save_story">この日のことを保存</string>
+    <plurals name="day_deleted_with_story">
+        <item quantity="other">この日のひとこま%1$d件と「この日のこと」を削除しました。</item>
+    </plurals>
 </resources>

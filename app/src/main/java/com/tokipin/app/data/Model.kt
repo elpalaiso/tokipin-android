@@ -33,8 +33,15 @@ data class Journal(
     val days: Map<String, List<Entry>> = emptyMap(),
     /** Per-day ISO-8601 instant of the last change (shared file format with iOS). */
     val updatedAt: Map<String, String> = emptyMap(),
+    /**
+     * 이야기 (day story): one long text per day, only on days with at least one fragment. Stored
+     * trimmed with "\n" line breaks; never blank. Kept as found even past [DayStory.LIMIT] (an
+     * import), so it is shortened only when the person edits it.
+     */
+    val stories: Map<String, String> = emptyMap(),
 ) {
     fun itemsOn(date: LocalDate): List<Entry> = days[date.toString()].orEmpty()
+    fun storyOn(date: LocalDate): String? = stories[date.toString()]
 
     // Indexes over the saved dates. A Journal never changes once made (each edit makes a new one),
     // so they are built once, on first use; AppViewModel builds them off the main thread
@@ -54,16 +61,43 @@ data class Journal(
     /** Builds every index now (call off the main thread); returns this journal. */
     fun warmed(): Journal = apply { years; dateSet }
 
+    /** A day without fragments is not stored, so it loses its story too. */
     fun withDay(date: LocalDate, items: List<Entry>, now: java.time.Instant = java.time.Instant.now()): Journal {
         val next = days.toMutableMap()
         val stamps = updatedAt.toMutableMap()
         if (items.isEmpty()) {
             next.remove(date.toString()); stamps.remove(date.toString())
-        } else {
-            next[date.toString()] = items; stamps[date.toString()] = now.truncatedTo(java.time.temporal.ChronoUnit.SECONDS).toString()
+            return copy(days = next, updatedAt = stamps, stories = stories - date.toString())
         }
+        next[date.toString()] = items; stamps[date.toString()] = stamp(now)
         return copy(days = next, updatedAt = stamps)
     }
+
+    /**
+     * Saves (or, when [story] is blank, removes) the day's story and stamps the day. Ignored on a
+     * day without fragments: a story never stands alone.
+     */
+    fun withStory(date: LocalDate, story: String?, now: java.time.Instant = java.time.Instant.now()): Journal {
+        val key = date.toString()
+        if (days[key].isNullOrEmpty()) return this
+        val value = story?.let(DayStory::normalized)
+        if (value == stories[key]) return this
+        return copy(
+            stories = if (value == null) stories - key else stories + (key to value),
+            updatedAt = updatedAt + (key to stamp(now)),
+        )
+    }
+
+    /** Puts back a deleted day exactly as it was (undo), story and stamp included. */
+    fun withRestoredDay(date: LocalDate, items: List<Entry>, story: String?, now: java.time.Instant = java.time.Instant.now()): Journal {
+        val restored = withDay(date, items, now)
+        val key = date.toString()
+        // A story saved on that day in the meantime stays (v0.8 §5).
+        if (story == null || items.isEmpty() || restored.stories[key] != null) return restored
+        return restored.copy(stories = restored.stories + (key to story))
+    }
+
+    private fun stamp(now: java.time.Instant) = now.truncatedTo(java.time.temporal.ChronoUnit.SECONDS).toString()
 
     val isEmpty: Boolean get() = days.isEmpty()
 }
@@ -203,5 +237,152 @@ object DraftRules {
             if (items.none { it.id == entry.id }) items.add(index.coerceIn(0, items.size), entry)
         }
         return d.copy(items = items, changed = true)
+    }
+}
+
+/**
+ * 이야기 (proposal day-story): one optional long text per day, written apart from the fragments.
+ * Length is counted in user-perceived characters (grapheme clusters); a line break is one.
+ */
+object DayStory {
+    const val LIMIT = 1_000
+    /** The counter ("962 / 1,000") shows from here on. */
+    const val COUNTER_FROM = 900
+
+    /** Graphemes kept before the first match in a search result line (v0.8 `storySnippet`). */
+    const val SNIPPET_LEAD = 10
+
+    /** Unicode White_Space (the set Swift's .whitespacesAndNewlines and day-story.cjs trim). */
+    fun isWhiteSpace(c: Char): Boolean = c in '\u0009'..'\u000D' || c == ' ' || c == '\u0085' || c == '\u00A0' ||
+        c == '\u1680' || c in '\u2000'..'\u200A' || c == '\u2028' || c == '\u2029' || c == '\u202F' || c == '\u205F' || c == '\u3000'
+
+    /** Line breaks unified to "\n", White_Space removed at both ends; null when nothing is left (v0.8 `clean`). */
+    fun normalized(text: String): String? = unifyBreaks(text).trim(::isWhiteSpace).ifEmpty { null }
+
+    /** v0.8 `storyCommit`: what ✓ on the writing screen does with [text] when [saved] is the day's story. */
+    enum class CommitAction { SAVE, DELETE, UNCHANGED, BLOCKED }
+    data class Commit(val action: CommitAction, val story: String?) {
+        val clearsDraft: Boolean get() = action != CommitAction.BLOCKED
+        val touchesUpdatedAt: Boolean get() = action == CommitAction.SAVE || action == CommitAction.DELETE
+    }
+
+    fun commit(text: String, saved: String?): Commit {
+        val next = normalized(text)
+        if (next.orEmpty() == saved.orEmpty()) return Commit(CommitAction.UNCHANGED, saved)
+        if (next != null && length(next) > LIMIT) return Commit(CommitAction.BLOCKED, saved)
+        return if (next == null) Commit(CommitAction.DELETE, null) else Commit(CommitAction.SAVE, next)
+    }
+
+    /** v0.8 `storyBack`: ‹ keeps the text as the day's draft unless it is the saved story. */
+    fun backDraft(text: String, saved: String?): String? = unifyBreaks(text).takeIf { it != saved.orEmpty() }
+
+    /**
+     * v0.8 `storySnippet`: white-space runs (line breaks too) become one space; when the first match
+     * of [query] starts more than [SNIPPET_LEAD] characters in, the line starts that many characters
+     * before it after "…". [lower] folds case in the app language.
+     */
+    fun snippet(story: String, query: String, lower: (String) -> String = { it.lowercase() }): String {
+        val flat = story.split(Regex("[\\t\\n\\u000B\\u000C\\r \\u0085\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000]+"))
+            .joinToString(" ").trim(::isWhiteSpace)
+        val q = lower(query.trim(::isWhiteSpace))
+        if (q.isEmpty()) return flat
+        val folded = lower(flat)
+        // A case fold that changes lengths (rare) cannot map back to positions: start at the beginning.
+        val at = if (folded.length == flat.length) folded.indexOf(q) else -1
+        if (at < 0) return flat
+        val before = length(flat.substring(0, at))
+        if (before <= SNIPPET_LEAD) return flat
+        val start = prefix(flat, before - SNIPPET_LEAD).length
+        return "…" + flat.substring(start).removePrefix(" ")
+    }
+
+    fun unifyBreaks(text: String): String = text.replace("\r\n", "\n").replace('\r', '\n')
+
+    fun length(text: String): Int {
+        if (text.isEmpty()) return 0
+        val it = java.text.BreakIterator.getCharacterInstance()
+        it.setText(text)
+        var count = 0
+        while (it.next() != java.text.BreakIterator.DONE) count++
+        return count
+    }
+
+    /** The first [count] characters of [text] (whole grapheme clusters). */
+    fun prefix(text: String, count: Int): String {
+        if (count <= 0) return ""
+        val breaks = java.text.BreakIterator.getCharacterInstance()
+        breaks.setText(text)
+        var end = 0
+        repeat(count) { val next = breaks.next(); if (next == java.text.BreakIterator.DONE) return text; end = next }
+        return text.substring(0, end)
+    }
+
+    /** Result of one change in the story field: the text kept and where the cursor goes. */
+    data class Edit(val text: String, val cursor: Int)
+
+    /**
+     * Typing or pasting stops at [LIMIT]: of the inserted text only what fits is kept. A text that
+     * is already longer (an import) can still be shortened but never grows. Line breaks are
+     * unified. Null when the change can be taken as it is.
+     */
+    fun limit(before: String, after: String): Edit? {
+        val next = unifyBreaks(after)
+        val afterLength = length(next)
+        if (afterLength <= LIMIT || afterLength <= length(before)) return if (next == after) null else Edit(next, -1)
+        // The part that changed: what is between the common prefix and the common suffix.
+        var start = 0
+        val max = minOf(before.length, next.length)
+        while (start < max && before[start] == next[start]) start++
+        var end = 0
+        while (end < max - start && before[before.length - 1 - end] == next[next.length - 1 - end]) end++
+        val head = next.substring(0, start)
+        val tail = next.substring(next.length - end)
+        val inserted = next.substring(start, next.length - end)
+        val room = (LIMIT - length(head + tail)).coerceAtLeast(0)
+        val kept = prefix(inserted, room)
+        val text = head + kept + tail
+        // Nothing fitted and nothing was removed: the change is refused as a whole.
+        if (length(text) > maxOf(LIMIT, length(before))) return Edit(before, -1)
+        return Edit(text, head.length + kept.length)
+    }
+
+    fun counterShown(text: String): Boolean = length(text) >= COUNTER_FROM
+
+    /** v0.8 `storyCounter`. */
+    data class Counter(val count: Int, val visible: Boolean, val atLimit: Boolean, val over: Boolean)
+
+    fun counter(text: String): Counter {
+        val count = length(unifyBreaks(text))
+        return Counter(count, count >= COUNTER_FROM, count >= LIMIT, count > LIMIT)
+    }
+
+    /** v0.8 `storyEntry`: what 일간 shows under the last fragment, and what a tap opens. */
+    enum class Row { NONE, PROMPT, STORY }
+    enum class Opens { EMPTY, DRAFT, STORY }
+    data class Entry(val row: Row, val opens: Opens?)
+
+    fun entry(itemCount: Int, story: String?, storyDraft: String?): Entry {
+        if (itemCount == 0) return Entry(Row.NONE, null)
+        val opens = when { storyDraft != null -> Opens.DRAFT; story != null -> Opens.STORY; else -> Opens.EMPTY }
+        return Entry(if (story != null) Row.STORY else Row.PROMPT, opens)
+    }
+
+    /**
+     * v0.8 `storyDeleteSheet`. [LAST_MOMENT]: the editor's ✓ would leave the day without fragments;
+     * it asks only with a story or a story draft. [DELETE_DAY]: 이날 기록 삭제, whose label names the
+     * story only when one is saved (a story draft goes with the day either way).
+     */
+    enum class DeleteReason { LAST_MOMENT, DELETE_DAY }
+    enum class DeleteLabel { MOMENTS_AND_STORY, DAY_AND_STORY, DAY }
+    data class DeleteSheet(val label: DeleteLabel, val count: Int, val removesStory: Boolean, val removesStoryDraft: Boolean)
+
+    fun deleteSheet(reason: DeleteReason, count: Int, story: String?, storyDraft: String?): DeleteSheet? {
+        if (reason == DeleteReason.LAST_MOMENT && story == null && storyDraft == null) return null
+        val label = when {
+            reason == DeleteReason.LAST_MOMENT -> DeleteLabel.MOMENTS_AND_STORY
+            story != null -> DeleteLabel.DAY_AND_STORY
+            else -> DeleteLabel.DAY
+        }
+        return DeleteSheet(label, count, story != null, storyDraft != null)
     }
 }

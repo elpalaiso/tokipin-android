@@ -23,12 +23,12 @@
     <string name="kind_time">Waktu</string>
     <string name="editor_invalid_time">Pilih waktu dulu.</string>
     <string name="editor_invalid_emoji">Masukkan emoji dulu.</string>
-    <string name="cd_confirm_item">Konfirmasi item</string>
-    <string name="cd_select_items">Pilih item</string>
+    <string name="cd_confirm_item">Konfirmasi momen</string>
+    <string name="cd_select_items">Pilih momen</string>
     <string name="cd_save_record">Simpan catatan</string>
     <string name="move_up">Pindahkan ke atas</string>
     <string name="move_down">Pindahkan ke bawah</string>
-    <string name="editor_item_deleted">Item dihapus.</string>
+    <string name="editor_item_deleted">Momen dihapus.</string>
     <string name="editor_retry">Coba lagi</string>
     <string name="today">Hari ini</string>
     <string name="time_picker_cancel">Batal</string>
@@ -105,13 +105,13 @@
     <string name="onboarding_replay_explore">Ulangi panduan melihat catatan</string>
     <string name="settings_import">Impor catatan</string>
     <string name="settings_import_body">Pilih file JSON yang diekspor dari Tokipin.</string>
-    <string name="settings_import_summary">Catatan yang sudah ada tetap tersimpan. Hanya item baru yang ditambahkan.</string>
-    <string name="settings_import_new">Item yang akan ditambahkan: %1$d</string>
-    <string name="settings_import_existing">Item yang sudah tersimpan: %1$d</string>
-    <string name="settings_import_drafts">Item yang dilewati pada hari dengan draf: %1$d</string>
+    <string name="settings_import_summary">Catatan yang sudah ada tetap tersimpan. Hanya momen baru yang ditambahkan.</string>
+    <string name="settings_import_new">Momen yang akan ditambahkan: %1$d</string>
+    <string name="settings_import_existing">Momen yang sudah tersimpan: %1$d</string>
+    <string name="settings_import_drafts">Momen yang dilewati pada hari dengan draf: %1$d</string>
     <string name="settings_import_confirm">Impor</string>
-    <string name="settings_import_done">Item yang diimpor: %1$d</string>
-    <string name="settings_import_none">Tidak ada item baru untuk diimpor.</string>
+    <string name="settings_import_done">Momen yang diimpor: %1$d</string>
+    <string name="settings_import_none">Tidak ada momen baru untuk diimpor.</string>
     <string name="settings_import_invalid">File ini tidak dapat diimpor. Pilih file JSON yang diekspor dari Tokipin.</string>
     <string name="cd_tool_word">Masukkan kata</string>
     <string name="cd_tool_emoji">Masukkan emoji</string>
@@ -138,21 +138,21 @@
     <string name="editor_save_failed">Gagal menyimpan.\nIsianmu masih ada di layar ini.\nPeriksa ruang penyimpanan.</string>
     <string name="cd_selected">Dipilih</string>
     <string name="cd_back_keep_draft">Kembali, simpan draf</string>
-    <string name="editor_empty_edit">Isi nilainya atau hapus item ini.</string>
+    <string name="editor_empty_edit">Isi nilainya atau hapus momen ini.</string>
     <string name="editor_need_one">Tambahkan setidaknya satu kata atau emoji.</string>
     <string name="editor_emoji_prompt">Ketuk tombol emoji di papan ketik.</string>
     <plurals name="editor_items_deleted">
-        <item quantity="other">%1$d item dihapus.</item>
+        <item quantity="other">%1$d momen dihapus.</item>
     </plurals>
     <string name="item_edit">Edit</string>
     <string name="time_picker_ok">OK</string>
     <string name="cd_change_date">Ubah tanggal catatan</string>
     <string name="home_empty">Belum ada catatan.</string>
     <plurals name="delete_day">
-        <item quantity="other">Hapus %1$d item dari tanggal ini</item>
+        <item quantity="other">Hapus %1$d momen dari tanggal ini</item>
     </plurals>
     <plurals name="day_deleted">
-        <item quantity="other">%1$d item dari tanggal ini sudah dihapus.</item>
+        <item quantity="other">%1$d momen dari tanggal ini sudah dihapus.</item>
     </plurals>
     <string name="home_first_record">Tulis catatan pertama</string>
     <string name="cd_edit_day">Edit catatan untuk tanggal ini</string>
@@ -192,4 +192,27 @@
     <string name="settings_section_help">Bantuan &amp; info</string>
     <string name="settings_export_short">Ekspor</string>
     <string name="settings_import_short">Impor</string>
+    <!-- 이야기 (proposal day-story) -->
+    <string name="story_name">Cerita</string>
+    <string name="story_write">Tulis cerita hari itu</string>
+    <string name="story_placeholder">Cerita hari itu</string>
+    <string name="cd_story">Cerita, %1$s</string>
+    <string name="story_count">%1$s / %2$s</string>
+    <string name="cd_story_count">%1$s dari %2$s karakter</string>
+    <string name="story_limit_reached">Kamu bisa menulis hingga %1$s karakter.</string>
+    <string name="settings_import_stories">Cerita yang akan ditambahkan: %1$d</string>
+    <string name="settings_import_done_stories">Cerita yang diimpor: %1$d</string>
+    <plurals name="delete_day_with_story">
+        <item quantity="other">Hapus %1$d momen dan cerita dari tanggal ini</item>
+    </plurals>
+    <plurals name="delete_last_with_story">
+        <item quantity="other">Hapus %1$d momen dan cerita</item>
+    </plurals>
+    <plurals name="deleted_with_story">
+        <item quantity="other">%1$d momen dan cerita sudah dihapus.</item>
+    </plurals>
+    <string name="cd_save_story">Simpan cerita</string>
+    <plurals name="day_deleted_with_story">
+        <item quantity="other">%1$d momen dan cerita dari tanggal ini sudah dihapus.</item>
+    </plurals>
 </resources>

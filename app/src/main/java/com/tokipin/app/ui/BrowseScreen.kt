@@ -256,55 +256,72 @@ fun BrowseScreen(vm: AppViewModel, showUsageHint: Boolean) {
     dayMenuFor?.let { date ->
         val count = vm.journal.itemsOn(date).size
         if (count == 0) { dayMenuFor = null; return@let }
-        val (sheetWidth, sheetPlace) = rememberSheetPlacement()
-        ModalBottomSheet(
-            // Never across a separating fold (v0.4 §6.3).
-            sheetMaxWidth = sheetWidth, modifier = sheetPlace,
-            onDismissRequest = { dayMenuFor = null },
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            containerColor = Tk.Sheet,
-            shape = RoundedCornerShape(topStart = 25.dp, topEnd = 25.dp),
-            dragHandle = {
-                Box(Modifier.padding(top = 10.dp).size(38.dp, 4.dp).background(Color(0xFFAEBAB2), RoundedCornerShape(2.dp)))
-            },
-        ) { FullTextScale {
-            // Figma 561:7337: the date as yyyy.MM.dd, the glass delete capsule in danger text, and
-            // 취소 below it. The first focus is 취소 so a stray Enter never deletes (Figma 04).
-            // The text follows the system size all the way (responsive-layout stage 2), so the sheet
-            // scrolls when it no longer fits.
-            val cancelFocus = remember { FocusRequester() }
-            LaunchedEffect(date) { if (com.tokipin.app.rules.Chrome.deleteDaySheet(date, count).initialFocusOnCancel) runCatching { cancelFocus.requestFocus() } }
-            val sheet = com.tokipin.app.rules.Chrome.deleteDaySheet(date, count)
-            Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 22.dp).padding(top = 18.dp, bottom = 24.dp)) {
-                Text(sheet.title, style = TkType.title.copy(fontSize = 23.sp, lineHeight = 33.sp, fontWeight = FontWeight.Bold),
-                    modifier = Modifier.semantics { heading(); contentDescription = DateWords.spoken(date) })
-                Spacer(Modifier.height(18.dp))
-                // Deletes every fragment of this day at once; TalkBack hears the date with it, so it is
-                // never confused with deleting one fragment in the editor.
-                val deleteText = pluralStringResource(R.plurals.delete_day, count, count)
-                Row(
-                    Modifier.fillMaxWidth().heightIn(min = com.tokipin.app.rules.Chrome.DELETE_BUTTON_HEIGHT.dp)
-                        .glassButton({ vm.deleteDay(date); dayMenuFor = null }, RoundedCornerShape(26.dp))
-                        .semantics(mergeDescendants = true) { contentDescription = DateWords.spoken(date) + ", " + deleteText }
-                        .testTag("deleteDay")
-                        .padding(horizontal = 18.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
-                ) {
-                    TkIcon(R.drawable.ic_trash, tint = GlassTokens.dangerText, size = 19.dp)
-                    Spacer(Modifier.width(9.dp))
-                    Text(deleteText, style = GlassLabel.copy(color = GlassTokens.dangerText))
-                }
-                Spacer(Modifier.height(11.dp))
-                GlassCapsule(
-                    stringResource(R.string.cancel), { dayMenuFor = null },
-                    Modifier.fillMaxWidth().heightIn(min = com.tokipin.app.rules.Chrome.CANCEL_BUTTON_HEIGHT.dp)
-                        .focusRequester(cancelFocus).testTag("cancelDayDelete"),
-                    color = GlassTokens.cancelText,
-                )
-            }
-        } }
+        // Deletes every fragment of this day at once (and its story); TalkBack hears the date with
+        // it, so it is never confused with deleting one fragment in the editor.
+        val deleteText = if (vm.journal.storyOn(date) != null) pluralStringResource(R.plurals.delete_day_with_story, count, count)
+        else pluralStringResource(R.plurals.delete_day, count, count)
+        DeleteConfirmSheet(date, count, deleteText, onDelete = { vm.deleteDay(date); dayMenuFor = null }, onDismiss = { dayMenuFor = null })
     }
+}
+
+/**
+ * 이날 기록 삭제 (Figma 561:7337), also used before ✓ takes a day's last fragment and its story
+ * (Figma 12 · 이야기 5): the date as yyyy.MM.dd, the glass delete capsule in danger text, and 취소
+ * below it. The first focus is 취소 so a stray Enter never deletes (Figma 04). The text follows the
+ * system size all the way (responsive-layout stage 2), so the sheet scrolls when it no longer fits.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun DeleteConfirmSheet(
+    date: LocalDate,
+    count: Int,
+    deleteText: String,
+    onDelete: () -> Unit,
+    onDismiss: () -> Unit,
+    deleteTag: String = "deleteDay",
+    cancelTag: String = "cancelDayDelete",
+) {
+    val (sheetWidth, sheetPlace) = rememberSheetPlacement()
+    ModalBottomSheet(
+        // Never across a separating fold (v0.4 §6.3).
+        sheetMaxWidth = sheetWidth, modifier = sheetPlace,
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = Tk.Sheet,
+        shape = RoundedCornerShape(topStart = 25.dp, topEnd = 25.dp),
+        dragHandle = {
+            Box(Modifier.padding(top = 10.dp).size(38.dp, 4.dp).background(Color(0xFFAEBAB2), RoundedCornerShape(2.dp)))
+        },
+    ) { FullTextScale {
+        val cancelFocus = remember { FocusRequester() }
+        val sheet = com.tokipin.app.rules.Chrome.deleteDaySheet(date, count)
+        LaunchedEffect(date) { if (sheet.initialFocusOnCancel) runCatching { cancelFocus.requestFocus() } }
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 22.dp).padding(top = 18.dp, bottom = 24.dp)) {
+            Text(sheet.title, style = TkType.title.copy(fontSize = 23.sp, lineHeight = 33.sp, fontWeight = FontWeight.Bold),
+                modifier = Modifier.semantics { heading(); contentDescription = DateWords.spoken(date) })
+            Spacer(Modifier.height(18.dp))
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = com.tokipin.app.rules.Chrome.DELETE_BUTTON_HEIGHT.dp)
+                    .glassButton(onDelete, RoundedCornerShape(26.dp))
+                    .semantics(mergeDescendants = true) { contentDescription = DateWords.spoken(date) + ", " + deleteText }
+                    .testTag(deleteTag)
+                    .padding(horizontal = 18.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center,
+            ) {
+                TkIcon(R.drawable.ic_trash, tint = GlassTokens.dangerText, size = 19.dp)
+                Spacer(Modifier.width(9.dp))
+                Text(deleteText, style = GlassLabel.copy(color = GlassTokens.dangerText))
+            }
+            Spacer(Modifier.height(11.dp))
+            GlassCapsule(
+                stringResource(R.string.cancel), onDismiss,
+                Modifier.fillMaxWidth().heightIn(min = com.tokipin.app.rules.Chrome.CANCEL_BUTTON_HEIGHT.dp)
+                    .focusRequester(cancelFocus).testTag(cancelTag),
+                color = GlassTokens.cancelText,
+            )
+        }
+    } }
 }
 
 /**
@@ -658,8 +675,56 @@ private fun DayBody(vm: AppViewModel, shown: LocalDate) {
         items.forEach { entry ->
             FullTextScale { DailyItem(entry = entry, highlighted = vm.highlightId == entry.id) }
         }
+        // 이야기: under the last fragment, the whole story, or one faint line to write it.
+        FullTextScale {
+            StoryBlock(
+                story = vm.journal.storyOn(shown),
+                highlighted = vm.highlightId == AppViewModel.STORY_HIGHLIGHT && shown == vm.selectedDate,
+                tag = shown.toString(),
+            ) { vm.openStory(shown) }
+        }
     }
 }
+
+/**
+ * v0.8 `storyEntry` · 일간: a saved story reads in body text (16/27, smaller than the fragments),
+ * every line break kept and never cut; the day scrolls when it is long. Without one (a draft
+ * included) a faint "이날의 이야기 쓰기" line, at least 48 high and as wide as a fragment row.
+ * Both open the story editor.
+ */
+@Composable
+private fun StoryBlock(story: String?, highlighted: Boolean, tag: String, onOpen: () -> Unit) {
+    val shape = RoundedCornerShape(10.dp)
+    val editLabel = stringResource(R.string.item_edit)
+    Box(
+        Modifier
+            // 20 below the last fragment row: 16 here plus the column's 4.
+            .padding(top = 16.dp)
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clip(shape)
+            .then(if (highlighted) Modifier.background(Tk.SheetRow.copy(alpha = 0.7f)).border(1.dp, Tk.Focus.copy(alpha = 0.7f), shape) else Modifier)
+            .then(
+                if (story != null) {
+                    val spoken = stringResource(R.string.cd_story, story)
+                    Modifier.clickable(role = Role.Button, onClickLabel = editLabel, onClick = onOpen)
+                        .semantics(mergeDescendants = true) { contentDescription = spoken }
+                } else Modifier.clickable(role = Role.Button, onClick = onOpen),
+            )
+            // Left edge with the fragment text (DailyItem starts at 4).
+            .padding(horizontal = 4.dp)
+            .testTag(if (story != null) "dayStory_$tag" else "writeStory_$tag"),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        if (story != null) Text(story, style = StoryStyle.copy(color = Tk.Primary.copy(alpha = STORY_TEXT_ALPHA)))
+        else Text(stringResource(R.string.story_write), style = StoryStyle.copy(color = Tk.Primary.copy(alpha = STORY_PROMPT_ALPHA)))
+    }
+}
+
+/** v0.8 `dayStory`: 16 on a 27 line in Primary; the story at 0.86 opacity, the write line at 0.62. */
+internal val StoryStyle get() = TkType.body.copy(lineHeight = 27.sp)
+internal const val STORY_TEXT_ALPHA = 0.86f
+internal const val STORY_PROMPT_ALPHA = 0.62f
 
 @Composable
 private fun WeekRow(start: LocalDate, date: LocalDate, onSelect: (LocalDate) -> Unit) {

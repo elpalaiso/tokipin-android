@@ -329,6 +329,15 @@ fun EditorScreen(vm: AppViewModel, showUsageHint: Boolean) {
         }
     }
 
+    // ✓ would take the day's last fragment: its story goes too, so ask once (proposal day-story).
+    vm.lastDeleteSheet?.let { ask ->
+        DeleteConfirmSheet(
+            ask.date, ask.count,
+            pluralStringResource(R.plurals.delete_last_with_story, ask.count, ask.count),
+            onDelete = vm::confirmLastDelete, onDismiss = vm::cancelLastDelete,
+            deleteTag = "deleteLastWithStory", cancelTag = "cancelLastDelete",
+        )
+    }
 }
 
 /**
@@ -337,11 +346,11 @@ fun EditorScreen(vm: AppViewModel, showUsageHint: Boolean) {
  * width it wants (150dp, more with larger text) and the width its label needs: centred, moved
  * clear of its neighbours, narrowed, or on a row of its own. 8dp stays between it and each button.
  */
-private val DATE_CAPSULE_PADDING = 18.dp
+internal val DATE_CAPSULE_PADDING = 18.dp
 private val DATE_CAPSULE_TIGHT_PADDING = 8.dp
 
 @Composable
-private fun EditorTopBar(hasMore: Boolean, back: @Composable () -> Unit, date: @Composable () -> Unit, actions: @Composable () -> Unit) {
+internal fun EditorTopBar(hasMore: Boolean, back: @Composable () -> Unit, date: @Composable () -> Unit, actions: @Composable () -> Unit) {
     val chrome = com.tokipin.app.rules.Chrome
     androidx.compose.ui.layout.Layout(
         contents = listOf(back, date, actions),

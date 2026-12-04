@@ -50,7 +50,7 @@ fun PaneHost(vm: AppViewModel, single: @Composable () -> Unit, pane: @Composable
         val windowHeight = maxHeight.value
         val layout = Adaptive.layout(maxWidth.value, maxHeight.value, fold, journalEmpty = vm.journal.isEmpty, sampleTour = vm.tour != null)
         val panes = layout !is Adaptive.Layout.Single &&
-            (vm.screen == Screen.Browse || vm.screen == Screen.Editor || vm.screen == Screen.Search)
+            (vm.screen == Screen.Browse || vm.screen == Screen.Editor || vm.screen == Screen.Search || vm.screen == Screen.Story)
         SideEffect { if (vm.twoPane != panes) vm.twoPane = panes }
         if (!panes) {
             // One column; beside a separating fold it stays in the larger side.
@@ -75,7 +75,8 @@ fun PaneHost(vm: AppViewModel, single: @Composable () -> Unit, pane: @Composable
                         // The lower pane starts at its header: no status bar room.
                         .ownInsets(calendar, windowWidth, windowHeight),
                 ) {
-                    val editing = vm.screen == Screen.Editor
+                    // The story editor takes the day pane the same way (v0.8 §2: the day pane's rules).
+                    val editing = vm.screen == Screen.Editor || vm.screen == Screen.Story
                     Box(if (editing) Modifier.fillMaxSize().clearAndSetSemantics { } else Modifier.fillMaxSize()) {
                         CompositionLocalProvider(LocalPaneRole provides PaneRole.CALENDAR, LocalPaneWidth provides calendar.width.dp) { pane(PaneRole.CALENDAR) }
                     }

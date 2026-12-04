@@ -43,11 +43,11 @@ class RulesTest {
 
     @Test fun searchByKindNameListsPlacesNewestFirst() {
         val hits = search(journal, "장소", names)
-        assertEquals(listOf("연남동", "한강"), hits.map { it.entry.value })
+        assertEquals(listOf("연남동", "한강"), hits.map { it.entry?.value })
     }
 
     @Test fun searchByDate() {
-        assertEquals(listOf("한강"), search(journal, "11.18", names).map { it.entry.value })
+        assertEquals(listOf("한강"), search(journal, "11.18", names).map { it.entry?.value })
     }
 
     @Test fun exportKeepsOrderOldestDayFirst() {
