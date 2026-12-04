@@ -64,7 +64,7 @@
     <string name="usage_label">Compartilhar estatísticas de uso do app</string>
     <string name="usage_prompt">Vamos melhorar o Tokipin juntos?</string>
     <string name="usage_body">Estatísticas de uso, como o número de vezes que o app é aberto e que as notas são salvas, nos ajudam a identificar dificuldades e melhorar os recursos. Não enviamos o conteúdo das suas notas nem seus termos de busca.</string>
-    <string name="usage_share">Quero participar</string>
+    <string name="usage_share">Compartilhar estatísticas</string>
     <string name="usage_later">Agora não</string>
     <string name="privacy_usage_body">Se você ativar o compartilhamento, usaremos o Google Analytics for Firebase, da Google LLC (Estados Unidos), para entender como o app é usado e melhorar suas funções. Por uma conexão criptografada, o app envia ao Google dados sobre as vezes que você abre o app, o tempo de uso e se você salvou uma anotação, além do identificador da instalação, da versão do app e de informações sobre o dispositivo e o sistema operacional. O conteúdo e as datas das anotações, os rascunhos e os termos de busca não são enviados.</string>
     <string name="privacy_usage_title">Compartilhar estatísticas de uso do app</string>
