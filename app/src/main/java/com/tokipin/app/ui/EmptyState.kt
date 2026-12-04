@@ -16,7 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -53,6 +53,9 @@ object EmptyStateSpec {
     }
 }
 
+/** The old peek rabbit's body was 321 of its 360 square; the glass rabbit keeps that width. */
+const val RABBIT_IN_SQUARE = 321f / 360f
+
 /** Space the floating 오늘 / + bar takes at the bottom of the browse screen. */
 @Composable
 fun bottomBarReserve(): Dp {
@@ -65,21 +68,22 @@ fun EmptyRabbitCard(width: Dp, modifier: Modifier = Modifier) {
     val s = width.value / EmptyStateSpec.GROUP_W
     val h = width * (EmptyStateSpec.GROUP_H / EmptyStateSpec.GROUP_W)
     Box(modifier.size(width, h)) {
-        Image(
-            painterResource(R.drawable.ic_peek_rabbit),
-            contentDescription = null,
-            colorFilter = ColorFilter.tint(Color(0xFFAFC7AC)),
-            modifier = Modifier
-                .offset((EmptyStateSpec.RABBIT_X * s).dp, (EmptyStateSpec.RABBIT_Y * s).dp)
-                .size((EmptyStateSpec.RABBIT * s).dp),
+        // The glass rabbit fills the old 90 × 90 square's body: same width (321 of 360), same bottom right.
+        val rabbitW = EmptyStateSpec.RABBIT * RABBIT_IN_SQUARE
+        val rabbitH = rabbitW * RabbitArt.HEIGHT / RabbitArt.WIDTH
+        GlassRabbit(
+            Modifier
+                .offset(((EmptyStateSpec.RABBIT_X + EmptyStateSpec.RABBIT - rabbitW) * s).dp, ((EmptyStateSpec.RABBIT_Y + EmptyStateSpec.RABBIT - rabbitH) * s).dp)
+                .size((rabbitW * s).dp, (rabbitH * s).dp),
         )
         val shape = RoundedCornerShape((14 * s).dp)
+        val p = TkTheme.palette
         Box(
             Modifier
                 .align(Alignment.BottomCenter)
                 .size(width, (EmptyStateSpec.CARD_H * s).dp)
-                .background(Brush.linearGradient(listOf(Color(0xFF536660), Color(0xFF3A4842), Color(0xFF2F3A35))), shape)
-                .border(1.dp, Color(0x40E4ECE2), shape),
+                .background(Brush.linearGradient(listOf(lerp(p.surfaceSheetRow, p.textPrimary, 0.12f), p.surfaceSheetRow, p.surfaceSheet)), shape)
+                .border(1.dp, p.glassBorder.copy(alpha = 0.25f), shape),
         )
     }
 }

@@ -44,7 +44,7 @@ class PaneNavigationReplayTest {
 
     private val cases by lazy {
         Json.parseToJsonElement(
-            InstrumentationRegistry.getInstrumentation().context.assets.open("Tokipin-Native-UX-v0.9.json").reader().readText(),
+            InstrumentationRegistry.getInstrumentation().context.assets.open("Tokipin-Native-UX-v0.10.json").reader().readText(),
         ).jsonObject["tests"]!!.jsonArray.map { it.jsonObject }.filter { it["group"]!!.jsonPrimitive.content == "paneNavigation" }
     }
 

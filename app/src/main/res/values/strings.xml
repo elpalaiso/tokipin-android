@@ -226,4 +226,10 @@
         <item quantity="one">Deleted %1$d moment from this day and the story.</item>
         <item quantity="other">Deleted %1$d moments from this day and the story.</item>
     </plurals>
+    <!-- Colour themes (native-spec v0.10 theme; names from proposals/themes.md). -->
+    <string name="settings_theme">Theme</string>
+    <string name="theme_cocoa">Cocoa</string>
+    <string name="theme_moon">Moonlit</string>
+    <string name="theme_sage">Sage</string>
+    <string name="theme_ink">Ink</string>
 </resources>

@@ -215,4 +215,10 @@
     <plurals name="day_deleted_with_story">
         <item quantity="other">已刪除這一天的 %1$d 個片段和故事。</item>
     </plurals>
+    <!-- Colour themes (native-spec v0.10 theme; names from proposals/themes.md). -->
+    <string name="settings_theme">主題</string>
+    <string name="theme_cocoa">可可</string>
+    <string name="theme_moon">月夜</string>
+    <string name="theme_sage">鼠尾草</string>
+    <string name="theme_ink">墨</string>
 </resources>

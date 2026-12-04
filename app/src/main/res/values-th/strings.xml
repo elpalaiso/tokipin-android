@@ -215,4 +215,10 @@
     <plurals name="day_deleted_with_story">
         <item quantity="other">ลบ %1$d ช่วงเวลาของวันนี้และเรื่องราวแล้ว</item>
     </plurals>
+    <!-- Colour themes (native-spec v0.10 theme; names from proposals/themes.md). -->
+    <string name="settings_theme">ธีม</string>
+    <string name="theme_cocoa">โกโก้</string>
+    <string name="theme_moon">คืนจันทร์</string>
+    <string name="theme_sage">เซจ</string>
+    <string name="theme_ink">หมึก</string>
 </resources>

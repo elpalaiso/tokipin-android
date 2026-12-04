@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed (monochrome) app icon: the folded-ear silhouette in one colour, eyes and nose cut out,
+     placed like the glass rabbit of the cocoa icon (Figma 722:512). 384 units = the 108dp layer. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="384" android:viewportHeight="384">
+    <group android:translateX="120" android:translateY="182.304">
+        <group android:scaleX="0.8" android:scaleY="0.8">
+            <group android:translateX="-16" android:translateY="-11.2">
+                <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+                    android:pathData="M84.9609 29.0085C84.9611 16.9289 91.361 10.5688 99.8809 11.2488C113.401 11.9688 122.641 26.8892 126.921 44.6492C131.201 59.6092 137.601 83.769 136.161 94.449C135.701 99.4327 133.214 102.684 129.435 107.044C137.367 106.101 144.235 105.809 149.68 105.809C154.37 105.809 159.06 106.172 163.727 106.872C161.472 103.485 160.072 99.883 159.6 97.2087C158.4 79.2088 163.999 59.2082 174.399 49.6082C182.399 42.4082 195.999 43.2086 202.399 52.0085C207.999 60.0085 206.399 75.2087 202.399 87.2087C199.97 95.1039 195.234 107.607 187.845 113.523C208.936 122.013 228.565 137.05 244.24 156.329C254 168.809 264 181.609 274 199.209L288 219.209H16V183.329C29.1704 152.767 67.5039 118.12 111.713 109.904C107.677 105.023 104.496 98.2696 102.041 93.7292C96.321 83.0492 91.3608 65.2886 87.8008 51.0486C85.6808 42.5287 84.241 34.7285 84.9609 29.0085ZM98.4 140.808A8 8 0 1 0 114.4 140.808A8 8 0 1 0 98.4 140.808ZM168.4 140.808A8 8 0 1 0 184.4 140.808A8 8 0 1 0 168.4 140.808ZM137.0 153.608A4.4 4.4 0 1 0 145.8 153.608A4.4 4.4 0 1 0 137.0 153.608Z" />
+                <path android:fillColor="#FFFFFFFF" android:pathData="M174.4 49.6081C181.2 39.2081 198 36.8081 211.2 44.8081C225.6 53.6081 236 72.0081 235.2 87.2081C234.8 96.8081 227.2 100.808 219.6 96.0081C205.6 87.2081 187.2 69.6081 174.4 49.6081Z" />
+            </group>
+        </group>
+    </group>
+</vector>

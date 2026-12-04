@@ -220,4 +220,10 @@
     <plurals name="day_deleted_with_story">
         <item quantity="other">इस दिन के %1$d पल और कहानी मिटा दिए गए।</item>
     </plurals>
+    <!-- Colour themes (native-spec v0.10 theme; names from proposals/themes.md). -->
+    <string name="settings_theme">थीम</string>
+    <string name="theme_cocoa">कोको</string>
+    <string name="theme_moon">चाँदनी रात</string>
+    <string name="theme_sage">सेज</string>
+    <string name="theme_ink">स्याही</string>
 </resources>

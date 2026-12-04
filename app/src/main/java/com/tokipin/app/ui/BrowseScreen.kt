@@ -293,7 +293,7 @@ internal fun DeleteConfirmSheet(
         containerColor = Tk.Sheet,
         shape = RoundedCornerShape(topStart = 25.dp, topEnd = 25.dp),
         dragHandle = {
-            Box(Modifier.padding(top = 10.dp).size(38.dp, 4.dp).background(Color(0xFFAEBAB2), RoundedCornerShape(2.dp)))
+            Box(Modifier.padding(top = 10.dp).size(38.dp, 4.dp).background(Tk.Handle, RoundedCornerShape(2.dp)))
         },
     ) { FullTextScale {
         val cancelFocus = remember { FocusRequester() }
@@ -570,11 +570,11 @@ private fun BoxScope.PeekRabbit() {
     val buttons = with(density) { WindowInsets.tappableElement.getBottom(density).toDp() }
     BoxWithConstraints(Modifier.align(Alignment.BottomEnd).fillMaxSize(), contentAlignment = Alignment.BottomEnd) {
         val side = (maxWidth * 0.52f).coerceIn(170.dp, 300.dp)
-        Image(
-            painterResource(R.drawable.ic_peek_rabbit),
-            contentDescription = null,
-            colorFilter = ColorFilter.tint(Color(0xFFA9BC9E)),
-            modifier = Modifier.padding(bottom = buttons).size(side).offset(x = side * 0.06f),
+        // The glass rabbit takes the old square's body width (321 of 360) at the same bottom right.
+        val width = side * RABBIT_IN_SQUARE
+        GlassRabbit(
+            Modifier.padding(bottom = buttons).offset(x = side * 0.06f)
+                .size(width, width * (RabbitArt.HEIGHT / RabbitArt.WIDTH)),
         )
     }
 }
@@ -974,8 +974,8 @@ private fun MonthRail(vm: AppViewModel, list: List<YearMonth>, dragFraction: Flo
                         // Figma 202:2305: the centred month on a 48 × 34 glass capsule in the focus blue.
                         if (current) Box(
                             Modifier.size(railSizes.capsule)
-                                .background(Color(0x24BBD2F2), RoundedCornerShape(18.dp))
-                                .border(1.dp, Color(0x6BBBD2F2), RoundedCornerShape(18.dp))
+                                .background(Tk.Focus.copy(alpha = 0.14f), RoundedCornerShape(18.dp))
+                                .border(1.dp, Tk.Focus.copy(alpha = 0.42f), RoundedCornerShape(18.dp))
                                 .testTag("railCapsule"),
                         )
                         Text(
@@ -991,8 +991,8 @@ private fun MonthRail(vm: AppViewModel, list: List<YearMonth>, dragFraction: Flo
 }
 
 private val RAIL_HINT_STYLE get() = TkType.small.copy(fontSize = 10.sp, lineHeight = 14.sp, color = Tk.Muted)
-private val RAIL_CURRENT_STYLE get() = TkType.title.copy(fontSize = 21.sp, fontWeight = FontWeight.Bold, color = Color(0xFFD5E4F7))
-private val RAIL_NUMBER_STYLE get() = TkType.title.copy(fontSize = 18.sp, fontWeight = FontWeight.Medium, color = Color(0xFFC3CDC5))
+private val RAIL_CURRENT_STYLE get() = TkType.title.copy(fontSize = 21.sp, fontWeight = FontWeight.Bold, color = Tk.AccentText)
+private val RAIL_NUMBER_STYLE get() = TkType.title.copy(fontSize = 18.sp, fontWeight = FontWeight.Medium, color = Tk.Secondary)
 
 /** Month rail bands: the hint line, the selected month's capsule and the rail's whole height. */
 private class RailSizes(val band: androidx.compose.ui.unit.Dp, val capsule: androidx.compose.ui.unit.DpSize, val height: androidx.compose.ui.unit.Dp)
@@ -1223,7 +1223,7 @@ private fun EmptyBento(width: Float) {
         Modifier.width(width.dp).fillMaxHeight()
             .clip(BENTO_SHAPE)
             // A soft frosted tile, lighter than the cards and without an outline (Figma 5-2183).
-            .background(Tk.Primary.copy(alpha = 0.11f))
+            .background(Tk.Empty)
             .clearAndSetSemantics { }
             .testTag("emptyBento"),
     )
@@ -1261,7 +1261,7 @@ private fun DayCard(
                 top = BentoMeasure.TOP.dp,
             ),
     ) {
-        Text(layout.label, style = measure.label, maxLines = 1)
+        Text(layout.label, style = measure.label.copy(color = Tk.Secondary), maxLines = 1)
         Spacer(Modifier.height(BentoMeasure.LABEL_GAP.dp))
         layout.lines.forEach { line ->
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1277,7 +1277,7 @@ private fun DayCard(
                             Spacer(Modifier.width(BentoMeasure.ICON_GAP.dp))
                         }
                         Text(
-                            piece.text, style = measure.fragment,
+                            piece.text, style = measure.fragment.copy(color = Tk.Primary),
                             maxLines = piece.rows, softWrap = piece.rows > 1,
                             modifier = if (piece.rows > 1) Modifier.weight(1f, fill = false) else Modifier,
                         )
@@ -1374,7 +1374,7 @@ private fun rememberMonthMetrics(width: Dp): MonthMetrics {
             }
             val number = fitted(TkType.label.copy(fontWeight = FontWeight.SemiBold), 0f).copy(fontWeight = null)
             val count = fitted(
-                MONTH_PREVIEW_STYLE.copy(color = Color(0xFFD5E4F7), fontWeight = FontWeight.Medium),
+                MONTH_PREVIEW_STYLE.copy(color = Tk.AccentText, fontWeight = FontWeight.Medium),
                 MONTH_COUNT_SIDE.value * 2,
             )
             val previews = com.tokipin.app.rules.LargeText.monthCell(
@@ -1483,7 +1483,7 @@ private fun MonthViewContent(vm: AppViewModel, metrics: MonthMetrics) {
         // Weekday header stays fixed while months scroll underneath (Figma 04 · 월간 해가 바뀌는 경계).
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
             val names = rememberMonthWeekdays(metrics.width)
-            weekdays().forEach { Text(names.label(it), style = names.style, textAlign = TextAlign.Center, softWrap = false, maxLines = 1, modifier = Modifier.weight(1f)) }
+            weekdays().forEach { Text(names.label(it), style = names.style.copy(color = Tk.Secondary), textAlign = TextAlign.Center, softWrap = false, maxLines = 1, modifier = Modifier.weight(1f)) }
         }
         LazyColumn(state = state, modifier = Modifier.testTag("calendarList"), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 110.dp)) {
             itemsIndexed(rows, key = { _, r ->
@@ -1595,7 +1595,7 @@ private fun MonthCell(date: LocalDate, items: List<Entry>, metrics: MonthMetrics
             .heightIn(min = MONTH_CELL_MIN)
             .padding(2.dp)
             .clip(RoundedCornerShape(10.dp))
-            .background(if (selected) Color(0xFF4A5C6B) else Color.Transparent)
+            .background(if (selected) Tk.AccentSoft else Color.Transparent)
             .clickable(role = Role.Button, onClick = onClick)
             // Built only when semantics are read (TalkBack, tests), not for every cell on every scroll.
             .semantics(mergeDescendants = true) {
@@ -1625,7 +1625,7 @@ private fun MonthCell(date: LocalDate, items: List<Entry>, metrics: MonthMetrics
             Text(
                 items.size.toString(), style = metrics.count, softWrap = false,
                 modifier = Modifier
-                    .background(Color(0x24BBD2F2), RoundedCornerShape(percent = 50))
+                    .background(Tk.Focus.copy(alpha = 0.14f), RoundedCornerShape(percent = 50))
                     .padding(horizontal = MONTH_COUNT_SIDE, vertical = MONTH_COUNT_PAD)
                     .testTag("dayCount_$date"),
             )
@@ -1742,7 +1742,7 @@ private fun MiniMonth(month: YearMonth, journal: com.tokipin.app.data.Journal, s
             .then(if (enabled) Modifier.pinchTarget(month) else Modifier)
             .testTag("mini_$month")
             .clip(shape)
-            .then(if (selected) Modifier.background(Color(0xFF4A5C6B).copy(alpha = 0.8f)).border(1.dp, Tk.Focus.copy(alpha = 0.55f), shape) else Modifier)
+            .then(if (selected) Modifier.background(Tk.AccentSoft).border(1.dp, Tk.Focus.copy(alpha = 0.55f), shape) else Modifier)
             .graphicsLayer { alpha = if (enabled) 1f else 0.35f }
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics(mergeDescendants = true) {

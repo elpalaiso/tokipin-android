@@ -72,10 +72,12 @@ class MainActivity : ComponentActivity() {
             intent?.getStringExtra("tokipin.seed") == "large"
         ) vm.seedRequest = "large"
 
+        // The chosen colour theme (device-only setting), read before the first frame.
+        com.tokipin.app.ui.TkTheme.load(this)
         setContent {
             val personal = this@MainActivity.vm
             val vm = personal.sample ?: personal
-            TokipinTheme {
+            TokipinTheme(reduceMotion) {
               // Test tags double as resource ids so UI Automator (benchmarks) can find the same nodes.
               androidx.compose.foundation.layout.Box(
                   androidx.compose.ui.Modifier.semantics { testTagsAsResourceId = true },

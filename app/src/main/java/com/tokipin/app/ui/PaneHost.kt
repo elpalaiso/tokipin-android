@@ -83,7 +83,7 @@ fun PaneHost(vm: AppViewModel, single: @Composable () -> Unit, pane: @Composable
                     // While editing, the calendar is dimmed and out of reach of touch and assistive tech.
                     if (editing) {
                         Box(
-                            Modifier.fillMaxSize().background(Color(0x99151A17)).testTag("calendarScrim")
+                            Modifier.fillMaxSize().background(Tk.Scrim).testTag("calendarScrim")
                                 .clearAndSetSemantics { }
                                 .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent().changes.forEach { it.consume() } } },
                         )

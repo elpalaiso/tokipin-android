@@ -7,7 +7,7 @@
         <item name="android:windowLightStatusBar">false</item>
     </style>
 
-    <!-- Android starts with the system splash showing the peek rabbit app icon (Figma 04 · 시작 화면). -->
+    <!-- Android starts with the system splash: the cocoa app icon on cocoa background.middle (v0.10 theme.launch). -->
     <style name="Theme.Tokipin.Starting" parent="Theme.SplashScreen.IconBackground">
         <item name="windowSplashScreenBackground">@color/splash_background</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>

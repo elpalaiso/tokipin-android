@@ -39,40 +39,62 @@ import java.time.format.TextStyle as DateTextStyle
 import com.tokipin.app.AppLocale
 import java.util.Locale
 
-/** Figma 01 · 기본 팔레트 (세이지 차콜 / 다크 퍼스트). */
+/**
+ * Colours of the chosen theme by the names screens used before themes (Figma 01 · 기본 팔레트). Each
+ * is a role of [TkPalette] or a mix of roles, read at the time of drawing so a theme change
+ * recomposes and redraws everything (themes.md · 색 역할).
+ */
 object Tk {
-    val Canvas = Color(0xFF39453D)
-    val Surface = Color(0xFF252C29)
-    val Primary = Color(0xFFF3F3EC)
-    val Secondary = Color(0xFFC3CDC5)
-    val Focus = Color(0xFFBBD2F2)
-    val OnFocus = Color(0xFF263746)
-    val Muted = Color(0xFF9AA59D)
-    val Card = Color(0xFF262D2A).copy(alpha = 0.92f)
-    val CardBorder = Color(0x33D2DAD1)
-    val GlassBorder = Color(0xA1D2DAD1)
-    val Glass = Color(0x2E64716A)
-    val Divider = Color(0x2ED2DAD1)
-    val Danger = Color(0xFF7E4A45)
-    val DangerSoft = Color(0xFF4A3632)
-    val DangerText = Color(0xFFF0B8AE)
-    val Sheet = Color(0xFF2E3833)
-    val SheetRow = Color(0xFF3A4640)
+    private val p get() = TkTheme.palette
+    val Canvas get() = p.backgroundMiddle
+    val Surface get() = p.surfaceCard
+    val Primary get() = p.textPrimary
+    val Secondary get() = p.textSecondary
+    val Focus get() = p.accentFill
+    val OnFocus get() = p.accentOn
+    val Muted get() = p.textMuted
+    val Card get() = p.surfaceCard.copy(alpha = 0.92f)
+    val CardBorder get() = p.lineCardBorder
+    val GlassBorder get() = p.glassBorder
+    val Glass get() = p.glassFill
+    val Divider get() = p.lineDivider
+    val Danger get() = p.dangerFill
+    val DangerSoft get() = p.dangerSoft
+    val DangerText get() = p.dangerText
+    val Sheet get() = p.surfaceSheet
+    val SheetRow get() = p.surfaceSheetRow
+    val Empty get() = p.surfaceEmpty
+
+    /** Accent used as text on dark (the month rail's current month, a preview's current month). */
+    val AccentText get() = androidx.compose.ui.graphics.lerp(p.accentFill, p.textPrimary, 0.4f)
+    /** A selected calendar cell's fill: accent.fill at 20 % (same as iOS). */
+    val AccentSoft get() = p.accentFill.copy(alpha = 0.2f)
+    /** The sheet's drag handle. */
+    val Handle get() = androidx.compose.ui.graphics.lerp(p.textMuted, p.textSecondary, 0.5f)
+    /** The dim over the calendar pane while the day pane edits. */
+    val Scrim get() = androidx.compose.ui.graphics.lerp(p.surfaceCard, Color.Black, 0.4f).copy(alpha = 0.6f)
 }
 
-/** Sage on the left, slate at the top right, warm charcoal at the bottom (Figma 01 · 세이지와 슬레이트). */
+/**
+ * The screen's backdrop: background.top at the top right, background.middle at 45 %,
+ * background.bottom at the bottom left (themes.md · 색 역할).
+ */
 @Composable
 fun TkBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
     // In two panes the window draws the backdrop once; the panes stay transparent (UX v0.4 §2).
     val inPane = LocalPaneRole.current != PaneRole.SINGLE
     Box(
-        if (inPane) modifier.fillMaxSize() else modifier
-            .fillMaxSize()
-            .background(Brush.linearGradient(listOf(Color(0xFF39453D), Color(0xFF34413B), Color(0xFF3B4A55))))
-            .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0x00000000), Color(0x9E443E39)))),
+        if (inPane) modifier.fillMaxSize() else modifier.fillMaxSize().background(backgroundBrush(TkTheme.palette)),
         content = content,
     )
 }
+
+/** The backdrop gradient of [palette], across whatever box it fills. */
+fun backgroundBrush(palette: TkPalette): Brush = Brush.linearGradient(
+    0f to palette.backgroundTop, 0.45f to palette.backgroundMiddle, 1f to palette.backgroundBottom,
+    start = androidx.compose.ui.geometry.Offset(Float.POSITIVE_INFINITY, 0f),
+    end = androidx.compose.ui.geometry.Offset(0f, Float.POSITIVE_INFINITY),
+)
 
 /** Which part of the window a screen is drawn in (UX v0.4). */
 enum class PaneRole { SINGLE, CALENDAR, DAY }
@@ -149,7 +171,8 @@ fun BarTextScale(content: @Composable () -> Unit) {
 }
 
 @Composable
-fun TokipinTheme(content: @Composable () -> Unit) {
+fun TokipinTheme(reduceMotion: Boolean = false, content: @Composable () -> Unit) {
+    ThemeCrossfade(reduceMotion)
     val system = androidx.compose.ui.platform.LocalDensity.current
     val limited = rememberScaledDensity(system, minOf(system.fontScale, LIMITED_FONT_SCALE))
     androidx.compose.runtime.CompositionLocalProvider(
@@ -157,6 +180,32 @@ fun TokipinTheme(content: @Composable () -> Unit) {
         androidx.compose.ui.platform.LocalDensity provides limited,
     ) { TokipinMaterialTheme(content) }
 }
+
+/**
+ * Moves [TkTheme.palette] to the chosen theme: blended over 0.2 s, or at once when the system asks
+ * for reduced motion (themes.md · 설정).
+ */
+@Composable
+private fun ThemeCrossfade(reduceMotion: Boolean) {
+    val key = TkTheme.key
+    androidx.compose.runtime.LaunchedEffect(key) {
+        val target = key.palette
+        val from = TkTheme.palette
+        if (from == target) return@LaunchedEffect
+        if (reduceMotion) { TkTheme.palette = target; return@LaunchedEffect }
+        try {
+            androidx.compose.animation.core.animate(0f, 1f, animationSpec = androidx.compose.animation.core.tween(THEME_FADE_MS)) { f, _ ->
+                TkTheme.palette = from.lerp(target, f)
+            }
+        } finally {
+            // Cancelled by a newer choice: that effect starts from wherever this one stopped.
+            if (TkTheme.key == key) TkTheme.palette = target
+        }
+    }
+}
+
+/** Theme cross-fade (themes.md · 설정: 0.2초). */
+const val THEME_FADE_MS = 200
 
 @Composable
 private fun TokipinMaterialTheme(content: @Composable () -> Unit) {
@@ -189,14 +238,21 @@ val DmSans = FontFamily(
     },
 )
 
+/** Text styles; their colours come from the theme each time they are read. */
 object TkType {
     private val base = TextStyle(fontFamily = DmSans)
-    val word = base.merge(fontSize = 30.sp, lineHeight = 40.sp, fontWeight = FontWeight.Medium, color = Tk.Primary)
-    val itemSecondary = base.merge(fontSize = 24.sp, lineHeight = 34.sp, color = Tk.Primary)
-    val title = base.merge(fontSize = 22.sp, lineHeight = 30.sp, fontWeight = FontWeight.Medium, color = Tk.Primary)
-    val body = base.merge(fontSize = 16.sp, lineHeight = 24.sp, color = Tk.Primary)
-    val label = base.merge(fontSize = 14.sp, lineHeight = 20.sp, color = Tk.Secondary)
-    val small = base.merge(fontSize = 12.sp, lineHeight = 16.sp, color = Tk.Secondary)
+    private val word0 = base.merge(fontSize = 30.sp, lineHeight = 40.sp, fontWeight = FontWeight.Medium)
+    private val itemSecondary0 = base.merge(fontSize = 24.sp, lineHeight = 34.sp)
+    private val title0 = base.merge(fontSize = 22.sp, lineHeight = 30.sp, fontWeight = FontWeight.Medium)
+    private val body0 = base.merge(fontSize = 16.sp, lineHeight = 24.sp)
+    private val label0 = base.merge(fontSize = 14.sp, lineHeight = 20.sp)
+    private val small0 = base.merge(fontSize = 12.sp, lineHeight = 16.sp)
+    val word get() = word0.copy(color = Tk.Primary)
+    val itemSecondary get() = itemSecondary0.copy(color = Tk.Primary)
+    val title get() = title0.copy(color = Tk.Primary)
+    val body get() = body0.copy(color = Tk.Primary)
+    val label get() = label0.copy(color = Tk.Secondary)
+    val small get() = small0.copy(color = Tk.Secondary)
 }
 
 /** Readable content width on tablets, foldables and landscape: centered, at most 640dp wide. */
