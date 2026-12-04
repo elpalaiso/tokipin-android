@@ -262,7 +262,7 @@ fun BrowseScreen(vm: AppViewModel, showUsageHint: Boolean) {
             dragHandle = {
                 Box(Modifier.padding(top = 10.dp).size(38.dp, 4.dp).background(Color(0xFFAEBAB2), RoundedCornerShape(2.dp)))
             },
-        ) {
+        ) { LimitedTextScale {
             // Figma 561:7337: the date as yyyy.MM.dd, the glass delete capsule in danger text, and
             // 취소 below it. The first focus is 취소 so a stray Enter never deletes (Figma 04).
             val cancelFocus = remember { FocusRequester() }
@@ -296,7 +296,7 @@ fun BrowseScreen(vm: AppViewModel, showUsageHint: Boolean) {
                     color = GlassTokens.cancelText,
                 )
             }
-        }
+        } }
     }
 }
 
@@ -309,7 +309,7 @@ private fun ContextMenu(vm: AppViewModel, target: Any, at: Offset, boxHeight: In
     val haptics = LocalHaptics.current
     val density = LocalDensity.current
     val offset = with(density) { androidx.compose.ui.unit.DpOffset(at.x.toDp(), (at.y - boxHeight).toDp()) }
-    DropdownMenu(expanded = true, onDismissRequest = dismiss, offset = offset, containerColor = Tk.Sheet, shape = RoundedCornerShape(18.dp)) {
+    DropdownMenu(expanded = true, onDismissRequest = dismiss, offset = offset, containerColor = Tk.Sheet, shape = RoundedCornerShape(18.dp)) { LimitedTextScale {
         when (target) {
             is LocalDate -> {
                 val count = vm.journal.itemsOn(target).size
@@ -335,7 +335,7 @@ private fun ContextMenu(vm: AppViewModel, target: Any, at: Offset, boxHeight: In
                 onClick = { dismiss(); haptics.commitIf(vm.openMonth(target), NavEvent.LEVEL_COMMIT) },
             )
         }
-    }
+    } }
 }
 
 private fun Level.viewName(): Int = when (this) {
@@ -420,7 +420,7 @@ private fun ViewMenu(vm: AppViewModel, role: PaneRole, shown: Level, expanded: B
         onDismissRequest = onDismiss,
         containerColor = Tk.Sheet,
         shape = RoundedCornerShape(18.dp),
-    ) {
+    ) { LimitedTextScale {
         listOf(
             Triple(Level.DAILY, R.string.view_daily, R.drawable.ic_view_day),
             Triple(Level.RECORDS, R.string.view_records, R.drawable.ic_view_bento),
@@ -441,7 +441,7 @@ private fun ViewMenu(vm: AppViewModel, role: PaneRole, shown: Level, expanded: B
                 onClick = { onPick(lvl) },
             )
         }
-    }
+    } }
 }
 
 /**

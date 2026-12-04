@@ -106,7 +106,11 @@ private fun rememberScaledDensity(base: androidx.compose.ui.unit.Density, scale:
     }
 }
 
-/** Text inside follows the font scale up to the limit: what the bars open (calendars, sheets). */
+/**
+ * Text inside follows the font scale up to the limit. A sheet, menu or dialog is a window of its
+ * own and starts again from the system's font scale, so those of the limited group (the delete
+ * sheet, menus, the date picker, the tour's sheets) set it inside their content.
+ */
 @Composable
 fun LimitedTextScale(content: @Composable () -> Unit) {
     val current = androidx.compose.ui.platform.LocalDensity.current
