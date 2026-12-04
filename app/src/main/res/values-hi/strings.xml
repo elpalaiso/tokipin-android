@@ -42,14 +42,14 @@
     <string name="cd_close_search">खोज बंद करें</string>
     <string name="privacy_policy">गोपनीयता नीति</string>
     <string name="terms">इस्तेमाल की शर्तें</string>
-    <string name="policy_revision">संशोधित मसौदा · 27 नवंबर 2026</string>
-    <string name="privacy_lead">कोरिया गणराज्य में स्थित Stepzu, Tokipin ऐप और वेब डेमो का संचालन करता है। आपकी निजी डायरी आपके डिवाइस पर रहती है। इस नीति में बताया गया है कि हम आपके चुने हुए उपयोग के आँकड़ों और आपके भेजे ईमेल का इस्तेमाल कैसे करते हैं।</string>
+    <string name="policy_revision">प्रभावी तिथि · 30 नवंबर 2026</string>
+    <string name="privacy_lead">कोरिया गणराज्य में स्थित Stepzu, Tokipin ऐप और वेब डेमो का संचालन करता है। आपकी निजी डायरी आपके डिवाइस पर रहती है। इस नीति में बताया गया है कि हम आपके भेजे गए ईमेल और आपकी सहमति से साझा किए गए ऐप उपयोग के आँकड़ों को कैसे संभालते हैं।</string>
     <string name="privacy_h1">कौन-सी जानकारी सहेजी जाती है?</string>
     <string name="privacy_b1">ऐप आपके दर्ज किए गए शब्द, इमोजी, जगह और समय के साथ नोट की तारीख और उसमें चीज़ों का क्रम सहेजता है। इस जानकारी और ड्राफ़्ट की मदद से आप ऑफ़लाइन लिखना जारी रख सकते हैं और तारीख के हिसाब से नोट ढूँढकर उनमें बदलाव कर सकते हैं।</string>
     <string name="privacy_h2">क्या Tokipin मेरी लोकेशन या कैलेंडर का इस्तेमाल करता है?</string>
     <string name="privacy_b2">जगह आप खुद दर्ज करते हैं। Tokipin आपके डिवाइस की लोकेशन या कैलेंडर की अनुमति नहीं माँगता। ऐप के कैलेंडर में आपके अपने नोट दिखाई देते हैं।</string>
     <string name="privacy_h3">नोट कैसे सहेजे और मिटाए जाते हैं?</string>
-    <string name="privacy_b3">आप कैलेंडर या खोज से नोट देखकर एक चीज़ या पूरे दिन के नोट मिटा सकते हैं। जब तक आप नोट नहीं मिटाते या अपने डिवाइस से ऐप का डेटा साफ़ नहीं करते, वे सहेजे रहते हैं। ऐप का डेटा साफ़ करने पर उस डिवाइस के नोट और ड्राफ़्ट दोनों मिट जाते हैं।</string>
+    <string name="privacy_b3">आप कैलेंडर या खोज से नोट देखकर एक पल या पूरे दिन के नोट मिटा सकते हैं। जब तक आप नोट नहीं मिटाते या अपने डिवाइस से ऐप का डेटा साफ़ नहीं करते, वे सहेजे रहते हैं। ऐप का डेटा साफ़ करने पर उस डिवाइस के नोट और ड्राफ़्ट दोनों मिट जाते हैं।</string>
     <string name="privacy_h4">एक्सपोर्ट की गई फ़ाइलें और डिवाइस बैकअप</string>
     <string name="privacy_b4">सेटिंग्स से आप सहेजे हुए नोट JSON फ़ाइल के रूप में एक्सपोर्ट कर सकते हैं। ऐप से नोट मिटाने पर भी एक्सपोर्ट की गई फ़ाइल बनी रहती है। उसे जहाँ सहेजा है, वहीं से प्रबंधित करें। Tokipin खाते के ज़रिए सिंक की सुविधा नहीं देता। डिवाइस का बैकअप लेने और उसे बहाल करने में नोट शामिल होंगे या नहीं, यह ऑपरेटिंग सिस्टम और ऐप की बैकअप सेटिंग्स पर निर्भर है।</string>
     <string name="privacy_h5">संचालक और गोपनीयता से जुड़े सवाल</string>
@@ -64,14 +64,14 @@
     <string name="usage_label">ऐप के इस्तेमाल के आँकड़े शेयर करें</string>
     <string name="usage_prompt">क्या आप Tokipin को बेहतर बनाने में साथ देंगे?</string>
     <string name="usage_body">ऐप कितनी बार खोला गया और कितनी बार नोट सहेजे गए, ऐसे आँकड़ों से हमें समझने में मदद मिलती है कि कहाँ दिक्कत आ रही है और सुविधाएँ कैसे बेहतर बनाई जा सकती हैं। हम आपके नोट की सामग्री या आपके खोजे हुए शब्द नहीं भेजते।</string>
-    <string name="usage_share">साथ दें</string>
+    <string name="usage_share">आँकड़े शेयर करें</string>
     <string name="usage_later">अभी नहीं</string>
     <string name="privacy_usage_body">साझा करना चालू करने पर हम ऐप के उपयोग को समझने और उसकी सुविधाएँ बेहतर बनाने के लिए अमेरिका की Google LLC की सेवा Google Analytics for Firebase का इस्तेमाल करते हैं। ऐप खुलने, इस्तेमाल की अवधि और कोई प्रविष्टि सहेजी गई या नहीं जैसी जानकारी Google को एन्क्रिप्टेड कनेक्शन से भेजी जाती है। इसमें ऐप के इंस्टॉलेशन की पहचान करने वाला आईडी, ऐप का वर्शन, डिवाइस और ऑपरेटिंग सिस्टम की जानकारी भी शामिल होती है। प्रविष्टियों की सामग्री या तारीखें, ड्राफ़्ट और खोजे गए शब्द नहीं भेजे जाते।</string>
     <string name="privacy_usage_title">ऐप के इस्तेमाल के आँकड़े शेयर करें</string>
     <string name="privacy_b5">Stepzu के पास मौजूद अपनी निजी जानकारी देखने, उसमें सुधार कराने, उसे मिटाने या उसका इस्तेमाल रोकने का अनुरोध करने के लिए नीचे दिए गए गोपनीयता संपर्क पते पर ईमेल करें। सिर्फ़ आपके डिवाइस पर सहेजी गई प्रविष्टियाँ आप ऐप में देख, बदल और मिटा सकते हैं।</string>
     <string name="terms_b4">Tokipin का इस्तेमाल करने या इन शर्तों के बारे में कोई सवाल हो, तो Stepzu को ईमेल भेजें।</string>
     <string name="privacy_usage_choice">शुरुआत में ऐप के उपयोग के आँकड़े साझा करना बंद होता है। नमूना कैलेंडर का इस्तेमाल करने के बाद जब आप अपनी डायरी शुरू करते हैं, तब आप तय कर सकते हैं कि आँकड़े साझा करने हैं या नहीं। मना करने पर भी डायरी की सभी सुविधाएँ उपलब्ध रहती हैं। आप सेटिंग्स में कभी भी अपना फ़ैसला बदल सकते हैं।</string>
-    <string name="privacy_usage_transfer">Google आपके IP पते से आपके क्षेत्र का अनुमान लगाता है और पता लॉग में दर्ज करने से पहले ही हटा देता है। आँकड़े पास के संग्रह केंद्र से होकर जाते हैं और विदेश में स्थित सर्वरों पर संसाधित किए जा सकते हैं। साझा करना बंद करने पर आगे आँकड़े इकट्ठे नहीं किए जाते। इवेंट का डेटा 2 महीने तक रखा जाता है। उपयोगकर्ता आईडी से जुड़ा डेटा आखिरी गतिविधि के बाद 14 महीने तक रखा जाता है। ये अवधि कुल आँकड़ों पर आधारित मानक रिपोर्टों पर लागू नहीं होती हैं।</string>
+    <string name="privacy_usage_transfer">Google आपके IP पते से आपके क्षेत्र का अनुमान लगाता है और पता लॉग में दर्ज करने से पहले ही हटा देता है। आँकड़े पास के संग्रह केंद्र से होकर जाते हैं और विदेश में स्थित सर्वरों पर संसाधित किए जा सकते हैं। साझा करना बंद करने पर आगे आँकड़े इकट्ठे नहीं किए जाते। इवेंट का डेटा 2 महीने तक रखा जाता है। उपयोगकर्ता आईडी से जुड़ा डेटा आखिरी गतिविधि के बाद 14 महीने तक रखा जाता है। ये अवधियाँ कुल आँकड़ों पर आधारित मानक रिपोर्टों पर लागू नहीं होतीं।</string>
     <string name="privacy_google_info">Google डेटा का इस्तेमाल कैसे करता है</string>
     <string name="privacy_google_retention">Google Analytics में डेटा रखने की अवधि</string>
     <string name="privacy_google_contact">गोपनीयता के बारे में Google से संपर्क करें</string>
@@ -111,8 +111,8 @@
     <string name="settings_import_existing">पहले से सहेजे गए पल: %1$d</string>
     <string name="settings_import_drafts">ड्राफ़्ट वाले दिनों में छोड़े गए पल: %1$d</string>
     <string name="settings_import_confirm">इम्पोर्ट करें</string>
-    <string name="settings_import_done">आयात किए गए पल: %1$d</string>
-    <string name="settings_import_none">आयात करने के लिए कोई नया पल नहीं है।</string>
+    <string name="settings_import_done">इम्पोर्ट किए गए पल: %1$d</string>
+    <string name="settings_import_none">इम्पोर्ट करने के लिए कोई नया पल नहीं है।</string>
     <string name="settings_import_invalid">यह फ़ाइल इम्पोर्ट नहीं हो सकी। Tokipin से एक्सपोर्ट की गई JSON फ़ाइल चुनें।</string>
     <string name="cd_tool_word">शब्द दर्ज करें</string>
     <string name="cd_tool_emoji">इमोजी दर्ज करें</string>
@@ -121,7 +121,7 @@
     <string name="load_failed_title">नोट लोड नहीं हो सके</string>
     <string name="load_failed_body">इस डिवाइस पर सहेजे गए नोट पढ़े नहीं जा सके।\nथोड़ी देर बाद फिर से कोशिश करें।</string>
     <string name="cd_back_to">इस दृश्य पर लौटें: %1$s</string>
-    <string name="settings_storage_body">नोट और ड्राफ़्ट इसी डिवाइस पर सहेजे जाते हैं और ऐप का डेटा मिटाने पर साथ में मिट जाते हैं। Tokipin आपकी जगह या कैलेंडर तक नहीं पहुँचता।</string>
+    <string name="settings_storage_body">नोट और ड्राफ़्ट इसी डिवाइस पर सहेजे जाते हैं। ऐप का डेटा मिटाने पर ये भी मिट जाते हैं। Tokipin आपके डिवाइस की लोकेशन या कैलेंडर का इस्तेमाल नहीं करता।</string>
     <string name="settings_export_done">नोट एक्सपोर्ट हो गए।</string>
     <string name="settings_export_failed">एक्सपोर्ट नहीं हो सका। फिर से कोशिश करें।</string>
     <string name="settings_export_body">सहेजे हुए नोट अपनी चुनी जगह पर JSON फ़ाइल के रूप में सेव करें।</string>
@@ -140,8 +140,8 @@
     <string name="editor_save_failed">सेव नहीं हो सका।\nआपने जो लिखा वह इसी स्क्रीन पर है।\nस्टोरेज की जगह देखें।</string>
     <string name="cd_selected">चुना गया</string>
     <string name="cd_back_keep_draft">पीछे जाएँ, ड्राफ़्ट रखें</string>
-    <string name="editor_empty_edit">कोई मान लिखें या पल मिटाएँ।</string>
-    <string name="editor_need_one">कम से कम एक शब्द या इमोजी जोड़ें।</string>
+    <string name="editor_empty_edit">कुछ दर्ज करें या यह पल मिटाएँ।</string>
+    <string name="editor_need_one">कम से कम एक पल जोड़ें।</string>
     <string name="editor_emoji_prompt">अपने कीबोर्ड पर इमोजी का बटन टैप करें।</string>
     <plurals name="editor_items_deleted">
         <item quantity="one">%1$d पल मिटाया गया।</item>
@@ -184,7 +184,7 @@
     </plurals>
     <string name="cd_expand">फैलाएँ</string>
     <string name="cd_collapse">समेटें</string>
-    <string name="cd_clear_search">खोज मिटाएँ</string>
+    <string name="cd_clear_search">खोज का टेक्स्ट मिटाएँ</string>
     <string name="search_results">खोज के नतीजे</string>
     <string name="cd_delete_item">%1$s मिटाएँ</string>
     <string name="onboarding_start">शुरू करें</string>
@@ -194,16 +194,16 @@
     <string name="onboarding_keep_exploring">और देखें</string>
     <string name="debug_replay_onboarding">शुरुआती गाइड फिर से देखें</string>
     <!-- Figma 561:7447: section titles and the short row labels under 기록. -->
-    <string name="settings_section_general">प्राथमिकताएं</string>
+    <string name="settings_section_general">प्राथमिकताएँ</string>
     <string name="settings_section_records">नोट</string>
     <string name="settings_section_help">सहायता और जानकारी</string>
     <string name="settings_export_short">एक्सपोर्ट करें</string>
     <string name="settings_import_short">इम्पोर्ट करें</string>
     <!-- 이야기 (proposal day-story) -->
-    <string name="story_name">इस दिन के बारे में</string>
+    <string name="story_name">दिन का नोट</string>
     <string name="story_write">इस दिन के बारे में लिखें</string>
     <string name="story_placeholder">इस दिन के बारे में</string>
-    <string name="cd_story">इस दिन के बारे में, %1$s</string>
+    <string name="cd_story">दिन का नोट, %1$s</string>
     <string name="story_count">%1$s / %2$s</string>
     <string name="cd_story_count">%1$s / %2$s अक्षर</string>
     <string name="settings_import_stories">दिन के नोट: %1$d</string>

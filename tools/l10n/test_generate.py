@@ -1,74 +1,104 @@
 #!/usr/bin/env python3
-"""Check bundled policies and the determinism of Android resource generation."""
-import json, os, random, shutil, subprocess, sys, tempfile
+"""Check shipped translations, reproducibility and validation against a web checkout."""
+import json
+import random
+import shutil
+import sys
+import tempfile
+from pathlib import Path
 
-from generate import FOLDER, string_texts
+from generate import FOLDER, main, string_texts
 
-here = os.path.dirname(os.path.abspath(__file__))
-locales = sys.argv[1]
-res = os.path.join(here, "..", "..", "app", "src", "main", "res")
-
-
-def snapshot():
-    out = {}
-    for d in sorted(os.listdir(res)):
-        p = os.path.join(res, d, "strings.xml")
-        if d.startswith("values") and d != "values-ko" and os.path.exists(p):
-            out[d] = open(p, encoding="utf-8").read()
-        if d.startswith("raw"):
-            p = os.path.join(res, d, "sample_words.json")
-            if os.path.exists(p):
-                out[d] = open(p, encoding="utf-8").read()
-    return out
+locales = Path(sys.argv[1])
+res = Path(__file__).resolve().parents[2] / "app/src/main/res"
 
 
-# Compare the shipped legal text before generation can repair a stale resource.
-# The English policy must be in Android's unqualified fallback folder.
+def snapshot(root):
+    paths = [*root.glob("values*/strings.xml"), *root.glob("raw*/sample*.json")]
+    return {p.relative_to(root): p.read_bytes() for p in paths}
+
+
+def write_json(path, data):
+    path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+
+
+# Check the packaged files before generating, including the English fallback.
 korean = string_texts(res, "values-ko")
 policy_keys = {rid: key for rid, key in korean.items() if rid == "terms" or rid.startswith(("privacy_", "terms_", "policy_"))}
-for tag, folder in {**FOLDER, "ko": "values-ko", "en": "values"}.items():
-    with open(os.path.join(locales, "site", f"{tag}.json"), encoding="utf-8") as site:
-        approved = json.load(site)
+for tag, folder in {**FOLDER, "ko": "values-ko"}.items():
+    approved = json.loads((locales / "site" / f"{tag}.json").read_bytes())
     bundled = string_texts(res, folder)
     for rid, key in policy_keys.items():
-        if key not in approved or bundled.get(rid) != approved[key]:
+        if bundled.get(rid) != approved[key]:
             raise SystemExit(f"{tag}: bundled {rid} differs from the web policy")
-print(f"ok: {len(policy_keys)} policy strings match the web in every locale and the English fallback")
+    raw = res / folder.replace("values", "raw", 1)
+    if (raw / "sample_scenes.json").read_bytes() != (locales / "samples" / f"{tag}.json").read_bytes():
+        raise SystemExit(f"{tag}: bundled sample scenes differ from the web")
+    if (raw / "sample_words.json").exists():
+        raise SystemExit(f"{tag}: obsolete sample_words.json still bundled")
+print(f"ok: {len(policy_keys)} policy strings and the sample scenes match the web in every locale")
 
-subprocess.run([sys.executable, os.path.join(here, "generate.py"), locales], check=True)
-before = snapshot()
 with tempfile.TemporaryDirectory() as tmp:
-    shuffled = os.path.join(tmp, "locales")
+    fixture = Path(tmp)
+    output = fixture / "res"
+    shuffled = fixture / "locales"
+    shutil.copytree(res, output)
     shutil.copytree(locales, shuffled)
-    rng = random.Random(7)
-    for root, _, files in os.walk(shuffled):
-        for f in files:
-            p = os.path.join(root, f)
-            items = list(json.load(open(p, encoding="utf-8")).items())
-            rng.shuffle(items)
-            json.dump(dict(items), open(p, "w", encoding="utf-8"), ensure_ascii=False)
-    subprocess.run([sys.executable, os.path.join(here, "generate.py"), shuffled], check=True)
-after = snapshot()
-subprocess.run([sys.executable, os.path.join(here, "generate.py"), locales], check=True)
-changed = [d for d in before if before[d] != after.get(d)]
-if changed:
-    raise SystemExit(f"shuffling the web dictionaries changed {changed}")
-print(f"ok: {len(before)} folders unchanged after shuffling every web dictionary")
+    before = snapshot(output)
+    main(locales, output)
+    if snapshot(output) != before:
+        raise SystemExit("bundled resources are out of date; run tools/l10n/generate.py with the web locales")
 
-# A key missing in a later language (Japanese) after an earlier one (English) changed: the run
-# fails and no file changes at all.
-with tempfile.TemporaryDirectory() as tmp:
-    broken = os.path.join(tmp, "locales")
-    shutil.copytree(locales, broken)
-    en = os.path.join(broken, "demo", "en.json")
-    d = json.load(open(en, encoding="utf-8")); d["진동"] = "Vibration (changed)"
-    json.dump(d, open(en, "w", encoding="utf-8"), ensure_ascii=False)
-    ja = os.path.join(broken, "demo", "ja.json")
-    d = json.load(open(ja, encoding="utf-8")); del d["진동"]
-    json.dump(d, open(ja, "w", encoding="utf-8"), ensure_ascii=False)
-    result = subprocess.run([sys.executable, os.path.join(here, "generate.py"), broken], capture_output=True, text=True)
-    if result.returncode == 0:
+    rng = random.Random(7)
+    for domain in ("demo", "site"):
+        for path in (shuffled / domain).glob("*.json"):
+            items = list(json.loads(path.read_bytes()).items())
+            rng.shuffle(items)
+            write_json(path, dict(items))
+    main(shuffled, output)
+    if snapshot(output) != before:
+        raise SystemExit("shuffling the dictionaries changed bundled resources")
+    print(f"ok: {len(before)} resource files unchanged across regeneration and shuffled dictionaries")
+
+    # A web change and a stale generated Android label should be updated. A native-only row
+    # in the same XML is authoritative and must survive. Exercise a changed plural as well.
+    en = shuffled / "demo/en.json"
+    data = json.loads(en.read_bytes())
+    data["진동"] = "Vibration (changed)"
+    data["조각 {count}개와 이야기 삭제"]["other"] = "Delete {count} moments (changed)"
+    write_json(en, data)
+    file = output / "values/strings.xml"
+    shipped = file.read_text(encoding="utf-8")
+    original = string_texts(output, "values")
+    file.write_text(shipped.replace(original["cd_story_count"], "Native %1$s / %2$s")
+                    .replace(original["editor_need_one"], "Stale Android value"), encoding="utf-8")
+    main(shuffled, output)
+    regenerated = string_texts(output, "values")
+    if (regenerated["settings_haptics"] != "Vibration (changed)"
+            or regenerated["cd_story_count"] != "Native %1$s / %2$s"
+            or regenerated["editor_need_one"] != original["editor_need_one"]
+            or 'quantity="other">Delete %1$d moments (changed)</item>' not in file.read_text(encoding="utf-8")):
+        raise SystemExit("regeneration did not respect web, Android and native XML sources")
+    changed = snapshot(output)
+    main(shuffled, output)
+    if snapshot(output) != changed:
+        raise SystemExit("regenerating the same translations twice produced different output")
+    print("ok: web strings and plurals update, Android translations regenerate, and native labels survive")
+
+    # A missing later language must not partially commit a valid change in an earlier one.
+    data["진동"] = "Another change"
+    write_json(en, data)
+    ja = shuffled / "demo/ja.json"
+    japanese = json.loads(ja.read_bytes())
+    del japanese["진동"]
+    write_json(ja, japanese)
+    try:
+        main(shuffled, output)
+    except SystemExit as failure:
+        if "settings_haptics" not in str(failure) or "ja.json" not in str(failure):
+            raise
+    else:
         raise SystemExit("generation with a missing Japanese key should fail")
-    if snapshot() != before:
+    if snapshot(output) != changed:
         raise SystemExit("a failed generation changed some files")
-print("ok: a missing key fails without touching any file")
+    print("ok: a missing key fails without touching any file")

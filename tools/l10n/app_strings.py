@@ -46,18 +46,18 @@ APP = {
         "Notes and drafts are saved on this device and are deleted if you clear the app’s data. Tokipin doesn’t access your location or calendar.",
         "記録と下書きはこの端末に保存されます。アプリのデータを消去すると一緒に削除されます。位置情報やカレンダーにはアクセスしません。",
         "Notizen und Entwürfe werden auf diesem Gerät gespeichert und beim Löschen der App-Daten mit entfernt. Tokipin greift nicht auf deinen Standort oder Kalender zu.",
-        "Les notes et brouillons sont enregistrés sur cet appareil et supprimés si vous effacez les données de l’app. Tokipin n’accède ni à votre position ni à votre agenda.",
+        "Les notes et brouillons sont enregistrés sur cet appareil et supprimés si vous effacez les données de l’app. Tokipin n’accède ni à votre position ni à votre calendrier.",
         "Catatan dan draf disimpan di perangkat ini dan ikut terhapus jika data aplikasi dihapus. Tokipin tidak mengakses lokasi atau kalendermu.",
         "Ghi chú và bản nháp được lưu trên thiết bị này và sẽ bị xóa khi bạn xóa dữ liệu ứng dụng. Tokipin không truy cập vị trí hay lịch của bạn.",
         "Notlar ve taslaklar bu cihazda saklanır; uygulama verilerini silersen onlar da silinir. Tokipin konumuna veya takvimine erişmez.",
-        "Записи и черновики хранятся на этом устройстве и удаляются вместе с данными приложения. Tokipin не обращается к вашему местоположению и календарю.",
-        "नोट और ड्राफ़्ट इसी डिवाइस पर सहेजे जाते हैं और ऐप का डेटा मिटाने पर साथ में मिट जाते हैं। Tokipin आपकी जगह या कैलेंडर तक नहीं पहुँचता।",
+        "Записи и черновики хранятся на этом устройстве и удаляются вместе с данными приложения. Tokipin не получает данные о вашем местоположении и не обращается к календарю устройства.",
+        "नोट और ड्राफ़्ट इसी डिवाइस पर सहेजे जाते हैं। ऐप का डेटा मिटाने पर ये भी मिट जाते हैं। Tokipin आपके डिवाइस की लोकेशन या कैलेंडर का इस्तेमाल नहीं करता।",
         "บันทึกและฉบับร่างจะเก็บไว้ในเครื่องนี้ และจะถูกลบไปด้วยเมื่อล้างข้อมูลแอป Tokipin ไม่เข้าถึงตำแหน่งหรือปฏิทินของคุณ",
-        "Anotações e rascunhos ficam salvos neste aparelho e são apagados se você limpar os dados do app. O Tokipin não acessa sua localização nem sua agenda.",
+        "Anotações e rascunhos ficam salvos neste aparelho e são apagados se você limpar os dados do app. O Tokipin não acessa sua localização nem o calendário do aparelho.",
         "Las notas y los borradores se guardan en este dispositivo y se eliminan si borras los datos de la app. Tokipin no accede a tu ubicación ni a tu calendario.",
         "Las notas y los borradores se guardan en este dispositivo y se eliminan si borras los datos de la app. Tokipin no accede a tu ubicación ni a tu calendario.",
         "记录和草稿保存在这台设备上，清除应用数据时会一并删除。Tokipin 不会访问你的位置或日历。",
-        "紀錄和草稿會儲存在這部裝置上，清除 App 資料時會一併刪除。Tokipin 不會存取你的位置或日曆。",
+        "紀錄和草稿會儲存在這部裝置上，清除 App 資料時會一併刪除。Tokipin 不會存取你的位置或行事曆。",
         "記錄和草稿會儲存在此裝置上，清除應用程式資料時會一併刪除。Tokipin 不會存取你的位置或日曆。",
     ],
     # TP-0219 · after the document is actually written
@@ -79,37 +79,37 @@ APP = {
     ],
     # TP-0239 · adjusted from demo/TP-0007: Android picks a place and saves a file (CreateDocument)
     "settings_export_body": [
-        "Save your notes as a JSON file wherever you choose.", "保存した記録をJSONファイルとして好きな場所に保存します。",
+        "Save your notes as a JSON file wherever you choose.", "記録をJSONファイルに書き出し、好きな場所に保存できます。",
         "Speichere deine Notizen als JSON-Datei an einem Ort deiner Wahl.", "Enregistrez vos notes dans un fichier JSON, à l’emplacement de votre choix.",
         "Simpan catatan sebagai file JSON di lokasi pilihanmu.", "Lưu các ghi chú dưới dạng tệp JSON vào vị trí bạn chọn.",
-        "Kaydettiğin notları seçtiğin konuma JSON dosyası olarak kaydet.", "Сохраните записи в файл JSON в выбранном месте.",
+        "Notlarını seçtiğin konuma JSON dosyası olarak aktar.", "Сохраните записи в файл JSON в выбранном месте.",
         "सहेजे हुए नोट अपनी चुनी जगह पर JSON फ़ाइल के रूप में सेव करें।", "บันทึกข้อมูลเป็นไฟล์ JSON ไว้ในตำแหน่งที่คุณเลือก",
         "Salve suas anotações em um arquivo JSON no local que escolher.", "Guarda tus notas en un archivo JSON donde prefieras.",
         "Guarda tus notas en un archivo JSON donde prefieras.", "将已保存的记录存为 JSON 文件，位置由你选择。",
-        "將儲存的紀錄存成 JSON 檔案，位置由你選擇。", "將已儲存的記錄存為 JSON 檔案，位置由你選擇。",
+        "將紀錄匯出為 JSON 檔案，並選擇儲存位置。", "將已儲存的記錄存為 JSON 檔案，位置由你選擇。",
     ],
     # TP-0323 · nothing to export yet
     "settings_export_empty": [
-        "You can export once you’ve written a note.", "記録を残すと書き出せます。", "Sobald du eine Notiz hast, kannst du exportieren.",
+        "You can export once you’ve written a note.", "記録を残すと書き出せます。", "Sobald du deine erste Notiz gespeichert hast, kannst du deine Notizen exportieren.",
         "Vous pourrez exporter après avoir écrit une note.", "Kamu bisa mengekspor setelah menulis catatan.",
         "Bạn có thể xuất sau khi viết ghi chú.", "Not ekledikten sonra dışa aktarabilirsin.", "Экспорт станет доступен после первой записи.",
         "नोट लिखने के बाद एक्सपोर्ट कर सकते हैं।", "เมื่อมีบันทึกแล้วจึงจะส่งออกได้", "Você poderá exportar depois de escrever uma anotação.",
-        "Podrás exportar cuando escribas una nota.", "Podrás exportar cuando escribas una nota.", "写下记录后即可导出。",
+        "Podrás exportar cuando escribas una nota.", "Podrás exportar tus notas cuando hayas guardado al menos una.", "写下记录后即可导出。",
         "留下紀錄後就能匯出。", "留下記錄後便可匯出。",
     ],
     # TP-0259 · feedback (메모 1: Android mail app and copy flow)
     "settings_feedback": [
         "Send us a note", "Tokipinにひとこと", "Schreib uns", "Nous écrire", "Kirim pesan ke Tokipin",
         "Gửi lời nhắn cho Tokipin", "Tokipin’e bir not yaz", "Написать в Tokipin", "Tokipin को संदेश भेजें",
-        "ส่งข้อความถึง Tokipin", "Fale com a Tokipin", "Escríbenos", "Escríbenos", "给 Tokipin 留言",
+        "ส่งข้อความถึง Tokipin", "Fale com a equipe do Tokipin", "Escríbenos", "Escríbenos", "给 Tokipin 留言",
         "給 Tokipin 留言", "給 Tokipin 留言",
     ],
     # TP-0275
     "feedback_fallback": [
-        "Your mail app couldn’t be opened. Please write to the address below.",
+        "Couldn’t open an email app. Email us at the address below.",
         "メールアプリを開けません。下のアドレスに送ってください。",
         "Die Mail-App lässt sich nicht öffnen. Schreib uns bitte an die Adresse unten.",
-        "Impossible d’ouvrir l’app de messagerie. Écrivez-nous à l’adresse ci-dessous.",
+        "Impossible d’ouvrir une application de messagerie électronique. Écrivez-nous à l’adresse ci-dessous.",
         "Aplikasi email tidak dapat dibuka. Kirim ke alamat di bawah ini.",
         "Không mở được ứng dụng email. Vui lòng gửi đến địa chỉ bên dưới.",
         "E-posta uygulaması açılamadı. Lütfen aşağıdaki adrese yaz.",
@@ -119,7 +119,7 @@ APP = {
         "Não foi possível abrir o app de e-mail. Envie para o endereço abaixo.",
         "No se ha podido abrir la app de correo. Escríbenos a la dirección de abajo.",
         "No se pudo abrir la app de correo. Escríbenos a la dirección de abajo.",
-        "无法打开邮件应用。请发送到下方地址。", "無法開啟郵件 App，請寄到下方的地址。", "無法開啟電郵應用程式，請寄到下方地址。",
+        "无法打开邮件应用。请将邮件发送至下方邮箱。", "無法開啟郵件 App，請寄到下方的地址。", "無法開啟電郵應用程式，請寄到下方地址。",
     ],
     # TP-0276
     "feedback_mail": [
@@ -135,7 +135,7 @@ APP = {
     ],
     # TP-0281
     "feedback_lead": [
-        "Did something come to mind while writing?\nWe’d love to hear anything.",
+        "Did something come to mind while writing?\nWe’d love to hear from you.",
         "書いていて思いついたことはありますか？\nどんなお話でも歓迎です。",
         "Ist dir beim Schreiben etwas eingefallen?\nWir freuen uns über jede Nachricht.",
         "Une idée vous est venue en écrivant ?\nNous serons ravis de vous lire.",
@@ -148,21 +148,21 @@ APP = {
         "Pensou em algo enquanto escrevia?\nAdoraríamos saber.",
         "¿Se te ha ocurrido algo mientras escribías?\nNos encantará leerte.",
         "¿Se te ocurrió algo mientras escribías?\nNos encantará leerte.",
-        "写的时候有什么想法吗？\n什么都欢迎告诉我们。",
+        "写日记时有什么想法？\n欢迎告诉我们。",
         "寫的時候有想到什麼嗎？\n什麼都歡迎跟我們說。",
         "寫的時候有甚麼想法嗎？\n甚麼都歡迎告訴我們。",
     ],
     # TP-0294
     "feedback_copy": [
-        "Copy address", "アドレスをコピー", "Adresse kopieren", "Copier l’adresse", "Salin alamat", "Sao chép địa chỉ",
-        "Adresi kopyala", "Скопировать адрес", "पता कॉपी करें", "คัดลอกที่อยู่", "Copiar endereço", "Copiar dirección",
-        "Copiar dirección", "复制地址", "複製地址", "複製地址",
+        "Copy email address", "メールアドレスをコピー", "E-Mail-Adresse kopieren", "Copier l’adresse e-mail", "Salin alamat email", "Sao chép địa chỉ",
+        "E-posta adresini kopyala", "Скопировать адрес", "पता कॉपी करें", "คัดลอกที่อยู่", "Copiar endereço", "Copiar dirección de correo",
+        "Copiar dirección de correo", "复制邮箱地址", "複製電子郵件地址", "複製電郵地址",
     ],
     # TP-0295
     "feedback_copied": [
-        "Address copied", "アドレスをコピーしました", "Adresse kopiert", "Adresse copiée", "Alamat disalin", "Đã sao chép địa chỉ",
-        "Adres kopyalandı", "Адрес скопирован", "पता कॉपी हो गया", "คัดลอกที่อยู่แล้ว", "Endereço copiado", "Dirección copiada",
-        "Dirección copiada", "地址已复制", "已複製地址", "已複製地址",
+        "Email address copied", "メールアドレスをコピーしました", "E-Mail-Adresse kopiert", "Adresse e-mail copiée", "Alamat email disalin", "Đã sao chép địa chỉ",
+        "E-posta adresi kopyalandı", "Адрес скопирован", "पता कॉपी हो गया", "คัดลอกที่อยู่แล้ว", "Endereço copiado", "Dirección de correo copiada",
+        "Dirección de correo copiada", "邮箱地址已复制", "已複製電子郵件地址", "已複製電郵地址",
     ],
     # TP-0204 · adjusted from demo/TP-0116, plurals
     "editor_selected_count": [
@@ -187,7 +187,7 @@ APP = {
         "Gagal menyimpan.\nIsianmu masih ada di layar ini.\nPeriksa ruang penyimpanan.",
         "Không lưu được.\nNội dung bạn nhập vẫn còn trên màn hình này.\nVui lòng kiểm tra dung lượng lưu trữ.",
         "Kaydedilemedi.\nGirdiklerin bu ekranda duruyor.\nDepolama alanını kontrol et.",
-        "Не удалось сохранить.\nВведённое осталось на этом экране.\nПроверьте свободное место.",
+        "Не удалось сохранить запись.\nВведённые данные остались на экране.\nПроверьте, достаточно ли места на устройстве.",
         "सेव नहीं हो सका।\nआपने जो लिखा वह इसी स्क्रीन पर है।\nस्टोरेज की जगह देखें।",
         "บันทึกไม่สำเร็จ\nสิ่งที่พิมพ์ยังอยู่ในหน้านี้\nโปรดตรวจสอบพื้นที่เก็บข้อมูล",
         "Não foi possível salvar.\nO que você digitou continua nesta tela.\nVerifique o espaço de armazenamento.",
@@ -204,26 +204,26 @@ APP = {
     ],
     # TP-0300 · adjusted from demo/TP-0117: the previous screen depends on where the editor was opened
     "cd_back_keep_draft": [
-        "Back, keep the draft", "前の画面に戻る、下書きを保存", "Zurück, Entwurf behalten", "Retour, garder le brouillon",
+        "Go back and keep draft", "下書きを残して前の画面に戻る", "Zurück, Entwurf behalten", "Retour, garder le brouillon",
         "Kembali, simpan draf", "Quay lại, giữ bản nháp", "Geri dön, taslağı sakla", "Назад, сохранить черновик",
         "पीछे जाएँ, ड्राफ़्ट रखें", "ย้อนกลับ เก็บฉบับร่างไว้", "Voltar e manter o rascunho", "Volver y conservar el borrador",
         "Volver y conservar el borrador", "返回，保留草稿", "返回，保留草稿", "返回，保留草稿",
     ],
     # TP-0301
     "editor_empty_edit": [
-        "Enter a value or delete the item.", "値を入力するか、項目を削除してください。", "Gib einen Wert ein oder lösche das Element.",
-        "Saisissez une valeur ou supprimez l’élément.", "Isi nilainya atau hapus item ini.", "Hãy nhập giá trị hoặc xóa mục này.",
-        "Bir değer gir ya da öğeyi sil.", "Введите значение или удалите элемент.", "कोई मान लिखें या आइटम मिटाएँ।",
-        "ป้อนค่า หรือลบรายการนี้", "Digite um valor ou exclua o item.", "Escribe un valor o elimina el elemento.",
-        "Escribe un valor o elimina el elemento.", "请输入内容或删除此项。", "請輸入內容或刪除這個項目。", "請輸入內容或刪除此項目。",
+        "Enter a value or delete the moment.", "内容を入力するか、このひとこまを削除してください。", "Gib etwas ein oder lösche den Moment.",
+        "Saisissez une valeur ou supprimez le moment.", "Isi nilainya atau hapus momen ini.", "Hãy nhập nội dung hoặc xóa khoảnh khắc này.",
+        "Bir değer gir ya da anı sil.", "Введите значение или удалите момент.", "कुछ दर्ज करें या यह पल मिटाएँ।",
+        "กรอกข้อมูลหรือลบโมเมนต์นี้", "Preencha o campo ou exclua o momento.", "Escribe un valor o elimina el momento.",
+        "Escribe algo o elimina este momento.", "请输入内容或删除此片段。", "請輸入內容或刪除這個片段。", "請輸入內容或刪除此片段。",
     ],
     # TP-0302
     "editor_need_one": [
-        "Add at least a word or an emoji.", "ことばか絵文字をひとつ残してみましょう。", "Füge mindestens ein Wort oder Emoji hinzu.",
-        "Ajoutez au moins un mot ou un émoji.", "Tambahkan setidaknya satu kata atau emoji.", "Hãy thêm ít nhất một từ hoặc một emoji.",
-        "En az bir kelime ya da emoji ekle.", "Добавьте хотя бы одно слово или эмодзи.", "कम से कम एक शब्द या इमोजी जोड़ें।",
-        "ลองเพิ่มคำหรืออีโมจิสักหนึ่งอย่าง", "Adicione pelo menos uma palavra ou um emoji.", "Añade al menos una palabra o un emoji.",
-        "Agrega al menos una palabra o un emoji.", "至少留下一个词语或表情符号。", "至少留下一個詞語或表情符號。", "至少留下一個字詞或表情符號。",
+        "Add at least one moment.", "ひとこまを1件以上追加してください。", "Füge mindestens einen Moment hinzu.",
+        "Ajoutez au moins un moment.", "Tambahkan setidaknya satu momen.", "Hãy thêm ít nhất một khoảnh khắc.",
+        "En az bir an ekle.", "Добавьте хотя бы один момент.", "कम से कम एक पल जोड़ें।",
+        "เพิ่มโมเมนต์อย่างน้อยหนึ่งรายการ", "Adicione pelo menos um momento.", "Añade al menos un momento.",
+        "Agrega al menos un momento.", "请至少添加一个片段。", "請至少新增一個片段。", "請至少加入一個片段。",
     ],
     # TP-0303 · adjusted from demo/TP-0106: only the device keyboard's emoji key
     "editor_emoji_prompt": [
@@ -235,17 +235,17 @@ APP = {
     ],
     # TP-0304 · adjusted from demo/TP-0136, plurals
     "editor_items_deleted": [
-        {"one": "%1$d item deleted.", "other": "%1$d items deleted."}, {"other": "%1$d件の項目を削除しました。"},
-        {"one": "%1$d Element gelöscht.", "other": "%1$d Elemente gelöscht."},
-        {"one": "%1$d élément supprimé.", "many": "%1$d éléments supprimés.", "other": "%1$d éléments supprimés."},
-        {"other": "%1$d item dihapus."}, {"other": "Đã xóa %1$d mục."},
-        {"one": "%1$d öğe silindi.", "other": "%1$d öğe silindi."},
-        {"one": "Удалён %1$d элемент.", "few": "Удалено %1$d элемента.", "many": "Удалено %1$d элементов.", "other": "Удалено %1$d элемента."},
-        {"one": "%1$d आइटम मिटाया गया।", "other": "%1$d आइटम मिटाए गए।"}, {"other": "ลบ %1$d รายการแล้ว"},
-        {"one": "%1$d item excluído.", "many": "%1$d itens excluídos.", "other": "%1$d itens excluídos."},
-        {"one": "%1$d elemento eliminado.", "many": "%1$d elementos eliminados.", "other": "%1$d elementos eliminados."},
-        {"one": "%1$d elemento eliminado.", "many": "%1$d elementos eliminados.", "other": "%1$d elementos eliminados."},
-        {"other": "已删除 %1$d 项。"}, {"other": "已刪除 %1$d 個項目。"}, {"other": "已刪除 %1$d 個項目。"},
+        {"one": "%1$d moment deleted.", "other": "%1$d moments deleted."}, {"other": "%1$d件のひとこまを削除しました。"},
+        {"one": "%1$d Moment gelöscht.", "other": "%1$d Momente gelöscht."},
+        {"one": "%1$d moment supprimé.", "many": "%1$d moments supprimés.", "other": "%1$d moments supprimés."},
+        {"other": "%1$d momen dihapus."}, {"other": "Đã xóa %1$d khoảnh khắc."},
+        {"one": "%1$d an silindi.", "other": "%1$d an silindi."},
+        {"one": "Удалён %1$d момент.", "few": "Удалено %1$d момента.", "many": "Удалено %1$d моментов.", "other": "Удалено %1$d момента."},
+        {"one": "%1$d पल मिटाया गया।", "other": "%1$d पल मिटाए गए।"}, {"other": "ลบ %1$d โมเมนต์แล้ว"},
+        {"one": "%1$d momento excluído.", "many": "%1$d momentos excluídos.", "other": "%1$d momentos excluídos."},
+        {"one": "%1$d momento eliminado.", "many": "%1$d momentos eliminados.", "other": "%1$d momentos eliminados."},
+        {"one": "%1$d momento eliminado.", "many": "%1$d momentos eliminados.", "other": "%1$d momentos eliminados."},
+        {"other": "已删除 %1$d 个片段。"}, {"other": "已刪除 %1$d 個片段。"}, {"other": "已刪除 %1$d 個片段。"},
     ],
     # TP-0313 · adjusted from demo/TP-0123 (the value is already read by the row)
     "item_edit": [
@@ -270,35 +270,35 @@ APP = {
     ],
     # TP-0231 · adjusted from demo/TP-0076: deletes every item (fragment) of that day now; the count is items, plurals
     "delete_day": [
-        {"one": "Delete %1$d item from this day", "other": "Delete all %1$d items from this day"},
-        {"other": "この日の項目%1$d件を削除"},
-        {"one": "%1$d Element dieses Tages löschen", "other": "Alle %1$d Elemente dieses Tages löschen"},
-        {"one": "Supprimer %1$d élément de ce jour", "many": "Supprimer les %1$d éléments de ce jour", "other": "Supprimer les %1$d éléments de ce jour"},
-        {"other": "Hapus %1$d item dari tanggal ini"}, {"other": "Xóa %1$d mục của ngày này"},
-        {"one": "Bu günün %1$d öğesini sil", "other": "Bu günün %1$d öğesini sil"},
-        {"one": "Удалить %1$d элемент за этот день", "few": "Удалить %1$d элемента за этот день", "many": "Удалить %1$d элементов за этот день", "other": "Удалить %1$d элемента за этот день"},
-        {"one": "इस दिन का %1$d आइटम मिटाएँ", "other": "इस दिन के %1$d आइटम मिटाएँ"},
-        {"other": "ลบ %1$d รายการของวันที่เลือก"},
-        {"one": "Excluir %1$d item deste dia", "many": "Excluir os %1$d itens deste dia", "other": "Excluir os %1$d itens deste dia"},
-        {"one": "Eliminar %1$d elemento de este día", "many": "Eliminar los %1$d elementos de este día", "other": "Eliminar los %1$d elementos de este día"},
-        {"one": "Eliminar %1$d elemento de este día", "many": "Eliminar los %1$d elementos de este día", "other": "Eliminar los %1$d elementos de este día"},
-        {"other": "删除当天的 %1$d 项"}, {"other": "刪除這天的 %1$d 個項目"}, {"other": "刪除當天的 %1$d 個項目"},
+        {"one": "Delete %1$d moment from this day", "other": "Delete %1$d moments from this day"},
+        {"other": "この日のひとこま%1$d件を削除"},
+        {"one": "%1$d Moment dieses Tages löschen", "other": "%1$d Momente dieses Tages löschen"},
+        {"one": "Supprimer %1$d moment de cette journée", "other": "Supprimer %1$d moments de cette journée"},
+        {"other": "Hapus %1$d momen pada tanggal yang dipilih"}, {"other": "Xóa %1$d khoảnh khắc của ngày này"},
+        {"other": "Bu günün %1$d anını sil"},
+        {"one": "Удалить %1$d момент этого дня", "few": "Удалить %1$d момента этого дня", "many": "Удалить %1$d моментов этого дня", "other": "Удалить %1$d момента этого дня"},
+        {"other": "इस दिन के %1$d पल मिटाएँ"},
+        {"other": "ลบ %1$d โมเมนต์ของวันที่เลือก"},
+        {"one": "Excluir %1$d momento deste dia", "many": "Excluir %1$d momentos deste dia", "other": "Excluir %1$d momentos deste dia"},
+        {"one": "Eliminar %1$d momento de este día", "many": "Eliminar %1$d momentos de este día", "other": "Eliminar %1$d momentos de este día"},
+        {"one": "Eliminar %1$d momento de este día", "many": "Eliminar %1$d momentos de este día", "other": "Eliminar %1$d momentos de este día"},
+        {"other": "删除这一天的 %1$d 个片段"}, {"other": "刪除這一天的 %1$d 個片段"}, {"other": "刪除這一天的 %1$d 個片段"},
     ],
     # TP-0232 · adjusted from demo/TP-0082: the count is items, plurals
     "day_deleted": [
-        {"one": "Deleted %1$d item from this day.", "other": "Deleted %1$d items from this day."},
-        {"other": "この日の項目%1$d件を削除しました。"},
-        {"one": "%1$d Element dieses Tages gelöscht.", "other": "%1$d Elemente dieses Tages gelöscht."},
-        {"one": "%1$d élément de ce jour supprimé.", "many": "%1$d éléments de ce jour supprimés.", "other": "%1$d éléments de ce jour supprimés."},
-        {"other": "%1$d item dari tanggal ini sudah dihapus."}, {"other": "Đã xóa %1$d mục của ngày này."},
-        {"one": "Bu günün %1$d öğesi silindi.", "other": "Bu günün %1$d öğesi silindi."},
-        {"one": "Удалён %1$d элемент за этот день.", "few": "Удалено %1$d элемента за этот день.", "many": "Удалено %1$d элементов за этот день.", "other": "Удалено %1$d элемента за этот день."},
-        {"one": "इस दिन का %1$d आइटम मिटा दिया गया।", "other": "इस दिन के %1$d आइटम मिटा दिए गए।"},
-        {"other": "ลบ %1$d รายการของวันที่เลือกแล้ว"},
-        {"one": "%1$d item deste dia foi excluído.", "many": "%1$d itens deste dia foram excluídos.", "other": "%1$d itens deste dia foram excluídos."},
-        {"one": "Se ha eliminado %1$d elemento de este día.", "many": "Se han eliminado %1$d elementos de este día.", "other": "Se han eliminado %1$d elementos de este día."},
-        {"one": "Se eliminó %1$d elemento de este día.", "many": "Se eliminaron %1$d elementos de este día.", "other": "Se eliminaron %1$d elementos de este día."},
-        {"other": "已删除当天的 %1$d 项。"}, {"other": "已刪除這天的 %1$d 個項目。"}, {"other": "已刪除當天的 %1$d 個項目。"},
+        {"one": "Deleted %1$d moment from this day.", "other": "Deleted %1$d moments from this day."},
+        {"other": "この日のひとこま%1$d件を削除しました。"},
+        {"one": "%1$d Moment dieses Tages gelöscht.", "other": "%1$d Momente dieses Tages gelöscht."},
+        {"one": "%1$d moment de cette journée supprimé.", "other": "%1$d moments de cette journée supprimés."},
+        {"other": "%1$d momen pada tanggal yang dipilih dihapus."}, {"other": "Đã xóa %1$d khoảnh khắc của ngày này."},
+        {"other": "Bu günün %1$d anı silindi."},
+        {"one": "Удалён %1$d момент этого дня.", "few": "Удалено %1$d момента этого дня.", "many": "Удалено %1$d моментов этого дня.", "other": "Удалено %1$d момента этого дня."},
+        {"other": "इस दिन के %1$d पल मिटा दिए गए।"},
+        {"other": "ลบ %1$d โมเมนต์ของวันที่เลือกแล้ว"},
+        {"one": "%1$d momento deste dia foi excluído.", "many": "%1$d momentos deste dia foram excluídos.", "other": "%1$d momentos deste dia foram excluídos."},
+        {"one": "Se eliminó %1$d momento de este día.", "many": "Se eliminaron %1$d momentos de este día.", "other": "Se eliminaron %1$d momentos de este día."},
+        {"one": "Se eliminó %1$d momento de este día.", "many": "Se eliminaron %1$d momentos de este día.", "other": "Se eliminaron %1$d momentos de este día."},
+        {"other": "已删除这一天的 %1$d 个片段。"}, {"other": "已刪除這一天的 %1$d 個片段。"}, {"other": "已刪除這一天的 %1$d 個片段。"},
     ],
     # TP-0240
     "home_first_record": [
@@ -308,7 +308,7 @@ APP = {
     ],
     # TP-0290 · adjusted from demo/TP-0073
     "cd_edit_day": [
-        "Edit this day’s notes", "この日の記録を編集", "Notizen dieses Tages bearbeiten", "Modifier les notes du jour",
+        "Edit this day’s notes", "この日の記録を編集", "Notiz für diesen Tag bearbeiten", "Modifier les notes du jour",
         "Edit catatan untuk tanggal ini", "Sửa ghi chú của ngày này", "Günün notlarını düzenle", "Изменить записи за день",
         "इस दिन के नोट में बदलाव करें", "แก้ไขบันทึกของวันที่เลือก", "Editar as anotações deste dia", "Editar las notas del día",
         "Editar las notas del día", "编辑当天记录", "編輯這天的紀錄", "編輯當天記錄",
@@ -316,14 +316,14 @@ APP = {
     # TP-0307 · adjusted from demo/TP-0053: opens the day menu (does not delete)
     "cd_day_menu": [
         "More options for this day", "この日のメニュー", "Weitere Optionen für diesen Tag", "Plus d’options pour ce jour",
-        "Opsi lain untuk tanggal ini", "Thêm tùy chọn cho ngày này", "Günün diğer seçenekleri", "Другие действия для этого дня",
+        "Opsi lain untuk tanggal ini", "Tùy chọn cho ngày này", "Günün diğer seçenekleri", "Другие действия для этого дня",
         "इस दिन के और विकल्प", "ตัวเลือกเพิ่มเติมของวันที่เลือก", "Mais opções para este dia", "Más opciones del día", "Más opciones del día",
         "这一天的更多选项", "這天的更多選項", "這一天的更多選項",
     ],
     # TP-0308 · adjusted from demo/TP-0088; %1$s is the item
     "cd_item_menu": [
         "More options for %1$s", "%1$sのメニュー", "Weitere Optionen für %1$s", "Plus d’options pour %1$s", "Opsi lain untuk %1$s",
-        "Thêm tùy chọn cho %1$s", "%1$s için diğer seçenekler", "Другие действия: %1$s", "%1$s के और विकल्प", "ตัวเลือกเพิ่มเติมของ %1$s",
+        "Tùy chọn cho %1$s", "%1$s için diğer seçenekler", "Другие действия: %1$s", "%1$s के और विकल्प", "ตัวเลือกเพิ่มเติมของ %1$s",
         "Mais opções para %1$s", "Más opciones de %1$s", "Más opciones de %1$s", "%1$s的更多选项", "%1$s的更多選項", "%1$s的更多選項",
     ],
     # TP-0311 · adjusted from demo/TP-0070 (generic "this month")
@@ -434,8 +434,8 @@ APP = {
     ],
     # TP-0216 · clears the whole query
     "cd_clear_search": [
-        "Clear search", "検索語を消去", "Suchbegriff löschen", "Effacer la recherche", "Hapus kata pencarian", "Xóa từ khóa tìm kiếm",
-        "Aramayı temizle", "Очистить поиск", "खोज मिटाएँ", "ล้างคำค้นหา", "Limpar busca", "Borrar búsqueda", "Borrar búsqueda",
+        "Clear search", "検索語を消去", "Suchbegriff löschen", "Effacer la recherche", "Hapus teks pencarian", "Xóa từ khóa tìm kiếm",
+        "Aramayı temizle", "Очистить поиск", "खोज का टेक्स्ट मिटाएँ", "ล้างคำค้นหา", "Limpar busca", "Borrar búsqueda", "Borrar el texto de búsqueda",
         "清除搜索词", "清除搜尋字詞", "清除搜尋字詞",
     ],
     # TP-0322 · adjusted from demo/TP-0054: short noun on the button, tapping returns to the results

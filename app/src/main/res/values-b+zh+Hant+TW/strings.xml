@@ -42,14 +42,14 @@
     <string name="cd_close_search">關閉搜尋</string>
     <string name="privacy_policy">隱私權政策</string>
     <string name="terms">使用條款</string>
-    <string name="policy_revision">修訂草案 · 2026年11月27日</string>
+    <string name="policy_revision">生效日期 · 2026年11月30日</string>
     <string name="privacy_lead">Tokipin App 和網頁體驗版由位於韓國的 Stepzu 營運。你的個人日誌儲存在自己的裝置上。本政策說明我們如何處理你選擇分享的使用統計資料，以及你寄給我們的電子郵件。</string>
     <string name="privacy_h1">會儲存哪些資訊？</string>
     <string name="privacy_b1">App 會儲存你輸入的詞語、表情符號、地點、時間，以及紀錄日期和各項內容的順序。這些資訊與草稿可讓你離線繼續記錄，也能依日期尋找和編輯紀錄。</string>
     <string name="privacy_h2">會存取我的位置或行事曆嗎？</string>
     <string name="privacy_b2">地點由你自行輸入。Tokipin 不會要求存取裝置的位置或行事曆。App 的月曆顯示的是你留下的紀錄。</string>
     <string name="privacy_h3">紀錄如何保存和刪除？</string>
-    <string name="privacy_b3">你可以透過月曆或搜尋查看紀錄，刪除單一項目或一整天的紀錄。紀錄會保留到你自行刪除，或清除裝置上的 App 資料為止。清除 App 資料會一併刪除該裝置上的紀錄與草稿。</string>
+    <string name="privacy_b3">你可以透過月曆或搜尋查看紀錄，刪除單一片段或一整天的紀錄。紀錄會保留到你自行刪除，或清除裝置上的 App 資料為止。清除 App 資料會一併刪除該裝置上的紀錄與草稿。</string>
     <string name="privacy_h4">匯出的檔案與裝置備份</string>
     <string name="privacy_b4">你可以在設定中將已儲存的紀錄匯出成 JSON 檔案。在 App 中刪除紀錄後，匯出的檔案仍會保留，請到儲存的位置自行管理。Tokipin 不提供帳號同步功能。裝置備份與還原是否包含紀錄，取決於作業系統與 App 的備份設定。</string>
     <string name="privacy_h5">營運者資訊與隱私權聯絡窗口</string>
@@ -83,7 +83,7 @@
     <string name="terms_practice_body">你可以在 App 中瀏覽範例日曆，練習新增紀錄。開始寫自己的日誌時，會開啟一個空白日曆，練習紀錄不會轉入。重新整理網頁體驗版會清除你在其中新增的紀錄。如需保留，請先在設定中將紀錄匯出為 JSON 檔案。</string>
     <string name="usage_later_hint">你可以隨時在設定中開啟「分享 App 使用統計」。</string>
     <string name="onboarding_day_swipe">左右滑動，看看前一天或後一天。</string>
-    <string name="onboarding_day_zoom">兩指靠攏，就能看到有紀錄的日子。</string>
+    <string name="onboarding_day_zoom">兩指往內捏合，就只會顯示有紀錄的日子。</string>
     <string name="onboarding_records_swipe">點一下上方的月份，或左右滑動來換月。</string>
     <string name="onboarding_records_zoom">兩指靠攏，就能看到月曆。</string>
     <string name="onboarding_month_scroll">上下捲動，看看其他月份。</string>
@@ -106,7 +106,7 @@
     <string name="onboarding_replay_explore">再看一次瀏覽教學</string>
     <string name="settings_import">匯入紀錄</string>
     <string name="settings_import_body">選擇從 Tokipin 匯出的 JSON 檔案。</string>
-    <string name="settings_import_summary">保留現有紀錄，只新增新的片段。</string>
+    <string name="settings_import_summary">保留現有紀錄，略過重複的片段。</string>
     <string name="settings_import_new">將新增的片段：%1$d</string>
     <string name="settings_import_existing">已儲存的片段：%1$d</string>
     <string name="settings_import_drafts">因有草稿而略過的片段：%1$d</string>
@@ -121,18 +121,18 @@
     <string name="load_failed_title">無法載入紀錄</string>
     <string name="load_failed_body">無法讀取儲存在這部裝置上的紀錄。\n請稍後再試一次。</string>
     <string name="cd_back_to">返回%1$s</string>
-    <string name="settings_storage_body">紀錄和草稿會儲存在這部裝置上，清除 App 資料時會一併刪除。Tokipin 不會存取你的位置或日曆。</string>
+    <string name="settings_storage_body">紀錄和草稿會儲存在這部裝置上，清除 App 資料時會一併刪除。Tokipin 不會存取你的位置或行事曆。</string>
     <string name="settings_export_done">紀錄已匯出。</string>
     <string name="settings_export_failed">無法匯出，請再試一次。</string>
-    <string name="settings_export_body">將儲存的紀錄存成 JSON 檔案，位置由你選擇。</string>
+    <string name="settings_export_body">將紀錄匯出為 JSON 檔案，並選擇儲存位置。</string>
     <string name="settings_export_empty">留下紀錄後就能匯出。</string>
     <string name="settings_feedback">給 Tokipin 留言</string>
     <string name="feedback_fallback">無法開啟郵件 App，請寄到下方的地址。</string>
     <string name="feedback_mail">寄送電子郵件</string>
     <string name="cd_back_to_settings">返回設定</string>
     <string name="feedback_lead">寫的時候有想到什麼嗎？\n什麼都歡迎跟我們說。</string>
-    <string name="feedback_copy">複製地址</string>
-    <string name="feedback_copied">已複製地址</string>
+    <string name="feedback_copy">複製電子郵件地址</string>
+    <string name="feedback_copied">已複製電子郵件地址</string>
     <plurals name="editor_selected_count">
         <item quantity="other">已選取 %1$d 個項目</item>
     </plurals>
@@ -140,7 +140,7 @@
     <string name="cd_selected">已選取</string>
     <string name="cd_back_keep_draft">返回，保留草稿</string>
     <string name="editor_empty_edit">請輸入內容或刪除這個片段。</string>
-    <string name="editor_need_one">至少留下一個詞語或表情符號。</string>
+    <string name="editor_need_one">請至少新增一個片段。</string>
     <string name="editor_emoji_prompt">點鍵盤上的表情符號鍵。</string>
     <plurals name="editor_items_deleted">
         <item quantity="other">已刪除 %1$d 個片段。</item>
