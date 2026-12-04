@@ -88,6 +88,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -240,8 +241,10 @@ fun BrowseScreen(vm: AppViewModel, showUsageHint: Boolean) {
                         vm.journal.isEmpty && (shown == Level.RECORDS || shown == Level.YEAR) -> EmptyHome(vm)
                         shown == Level.DAILY -> DailyView(vm)
                         shown == Level.RECORDS -> RecordsView(vm, onLongPress = { dayMenuFor = it })
-                        shown == Level.MONTH -> MonthView(vm)
-                        else -> YearView(vm)
+                        // Large text stage 3: the calendars follow the system font scale all the way
+                        // and change their cells by measured width (Y-C, M-A) instead of a cap.
+                        shown == Level.MONTH -> FullTextScale { MonthView(vm) }
+                        else -> FullTextScale { YearView(vm) }
                     }
                     contextMenu?.let { (target, at) ->
                         ContextMenu(vm, target, at, boxSize.height, onDeleteDay = { dayMenuFor = it }) { contextMenu = null }
@@ -634,15 +637,23 @@ private fun DailyView(vm: AppViewModel) {
     val reduceMotion = LocalReduceMotion.current
     val date = vm.selectedDate
     Column(Modifier.fillMaxSize()) {
-        // Week rail: ±1 week, keeping the weekday (UX v0.1 §2).
-        SwipePager(
-            page = date.weekStart(),
-            neighbor = { start, d -> start.plusWeeks(d.toLong()) },
-            onCommit = { dir -> if (vm.selectDay(date.plusWeeks(dir.toLong()))) haptics.report(NavEvent.WEEK_SWIPE_COMMIT) },
-            reduceMotion = reduceMotion,
-            modifier = Modifier.fillMaxWidth().testTag("weekRail"),
-        ) { start ->
-            WeekRow(start, date) { day -> haptics.commitIf(vm.selectDay(day), NavEvent.TAP_DATE) }
+        // Week rail: ±1 week, keeping the weekday (UX v0.1 §2). Large text (stage 3, W-B): the
+        // circles grow with the text and the rail shows 5 or 3 days, centred on the selected one,
+        // once 7 no longer fit; a swipe then moves by that many days.
+        FullTextScale {
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val need = rememberWeekRailNeed()
+                val days = com.tokipin.app.rules.LargeText.weekRailDays((maxWidth - WEEK_RAIL_EDGE * 2).value, need)
+                SwipePager(
+                    page = com.tokipin.app.rules.LargeText.weekRailStart(date, days, date.weekStart()),
+                    neighbor = { start, d -> if (days >= 7) start.plusWeeks(d.toLong()) else start.plusDays(days.toLong() * d) },
+                    onCommit = { dir -> if (vm.selectDay(com.tokipin.app.rules.LargeText.weekRailStep(date, days, dir))) haptics.report(NavEvent.WEEK_SWIPE_COMMIT) },
+                    reduceMotion = reduceMotion,
+                    modifier = Modifier.fillMaxWidth().testTag("weekRail"),
+                ) { start ->
+                    WeekRow(start, days, date) { day -> haptics.commitIf(vm.selectDay(day), NavEvent.TAP_DATE) }
+                }
+            }
         }
         HorizontalDivider(color = Tk.Divider, modifier = Modifier.padding(horizontal = 20.dp))
         // Day body: ±1 day; the neighbouring days sit beside it and follow the finger 1:1.
@@ -727,9 +738,9 @@ internal const val STORY_TEXT_ALPHA = 0.86f
 internal const val STORY_PROMPT_ALPHA = 0.62f
 
 @Composable
-private fun WeekRow(start: LocalDate, date: LocalDate, onSelect: (LocalDate) -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-        (0L until 7L).map { start.plusDays(it) }.forEach { day ->
+private fun WeekRow(start: LocalDate, days: Int, date: LocalDate, onSelect: (LocalDate) -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = WEEK_RAIL_EDGE, vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        (0L until days.toLong()).map { start.plusDays(it) }.forEach { day ->
             val active = day == date
             val label = DateWords.spoken(day)
             Column(
@@ -755,15 +766,37 @@ private fun WeekRow(start: LocalDate, date: LocalDate, onSelect: (LocalDate) -> 
     }
 }
 
+private val WEEK_RAIL_EDGE = 12.dp
+
 /**
- * The week rail's day circle: 34 at least, and wider with the number when the text grows (4 around
- * it), so a large number is never cut by a fixed circle (responsive-layout stage 2).
+ * One week-rail column at the current text size, in dp: the day circle or the widest weekday,
+ * whichever is wider, + 2 (W-B, native-spec v0.9 calendar-text).
+ */
+@Composable
+private fun rememberWeekRailNeed(): Float {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val density = LocalDensity.current
+    val locale = AppLocale.format
+    return remember(measurer, density, locale) {
+        with(density) {
+            val number = measurer.measure("28", TkType.body.copy(fontWeight = FontWeight.Medium), softWrap = false, maxLines = 1).size
+            val circle = com.tokipin.app.rules.LargeText.weekRailCircle(number.height.toDp().value)
+            val weekday = weekdays().maxOf { measurer.measure(it.short(), TkType.small, softWrap = false, maxLines = 1).size.width }.toDp().value
+            com.tokipin.app.rules.LargeText.weekRailColumn(circle, weekday)
+        }
+    }
+}
+
+/**
+ * The week rail's day circle: 34 at least, else the number's line height + 6, so a large number is
+ * never cut by a fixed circle (stage 2; v0.9 weekRailCircle). Never narrower than the number.
  */
 @Composable
 private fun DayCircle(modifier: Modifier, number: @Composable () -> Unit) {
     androidx.compose.ui.layout.Layout(content = number, modifier = modifier) { measurables, _ ->
         val text = measurables.first().measure(androidx.compose.ui.unit.Constraints())
-        val side = maxOf(34.dp.roundToPx(), maxOf(text.width, text.height) + 8.dp.roundToPx())
+        val circle = com.tokipin.app.rules.LargeText.weekRailCircle(text.height.toDp().value).dp.roundToPx()
+        val side = maxOf(circle, text.width)
         layout(side, side) { text.place((side - text.width) / 2, (side - text.height) / 2) }
     }
 }
@@ -820,7 +853,9 @@ private fun RecordsView(vm: AppViewModel, onLongPress: (LocalDate) -> Unit) {
     val list = remember(vm.journal, vm.today) { vm.visibleRecordMonths }
     fun slot(m: YearMonth, d: Int) = list.getOrNull(list.indexOf(m) + d)
     Column(Modifier.fillMaxSize()) {
-        MonthRail(vm, list, dragFraction)
+        // Large text stage 3 (R-A): the rail's bands, capsule and slots are measured (stage 2), so
+        // it follows the system font scale without a cap.
+        FullTextScale { MonthRail(vm, list, dragFraction) }
         SwipePager(
             page = vm.recordedMonth,
             neighbor = { m, d -> slot(m, d) ?: m },
@@ -1104,6 +1139,11 @@ private class BentoMeasure(
         with(density) { measurer.measure(text, style, softWrap = false, maxLines = 1).size.width.toDp().value }
 
     val lineHeight: Float = with(density) { measurer.measure("가", fragment).size.height.toDp().value }
+
+    /** Large text (stage 3, C-A): the separator and icon grow with the fragment text. */
+    private val scale: Float = com.tokipin.app.rules.LargeText.cardScale(with(density) { fragment.fontSize.toDp().value })
+    val sep: Float = SEP * scale
+    val icon: Float = ICON * scale
     private val labelHeight: Float = with(density) { measurer.measure("26 / 목", label).size.height.toDp().value }
 
     /** Lines a fragment takes when wrapped to [width] dp. */
@@ -1117,8 +1157,8 @@ private class BentoMeasure(
         val pieces = mutableListOf<BentoPiece>()
         val maxContent = rowWidth - com.tokipin.app.rules.Bento.PAD_LEADING - com.tokipin.app.rules.Bento.PAD_TRAILING
         items.forEachIndexed { i, e ->
-            if (i > 0) pieces += BentoPiece(null, "·", SEP_BEFORE + SEP + SEP_AFTER)
-            val icon = if (e.kind == EntryKind.PLACE || e.kind == EntryKind.TIME) ICON + ICON_GAP else 0f
+            if (i > 0) pieces += BentoPiece(null, "·", SEP_BEFORE + sep + SEP_AFTER)
+            val icon = if (e.kind == EntryKind.PLACE || e.kind == EntryKind.TIME) this.icon + ICON_GAP else 0f
             val text = time.text(e)
             val width = icon + widthOf(text, fragment)
             // A fragment wider than the card (a long word, large text, a narrow pane) wraps inside
@@ -1228,11 +1268,11 @@ private fun DayCard(
                     val e = piece.entry
                     if (e == null) {
                         Spacer(Modifier.width(BentoMeasure.SEP_BEFORE.dp))
-                        Text("·", style = measure.fragment.copy(color = Tk.Secondary), textAlign = TextAlign.Center, modifier = Modifier.width(BentoMeasure.SEP.dp))
+                        Text("·", style = measure.fragment.copy(color = Tk.Secondary), textAlign = TextAlign.Center, softWrap = false, modifier = Modifier.width(measure.sep.dp))
                         Spacer(Modifier.width(BentoMeasure.SEP_AFTER.dp))
                     } else {
                         if (e.kind == EntryKind.PLACE || e.kind == EntryKind.TIME) {
-                            TkIcon(e.kind.icon(), size = BentoMeasure.ICON.dp, tint = Tk.Secondary)
+                            TkIcon(e.kind.icon(), size = measure.icon.dp, tint = Tk.Secondary)
                             Spacer(Modifier.width(BentoMeasure.ICON_GAP.dp))
                         }
                         Text(
@@ -1253,6 +1293,107 @@ private fun DayCard(
 
 @Composable
 private fun MonthView(vm: AppViewModel) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val metrics = rememberMonthMetrics(maxWidth)
+        MonthViewContent(vm, metrics)
+    }
+}
+
+/**
+ * Month view sizes at the current text size and width (large-text stage 3, M-A): whether cells
+ * list previews or a count, the day number's size (it stops growing once "28" fills the cell), and
+ * the heights the rows take, so placing a date under the fingers needs no layout pass.
+ */
+private class MonthMetrics(
+    val previews: Boolean,
+    val number: androidx.compose.ui.text.TextStyle,
+    val count: androidx.compose.ui.text.TextStyle,
+    val title: Dp,
+    private val numberHeight: Dp,
+    private val previewHeight: Dp,
+    private val countHeight: Dp,
+) {
+    /** A cell's natural height for a day with [items], before the 96 minimum. */
+    fun cellHeight(items: List<Entry>): Dp {
+        val content = when {
+            items.isEmpty() -> 0.dp
+            !previews -> MONTH_COUNT_GAP + countHeight
+            else -> {
+                val (shown, more) = CalendarRules.preview(items)
+                previewHeight * (shown.size + if (more > 0) 1 else 0)
+            }
+        }
+        // 2 around the cell, 6 above and below its content.
+        return 4.dp + 12.dp + numberHeight + content
+    }
+
+    /** Top of week row [row] inside a month block (title, frame and the rows above with their dividers). */
+    fun rowTop(month: YearMonth, row: Int, journal: com.tokipin.app.data.Journal): Dp {
+        val lead = CalendarRules.firstDayColumn(month, firstDayOfWeek())
+        var top = title + 6.dp + 4.dp
+        for (w in 0 until row) {
+            var h = MONTH_CELL_MIN
+            for (c in 0 until 7) {
+                val d = w * 7 + c - lead + 1
+                if (d in 1..month.lengthOfMonth()) h = maxOf(h, cellHeight(journal.itemsOn(month.atDay(d))))
+            }
+            top += h + 1.dp
+        }
+        return top
+    }
+}
+
+private val MONTH_COUNT_GAP = 3.dp
+private val MONTH_PREVIEW_STYLE get() = TkType.small.copy(fontSize = 10.sp, lineHeight = 13.sp)
+private val MONTH_TITLE_STYLE get() = TkType.title.copy(fontSize = 20.sp)
+
+@Composable
+private fun rememberMonthMetrics(width: Dp): MonthMetrics {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val density = LocalDensity.current
+    return remember(measurer, density, width) {
+        with(density) {
+            fun size(text: String, style: androidx.compose.ui.text.TextStyle) =
+                measurer.measure(text, style, softWrap = false, maxLines = 1).size
+            // List padding 12 each side and the frame's 4 give the column; its inner width is 4 less.
+            val cell = (width - 24.dp - 8.dp) / 7
+            val inner = cell.value - com.tokipin.app.rules.LargeText.MONTH_CELL_INSET
+            fun widest(style: androidx.compose.ui.text.TextStyle) = (10..31).maxOf { size(it.toString(), style).width }.toDp().value
+            // Android 14 scales large sizes non-linearly, so a smaller size may still be wider than
+            // the straight ratio says: measure again until the widest number fits.
+            fun fitted(base: androidx.compose.ui.text.TextStyle, pad: Float): androidx.compose.ui.text.TextStyle {
+                var style = base
+                repeat(3) {
+                    val scale = com.tokipin.app.rules.LargeText.fitScale(inner, widest(style) + pad)
+                    if (scale >= 1f) return style
+                    style = style.copy(fontSize = style.fontSize * scale, lineHeight = style.lineHeight * scale)
+                }
+                return style
+            }
+            val number = fitted(TkType.label.copy(fontWeight = FontWeight.SemiBold), 0f).copy(fontWeight = null)
+            val count = fitted(
+                MONTH_PREVIEW_STYLE.copy(color = Color(0xFFD5E4F7), fontWeight = FontWeight.Medium),
+                MONTH_COUNT_SIDE.value * 2,
+            )
+            val previews = com.tokipin.app.rules.LargeText.monthCellPreviews(inner, size("가나", MONTH_PREVIEW_STYLE).width.toDp().value)
+            MonthMetrics(
+                previews = previews,
+                number = number,
+                count = count,
+                title = maxOf(MONTH_TITLE, size("12", MONTH_TITLE_STYLE).height.toDp() + 8.dp),
+                numberHeight = size("28", number).height.toDp(),
+                previewHeight = size("가", MONTH_PREVIEW_STYLE).height.toDp(),
+                countHeight = size("8", count).height.toDp() + MONTH_COUNT_PAD * 2,
+            )
+        }
+    }
+}
+
+private val MONTH_COUNT_PAD = 1.dp
+private val MONTH_COUNT_SIDE = 5.dp
+
+@Composable
+private fun MonthViewContent(vm: AppViewModel, metrics: MonthMetrics) {
     val haptics = LocalHaptics.current
     val density = LocalDensity.current
     val range = vm.range
@@ -1294,7 +1435,7 @@ private fun MonthView(vm: AppViewModel) {
         val idx = rows.indexOfFirst { it is com.tokipin.app.rules.MonthRow.Month && it.month == month }.takeIf { it >= 0 } ?: return@TrackScroll
         // Keep the selected date's row where the fingers were.
         val row = (CalendarRules.firstDayColumn(month, firstDayOfWeek()) + vm.selectedDate.dayOfMonth - 1) / 7
-        val inner = with(density) { (MONTH_TITLE + MONTH_CELL_MIN * row).toPx() }
+        val inner = with(density) { metrics.rowTop(month, row, vm.journal).toPx() }
         state.placeAt(idx, y, inner)
     }
     LaunchedEffect(state, rows) {
@@ -1320,7 +1461,7 @@ private fun MonthView(vm: AppViewModel) {
             }) { _, r ->
                 when (r) {
                     is com.tokipin.app.rules.MonthRow.Month ->
-                        MonthBlock(r.month, vm, onOpenDay = { haptics.commitIf(vm.openDay(it), NavEvent.TAP_DATE) })
+                        MonthBlock(r.month, vm, metrics, onOpenDay = { haptics.commitIf(vm.openDay(it), NavEvent.TAP_DATE) })
                     is com.tokipin.app.rules.MonthRow.Gap -> GapRow(
                         tag = "gap_${r.from}",
                         label = "%04d.%02d – %04d.%02d".format(r.from.year, r.from.monthValue, r.to.year, r.to.monthValue),
@@ -1364,20 +1505,21 @@ private fun GapRow(tag: String, label: String, description: String, expanded: Bo
 }
 
 @Composable
-private fun MonthBlock(month: YearMonth, vm: AppViewModel, onOpenDay: (LocalDate) -> Unit) {
+private fun MonthBlock(month: YearMonth, vm: AppViewModel, metrics: MonthMetrics, onOpenDay: (LocalDate) -> Unit) {
     val lead = CalendarRules.firstDayColumn(month, firstDayOfWeek())
     val cells = lead + month.lengthOfMonth()
     val weeks = (cells + 6) / 7
     val monthDescription = DateWords.yearMonth(month)
     Column(Modifier.testTag("month_$month")) {
         // The month number sits outside the frame, above the column of the 1st.
-        Row(Modifier.fillMaxWidth().height(MONTH_TITLE).padding(horizontal = 4.dp), verticalAlignment = Alignment.Bottom) {
+        Row(Modifier.fillMaxWidth().height(metrics.title).padding(horizontal = 4.dp), verticalAlignment = Alignment.Bottom) {
             repeat(7) { col ->
                 Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                     if (col == lead) {
                         Text(
                             month.monthValue.toString(),
-                            style = TkType.title.copy(fontSize = 20.sp),
+                            style = MONTH_TITLE_STYLE,
+                            softWrap = false,
                             modifier = Modifier
                                 .testTag("monthLabel_$month")
                                 .semantics { contentDescription = monthDescription; heading() },
@@ -1397,7 +1539,7 @@ private fun MonthBlock(month: YearMonth, vm: AppViewModel, onOpenDay: (LocalDate
                         Box(Modifier.weight(1f).heightIn(min = MONTH_CELL_MIN)) {
                             if (day in 1..month.lengthOfMonth()) {
                                 val date = month.atDay(day)
-                                MonthCell(date, vm.journal.itemsOn(date), date == vm.selectedDate, date == today) { onOpenDay(date) }
+                                MonthCell(date, vm.journal.itemsOn(date), metrics, date == vm.selectedDate, date == today) { onOpenDay(date) }
                             }
                         }
                     }
@@ -1409,7 +1551,7 @@ private fun MonthBlock(month: YearMonth, vm: AppViewModel, onOpenDay: (LocalDate
 }
 
 @Composable
-private fun MonthCell(date: LocalDate, items: List<Entry>, selected: Boolean, today: Boolean, onClick: () -> Unit) {
+private fun MonthCell(date: LocalDate, items: List<Entry>, metrics: MonthMetrics, selected: Boolean, today: Boolean, onClick: () -> Unit) {
     val time = LocalTimeDisplay.current
     val (shown, more) = CalendarRules.preview(items)
     Column(
@@ -1432,15 +1574,29 @@ private fun MonthCell(date: LocalDate, items: List<Entry>, selected: Boolean, to
     ) {
         Text(
             date.dayOfMonth.toString(),
-            style = TkType.label.copy(
+            style = metrics.number.copy(
                 color = if (selected) Tk.Focus else Tk.Primary,
                 fontWeight = if (items.isNotEmpty() || today) FontWeight.SemiBold else FontWeight.Normal,
             ),
+            softWrap = false,
         )
-        shown.forEach {
-            Text(time.text(it), style = TkType.small.copy(fontSize = 10.sp, lineHeight = 13.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (metrics.previews) {
+            shown.forEach {
+                Text(time.text(it), style = MONTH_PREVIEW_STYLE, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            if (more > 0) Text(stringResource(R.string.more_count, more), style = TkType.small.copy(fontSize = 10.sp))
+        } else if (items.isNotEmpty()) {
+            // Large text (M-A): previews no longer fit, so only how many fragments the day holds,
+            // on a small pill in the focus tint. TalkBack still reads every fragment (above).
+            Spacer(Modifier.height(MONTH_COUNT_GAP))
+            Text(
+                items.size.toString(), style = metrics.count, softWrap = false,
+                modifier = Modifier
+                    .background(Color(0x24BBD2F2), RoundedCornerShape(percent = 50))
+                    .padding(horizontal = MONTH_COUNT_SIDE, vertical = MONTH_COUNT_PAD)
+                    .testTag("dayCount_$date"),
+            )
         }
-        if (more > 0) Text(stringResource(R.string.more_count, more), style = TkType.small.copy(fontSize = 10.sp))
     }
 }
 
@@ -1576,12 +1732,31 @@ private fun MiniMonth(month: YearMonth, journal: com.tokipin.app.data.Journal, s
         val primary = Tk.Primary
         val muted = Tk.Muted
         val dot = Tk.Focus
+        val faint = Tk.Secondary.copy(alpha = 0.35f)
+        // Large text (stage 3, Y-C): once the widest number (1–31) no longer fits its cell, the
+        // month is a dot grid of square cells: a larger focus dot for each recorded day, a faint
+        // one for the others.
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val digits = with(LocalDensity.current) {
+            com.tokipin.app.rules.LargeText.miniMonthDigits((maxWidth / 7).value, measurer.widest(primary).width.toDp().value)
+        }
         androidx.compose.foundation.Canvas(
-            Modifier.fillMaxWidth().aspectRatio(7 * 0.9f / weeks).testTag("miniDays_$month"),
+            Modifier.fillMaxWidth().aspectRatio(7 * (if (digits) 0.9f else 1f) / weeks)
+                .testTag("miniDays_$month"),
         ) {
             val cellW = size.width / 7
             val cellH = size.height / weeks
             val dotR = 2.5.dp.toPx() / 2
+            if (!digits) {
+                val onR = MINI_DOT_ON.toPx() / 2
+                val offR = MINI_DOT_OFF.toPx() / 2
+                for (day in 1..month.lengthOfMonth()) {
+                    val i = lead + day - 1
+                    val center = androidx.compose.ui.geometry.Offset((i % 7) * cellW + cellW / 2, (i / 7) * cellH + cellH / 2)
+                    if (month.atDay(day) in recorded) drawCircle(dot, onR, center) else drawCircle(faint, offR, center)
+                }
+                return@Canvas
+            }
             for (day in 1..month.lengthOfMonth()) {
                 val i = lead + day - 1
                 val has = month.atDay(day) in recorded
@@ -1593,6 +1768,7 @@ private fun MiniMonth(month: YearMonth, journal: com.tokipin.app.data.Journal, s
                 if (has) drawCircle(dot, dotR, androidx.compose.ui.geometry.Offset(cx, top + text.size.height + dotR))
             }
         }
+        }
     }
 }
 
@@ -1600,9 +1776,20 @@ private fun MiniMonth(month: YearMonth, journal: com.tokipin.app.data.Journal, s
 val RecordedDaysKey = androidx.compose.ui.semantics.SemanticsPropertyKey<List<LocalDate>>("RecordedDays")
 private var androidx.compose.ui.semantics.SemanticsPropertyReceiver.recordedDays by RecordedDaysKey
 
+/** Dot sizes of a mini month drawn as a dot grid (Y-C): a recorded day, any other day. */
+private val MINI_DOT_ON = 6.dp
+private val MINI_DOT_OFF = 2.5.dp
+
 /** Day numbers 1–31 of the mini months, measured once per style and colour. */
 private class MiniDayText(private val measurer: androidx.compose.ui.text.TextMeasurer, private val density: androidx.compose.ui.unit.Density) {
     private val cache = HashMap<Long, androidx.compose.ui.text.TextLayoutResult>()
+    private var widestSize: IntSize? = null
+
+    /** The widest day number (bold, 1–31) and the numbers' height, in px. */
+    fun widest(color: Color): IntSize = widestSize ?: (1..31).map { layout(it, true, color).size }.let { sizes ->
+        IntSize(sizes.maxOf { it.width }, sizes.maxOf { it.height })
+    }.also { widestSize = it }
+
     fun layout(day: Int, bold: Boolean, color: Color): androidx.compose.ui.text.TextLayoutResult =
         cache.getOrPut((color.value.toLong() shl 8) xor (day.toLong() shl 1) xor (if (bold) 1L else 0L)) {
             measurer.measure(
