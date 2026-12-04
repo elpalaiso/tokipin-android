@@ -23,12 +23,12 @@
     <string name="kind_time">Giờ</string>
     <string name="editor_invalid_time">Chọn giờ nhé.</string>
     <string name="editor_invalid_emoji">Nhập một emoji nhé.</string>
-    <string name="cd_confirm_item">Xác nhận mục</string>
-    <string name="cd_select_items">Chọn mục</string>
+    <string name="cd_confirm_item">Xác nhận khoảnh khắc</string>
+    <string name="cd_select_items">Chọn khoảnh khắc</string>
     <string name="cd_save_record">Lưu ghi chú</string>
     <string name="move_up">Di chuyển lên</string>
     <string name="move_down">Di chuyển xuống</string>
-    <string name="editor_item_deleted">Đã xóa mục.</string>
+    <string name="editor_item_deleted">Đã xóa khoảnh khắc.</string>
     <string name="editor_retry">Thử lại</string>
     <string name="today">Hôm nay</string>
     <string name="time_picker_cancel">Hủy</string>
@@ -105,13 +105,13 @@
     <string name="onboarding_replay_explore">Xem lại cách xem ghi chú</string>
     <string name="settings_import">Nhập ghi chú</string>
     <string name="settings_import_body">Chọn tệp JSON đã xuất từ Tokipin.</string>
-    <string name="settings_import_summary">Ghi chú hiện có được giữ nguyên. Chỉ những mục mới được thêm vào.</string>
-    <string name="settings_import_new">Số mục sẽ thêm: %1$d</string>
-    <string name="settings_import_existing">Số mục đã lưu: %1$d</string>
-    <string name="settings_import_drafts">Số mục bỏ qua ở những ngày có bản nháp: %1$d</string>
+    <string name="settings_import_summary">Ghi chú hiện có được giữ nguyên. Chỉ những khoảnh khắc mới được thêm vào.</string>
+    <string name="settings_import_new">Số khoảnh khắc sẽ thêm: %1$d</string>
+    <string name="settings_import_existing">Số khoảnh khắc đã lưu: %1$d</string>
+    <string name="settings_import_drafts">Số khoảnh khắc bỏ qua ở những ngày có bản nháp: %1$d</string>
     <string name="settings_import_confirm">Nhập</string>
-    <string name="settings_import_done">Số mục đã nhập: %1$d</string>
-    <string name="settings_import_none">Không có mục mới để nhập.</string>
+    <string name="settings_import_done">Số khoảnh khắc đã nhập: %1$d</string>
+    <string name="settings_import_none">Không có khoảnh khắc mới để nhập.</string>
     <string name="settings_import_invalid">Không thể nhập tệp này. Hãy chọn tệp JSON đã xuất từ Tokipin.</string>
     <string name="cd_tool_word">Nhập từ</string>
     <string name="cd_tool_emoji">Nhập emoji</string>
@@ -138,21 +138,21 @@
     <string name="editor_save_failed">Không lưu được.\nNội dung bạn nhập vẫn còn trên màn hình này.\nVui lòng kiểm tra dung lượng lưu trữ.</string>
     <string name="cd_selected">Đã chọn</string>
     <string name="cd_back_keep_draft">Quay lại, giữ bản nháp</string>
-    <string name="editor_empty_edit">Hãy nhập giá trị hoặc xóa mục này.</string>
+    <string name="editor_empty_edit">Hãy nhập giá trị hoặc xóa khoảnh khắc này.</string>
     <string name="editor_need_one">Hãy thêm ít nhất một từ hoặc một emoji.</string>
     <string name="editor_emoji_prompt">Chạm vào phím emoji trên bàn phím.</string>
     <plurals name="editor_items_deleted">
-        <item quantity="other">Đã xóa %1$d mục.</item>
+        <item quantity="other">Đã xóa %1$d khoảnh khắc.</item>
     </plurals>
     <string name="item_edit">Sửa</string>
     <string name="time_picker_ok">OK</string>
     <string name="cd_change_date">Đổi ngày ghi chú</string>
     <string name="home_empty">Chưa có ghi chú nào.</string>
     <plurals name="delete_day">
-        <item quantity="other">Xóa %1$d mục của ngày này</item>
+        <item quantity="other">Xóa %1$d khoảnh khắc của ngày này</item>
     </plurals>
     <plurals name="day_deleted">
-        <item quantity="other">Đã xóa %1$d mục của ngày này.</item>
+        <item quantity="other">Đã xóa %1$d khoảnh khắc của ngày này.</item>
     </plurals>
     <string name="home_first_record">Viết ghi chú đầu tiên</string>
     <string name="cd_edit_day">Sửa ghi chú của ngày này</string>
@@ -192,4 +192,27 @@
     <string name="settings_section_help">Trợ giúp và thông tin</string>
     <string name="settings_export_short">Xuất</string>
     <string name="settings_import_short">Nhập</string>
+    <!-- 이야기 (proposal day-story) -->
+    <string name="story_name">Câu chuyện</string>
+    <string name="story_write">Viết câu chuyện của ngày này</string>
+    <string name="story_placeholder">Câu chuyện của ngày này</string>
+    <string name="cd_story">Câu chuyện, %1$s</string>
+    <string name="story_count">%1$s / %2$s</string>
+    <string name="cd_story_count">%1$s trên %2$s ký tự</string>
+    <string name="story_limit_reached">Bạn có thể viết tối đa %1$s ký tự.</string>
+    <string name="settings_import_stories">Số câu chuyện sẽ thêm: %1$d</string>
+    <string name="settings_import_done_stories">Số câu chuyện đã nhập: %1$d</string>
+    <plurals name="delete_day_with_story">
+        <item quantity="other">Xóa %1$d khoảnh khắc và câu chuyện của ngày này</item>
+    </plurals>
+    <plurals name="delete_last_with_story">
+        <item quantity="other">Xóa %1$d khoảnh khắc và câu chuyện</item>
+    </plurals>
+    <plurals name="deleted_with_story">
+        <item quantity="other">Đã xóa %1$d khoảnh khắc và câu chuyện.</item>
+    </plurals>
+    <string name="cd_save_story">Lưu câu chuyện</string>
+    <plurals name="day_deleted_with_story">
+        <item quantity="other">Đã xóa %1$d khoảnh khắc và câu chuyện của ngày này.</item>
+    </plurals>
 </resources>

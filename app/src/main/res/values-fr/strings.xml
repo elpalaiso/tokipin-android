@@ -23,12 +23,12 @@
     <string name="kind_time">Heure</string>
     <string name="editor_invalid_time">Choisissez une heure.</string>
     <string name="editor_invalid_emoji">Saisissez un émoji.</string>
-    <string name="cd_confirm_item">Valider l’élément</string>
-    <string name="cd_select_items">Sélectionner des éléments</string>
+    <string name="cd_confirm_item">Valider le moment</string>
+    <string name="cd_select_items">Sélectionner des moments</string>
     <string name="cd_save_record">Enregistrer la note</string>
     <string name="move_up">Déplacer vers le haut</string>
     <string name="move_down">Déplacer vers le bas</string>
-    <string name="editor_item_deleted">Élément supprimé.</string>
+    <string name="editor_item_deleted">Moment supprimé.</string>
     <string name="editor_retry">Réessayer</string>
     <string name="today">Aujourd’hui</string>
     <string name="time_picker_cancel">Annuler</string>
@@ -105,13 +105,13 @@
     <string name="onboarding_replay_explore">Revoir les conseils de navigation</string>
     <string name="settings_import">Importer des notes</string>
     <string name="settings_import_body">Choisissez un fichier JSON exporté depuis Tokipin.</string>
-    <string name="settings_import_summary">Vos notes sont conservées. Seuls les nouveaux éléments sont ajoutés.</string>
-    <string name="settings_import_new">Éléments à ajouter : %1$d</string>
-    <string name="settings_import_existing">Éléments déjà enregistrés : %1$d</string>
-    <string name="settings_import_drafts">Éléments ignorés aux dates avec un brouillon : %1$d</string>
+    <string name="settings_import_summary">Vos notes sont conservées. Seuls les nouveaux moments sont ajoutés.</string>
+    <string name="settings_import_new">Moments à ajouter : %1$d</string>
+    <string name="settings_import_existing">Moments déjà enregistrés : %1$d</string>
+    <string name="settings_import_drafts">Moments ignorés aux dates avec un brouillon : %1$d</string>
     <string name="settings_import_confirm">Importer</string>
-    <string name="settings_import_done">Éléments importés : %1$d</string>
-    <string name="settings_import_none">Aucun nouvel élément à importer.</string>
+    <string name="settings_import_done">Moments importés : %1$d</string>
+    <string name="settings_import_none">Aucun nouveau moment à importer.</string>
     <string name="settings_import_invalid">Impossible d’importer ce fichier. Choisissez un fichier JSON exporté depuis Tokipin.</string>
     <string name="cd_tool_word">Saisir un mot</string>
     <string name="cd_tool_emoji">Saisir un émoji</string>
@@ -140,27 +140,27 @@
     <string name="editor_save_failed">Impossible d’enregistrer.\nVotre saisie reste sur cet écran.\nVérifiez l’espace de stockage.</string>
     <string name="cd_selected">Sélectionné</string>
     <string name="cd_back_keep_draft">Retour, garder le brouillon</string>
-    <string name="editor_empty_edit">Saisissez une valeur ou supprimez l’élément.</string>
+    <string name="editor_empty_edit">Saisissez une valeur ou supprimez le moment.</string>
     <string name="editor_need_one">Ajoutez au moins un mot ou un émoji.</string>
     <string name="editor_emoji_prompt">Touchez la touche émoji du clavier.</string>
     <plurals name="editor_items_deleted">
-        <item quantity="one">%1$d élément supprimé.</item>
-        <item quantity="many">%1$d éléments supprimés.</item>
-        <item quantity="other">%1$d éléments supprimés.</item>
+        <item quantity="one">%1$d moment supprimé.</item>
+        <item quantity="many">%1$d moments supprimés.</item>
+        <item quantity="other">%1$d moments supprimés.</item>
     </plurals>
     <string name="item_edit">Modifier</string>
     <string name="time_picker_ok">OK</string>
     <string name="cd_change_date">Changer la date de la note</string>
     <string name="home_empty">Aucune note pour l’instant.</string>
     <plurals name="delete_day">
-        <item quantity="one">Supprimer %1$d élément de ce jour</item>
-        <item quantity="many">Supprimer les %1$d éléments de ce jour</item>
-        <item quantity="other">Supprimer les %1$d éléments de ce jour</item>
+        <item quantity="one">Supprimer %1$d moment de ce jour</item>
+        <item quantity="many">Supprimer les %1$d moments de ce jour</item>
+        <item quantity="other">Supprimer les %1$d moments de ce jour</item>
     </plurals>
     <plurals name="day_deleted">
-        <item quantity="one">%1$d élément de ce jour supprimé.</item>
-        <item quantity="many">%1$d éléments de ce jour supprimés.</item>
-        <item quantity="other">%1$d éléments de ce jour supprimés.</item>
+        <item quantity="one">%1$d moment de ce jour supprimé.</item>
+        <item quantity="many">%1$d moments de ce jour supprimés.</item>
+        <item quantity="other">%1$d moments de ce jour supprimés.</item>
     </plurals>
     <string name="home_first_record">Écrire votre première note</string>
     <string name="cd_edit_day">Modifier les notes du jour</string>
@@ -206,4 +206,35 @@
     <string name="settings_section_help">Aide et infos</string>
     <string name="settings_export_short">Exporter</string>
     <string name="settings_import_short">Importer</string>
+    <!-- 이야기 (proposal day-story) -->
+    <string name="story_name">Récit</string>
+    <string name="story_write">Écrire le récit de cette journée</string>
+    <string name="story_placeholder">Le récit de cette journée</string>
+    <string name="cd_story">Récit, %1$s</string>
+    <string name="story_count">%1$s / %2$s</string>
+    <string name="cd_story_count">%1$s caractères sur %2$s</string>
+    <string name="story_limit_reached">Vous pouvez écrire jusqu’à %1$s caractères.</string>
+    <string name="settings_import_stories">Récits à ajouter : %1$d</string>
+    <string name="settings_import_done_stories">Récits importés : %1$d</string>
+    <plurals name="delete_day_with_story">
+        <item quantity="one">Supprimer %1$d moment et le récit de ce jour</item>
+        <item quantity="many">Supprimer les %1$d moments et le récit de ce jour</item>
+        <item quantity="other">Supprimer les %1$d moments et le récit de ce jour</item>
+    </plurals>
+    <plurals name="delete_last_with_story">
+        <item quantity="one">Supprimer %1$d moment et le récit</item>
+        <item quantity="many">Supprimer %1$d moments et le récit</item>
+        <item quantity="other">Supprimer %1$d moments et le récit</item>
+    </plurals>
+    <plurals name="deleted_with_story">
+        <item quantity="one">%1$d moment et le récit supprimés.</item>
+        <item quantity="many">%1$d moments et le récit supprimés.</item>
+        <item quantity="other">%1$d moments et le récit supprimés.</item>
+    </plurals>
+    <string name="cd_save_story">Enregistrer le récit</string>
+    <plurals name="day_deleted_with_story">
+        <item quantity="one">%1$d moment et le récit de ce jour supprimés.</item>
+        <item quantity="many">%1$d moments et le récit de ce jour supprimés.</item>
+        <item quantity="other">%1$d moments et le récit de ce jour supprimés.</item>
+    </plurals>
 </resources>

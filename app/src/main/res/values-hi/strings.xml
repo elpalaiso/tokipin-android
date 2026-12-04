@@ -23,12 +23,12 @@
     <string name="kind_time">समय</string>
     <string name="editor_invalid_time">समय चुनें।</string>
     <string name="editor_invalid_emoji">एक इमोजी दर्ज करें।</string>
-    <string name="cd_confirm_item">आइटम की पुष्टि करें</string>
-    <string name="cd_select_items">आइटम चुनें</string>
+    <string name="cd_confirm_item">पल की पुष्टि करें</string>
+    <string name="cd_select_items">पल चुनें</string>
     <string name="cd_save_record">नोट सहेजें</string>
     <string name="move_up">ऊपर ले जाएँ</string>
     <string name="move_down">नीचे ले जाएँ</string>
-    <string name="editor_item_deleted">आइटम मिटा दिया गया।</string>
+    <string name="editor_item_deleted">पल मिटा दिया गया।</string>
     <string name="editor_retry">फिर कोशिश करें</string>
     <string name="today">आज</string>
     <string name="time_picker_cancel">रद्द करें</string>
@@ -105,13 +105,13 @@
     <string name="onboarding_replay_explore">नोट देखने का तरीका फिर देखें</string>
     <string name="settings_import">नोट इम्पोर्ट करें</string>
     <string name="settings_import_body">Tokipin से एक्सपोर्ट की गई JSON फ़ाइल चुनें।</string>
-    <string name="settings_import_summary">आपके मौजूदा नोट बने रहेंगे। सिर्फ़ नए आइटम जोड़े जाएँगे।</string>
-    <string name="settings_import_new">जोड़े जाने वाले आइटम: %1$d</string>
-    <string name="settings_import_existing">पहले से सेव किए गए आइटम: %1$d</string>
-    <string name="settings_import_drafts">ड्राफ़्ट वाले दिनों के छोड़े गए आइटम: %1$d</string>
+    <string name="settings_import_summary">आपके मौजूदा नोट बने रहेंगे। सिर्फ़ नए पल जोड़े जाएँगे।</string>
+    <string name="settings_import_new">जोड़े जाने वाले पल: %1$d</string>
+    <string name="settings_import_existing">पहले से सेव किए गए पल: %1$d</string>
+    <string name="settings_import_drafts">ड्राफ़्ट वाले दिनों के छोड़े गए पल: %1$d</string>
     <string name="settings_import_confirm">इम्पोर्ट करें</string>
-    <string name="settings_import_done">इम्पोर्ट किए गए आइटम: %1$d</string>
-    <string name="settings_import_none">इम्पोर्ट करने के लिए कोई नया आइटम नहीं है।</string>
+    <string name="settings_import_done">इम्पोर्ट किए गए पल: %1$d</string>
+    <string name="settings_import_none">इम्पोर्ट करने के लिए कोई नया पल नहीं है।</string>
     <string name="settings_import_invalid">यह फ़ाइल इम्पोर्ट नहीं हो सकी। Tokipin से एक्सपोर्ट की गई JSON फ़ाइल चुनें।</string>
     <string name="cd_tool_word">शब्द दर्ज करें</string>
     <string name="cd_tool_emoji">इमोजी दर्ज करें</string>
@@ -139,24 +139,24 @@
     <string name="editor_save_failed">सेव नहीं हो सका।\nआपने जो लिखा वह इसी स्क्रीन पर है।\nस्टोरेज की जगह देखें।</string>
     <string name="cd_selected">चुना गया</string>
     <string name="cd_back_keep_draft">पीछे जाएँ, ड्राफ़्ट रखें</string>
-    <string name="editor_empty_edit">कोई मान लिखें या आइटम मिटाएँ।</string>
+    <string name="editor_empty_edit">कोई मान लिखें या पल मिटाएँ।</string>
     <string name="editor_need_one">कम से कम एक शब्द या इमोजी जोड़ें।</string>
     <string name="editor_emoji_prompt">अपने कीबोर्ड पर इमोजी का बटन टैप करें।</string>
     <plurals name="editor_items_deleted">
-        <item quantity="one">%1$d आइटम मिटाया गया।</item>
-        <item quantity="other">%1$d आइटम मिटाए गए।</item>
+        <item quantity="one">%1$d पल मिटाया गया।</item>
+        <item quantity="other">%1$d पल मिटाए गए।</item>
     </plurals>
     <string name="item_edit">बदलें</string>
     <string name="time_picker_ok">ठीक है</string>
     <string name="cd_change_date">नोट की तारीख बदलें</string>
     <string name="home_empty">अभी तक कोई नोट नहीं है।</string>
     <plurals name="delete_day">
-        <item quantity="one">इस दिन का %1$d आइटम मिटाएँ</item>
-        <item quantity="other">इस दिन के %1$d आइटम मिटाएँ</item>
+        <item quantity="one">इस दिन का %1$d पल मिटाएँ</item>
+        <item quantity="other">इस दिन के %1$d पल मिटाएँ</item>
     </plurals>
     <plurals name="day_deleted">
-        <item quantity="one">इस दिन का %1$d आइटम मिटा दिया गया।</item>
-        <item quantity="other">इस दिन के %1$d आइटम मिटा दिए गए।</item>
+        <item quantity="one">इस दिन का %1$d पल मिटा दिया गया।</item>
+        <item quantity="other">इस दिन के %1$d पल मिटा दिए गए।</item>
     </plurals>
     <string name="home_first_record">पहला नोट लिखें</string>
     <string name="cd_edit_day">इस दिन के नोट में बदलाव करें</string>
@@ -199,4 +199,31 @@
     <string name="settings_section_help">सहायता और जानकारी</string>
     <string name="settings_export_short">एक्सपोर्ट करें</string>
     <string name="settings_import_short">इम्पोर्ट करें</string>
+    <!-- 이야기 (proposal day-story) -->
+    <string name="story_name">कहानी</string>
+    <string name="story_write">इस दिन की कहानी लिखें</string>
+    <string name="story_placeholder">इस दिन की कहानी</string>
+    <string name="cd_story">कहानी, %1$s</string>
+    <string name="story_count">%1$s / %2$s</string>
+    <string name="cd_story_count">%2$s में से %1$s अक्षर</string>
+    <string name="story_limit_reached">आप %1$s अक्षर तक लिख सकते हैं।</string>
+    <string name="settings_import_stories">जोड़ी जाने वाली कहानियाँ: %1$d</string>
+    <string name="settings_import_done_stories">इम्पोर्ट की गई कहानियाँ: %1$d</string>
+    <plurals name="delete_day_with_story">
+        <item quantity="one">इस दिन का %1$d पल और कहानी मिटाएँ</item>
+        <item quantity="other">इस दिन के %1$d पल और कहानी मिटाएँ</item>
+    </plurals>
+    <plurals name="delete_last_with_story">
+        <item quantity="one">%1$d पल और कहानी मिटाएँ</item>
+        <item quantity="other">%1$d पल और कहानी मिटाएँ</item>
+    </plurals>
+    <plurals name="deleted_with_story">
+        <item quantity="one">%1$d पल और कहानी मिटा दी गई।</item>
+        <item quantity="other">%1$d पल और कहानी मिटा दी गई।</item>
+    </plurals>
+    <string name="cd_save_story">कहानी सहेजें</string>
+    <plurals name="day_deleted_with_story">
+        <item quantity="one">इस दिन का %1$d पल और कहानी मिटा दी गई।</item>
+        <item quantity="other">इस दिन के %1$d पल और कहानी मिटा दी गई।</item>
+    </plurals>
 </resources>

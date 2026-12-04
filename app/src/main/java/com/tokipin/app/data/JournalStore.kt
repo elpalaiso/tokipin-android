@@ -21,9 +21,11 @@ class JournalStore(context: Context) {
     private val draftFile = AtomicFile(File(dir, "draft.json"))
     private val prefs = context.getSharedPreferences("tokipin.settings", Context.MODE_PRIVATE)
 
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
     private val json = Json {
         ignoreUnknownKeys = true
         encodeDefaults = true
+        explicitNulls = false // a day without a story has no "story" key
     }
 
     /** Throws on a read or parse failure so the app can show the recovery screen instead of an empty home. */
@@ -58,7 +60,7 @@ class JournalStore(context: Context) {
     fun writeDrafts(file: DraftsFile) {
         runCatching {
             synchronized(draftFile) {
-                if (file.drafts.isEmpty()) draftFile.delete()
+                if (file.isEmpty) draftFile.delete()
                 else write(draftFile, json.encodeToString(DraftsFile.serializer(), file))
             }
         }
@@ -96,7 +98,8 @@ class JournalStore(context: Context) {
         private const val KEY_HAPTICS = "haptics"
         private const val KEY_LAUNCHED = "launched"
 
-        private val exportFormat = Json { prettyPrint = true; encodeDefaults = true }
+        @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+        private val exportFormat = Json { prettyPrint = true; encodeDefaults = true; explicitNulls = false }
         private val readFormat = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
         /** Reads records.json (or an export); days without items are dropped. Throws on bad input. */
@@ -104,32 +107,48 @@ class JournalStore(context: Context) {
 
         /**
          * The stored file and the export share one schema with the iOS app (see README "Data format"):
-         * { version: 1, days: [{ date: "yyyy-MM-dd", updatedAt, items: [{ id, kind, value }] }] }.
-         * Days are oldest first and items keep their entered order.
+         * { version: 1, days: [{ date: "yyyy-MM-dd", updatedAt, items: [{ id, kind, value }], story? }] }.
+         * Days are oldest first and items keep their entered order. `story` is written only on days
+         * that have one; story drafts are never exported.
          */
         fun exportJson(journal: Journal): String =
             exportFormat.encodeToString(RecordsFile.serializer(), RecordsFile.from(journal))
+
+        /** One exported day as written to the file (v0.8 `storyExport`; tests). */
+        internal fun exportDayJson(date: String, updatedAt: String, items: List<Entry>, story: String?): String =
+            exportFormat.encodeToString(DayRecord.serializer(), DayRecord(date, updatedAt, items, story))
     }
 }
 
 @Serializable
-data class DraftsFile(val active: String? = null, val drafts: List<Draft> = emptyList())
+data class DraftsFile(
+    val active: String? = null,
+    val drafts: List<Draft> = emptyList(),
+    /** Unsaved story texts by date, kept apart from the fragment drafts (one per day). */
+    val stories: Map<String, String> = emptyMap(),
+) {
+    val isEmpty: Boolean get() = drafts.isEmpty() && stories.isEmpty()
+}
 
 @Serializable
 private data class RecordsFile(val version: Int = 1, val days: List<DayRecord> = emptyList()) {
-    fun toJournal(): Journal = Journal(
-        days = days.filter { it.items.isNotEmpty() }.associate { it.date to it.items },
-        updatedAt = days.mapNotNull { d -> d.updatedAt?.let { d.date to it } }.toMap(),
-    )
+    fun toJournal(): Journal {
+        val kept = days.filter { it.items.isNotEmpty() }
+        return Journal(
+            days = kept.associate { it.date to it.items },
+            updatedAt = days.mapNotNull { d -> d.updatedAt?.let { d.date to it } }.toMap(),
+            stories = kept.mapNotNull { d -> d.story?.let(DayStory::normalized)?.let { d.date to it } }.toMap(),
+        )
+    }
 
     companion object {
         fun from(journal: Journal) = RecordsFile(
             days = journal.days.entries.sortedBy { it.key }.map { (date, items) ->
-                DayRecord(date, journal.updatedAt[date] ?: Instant.EPOCH.toString(), items)
+                DayRecord(date, journal.updatedAt[date] ?: Instant.EPOCH.toString(), items, journal.stories[date])
             },
         )
     }
 }
 
 @Serializable
-private data class DayRecord(val date: String, val updatedAt: String? = null, val items: List<Entry>)
+internal data class DayRecord(val date: String, val updatedAt: String? = null, val items: List<Entry>, val story: String? = null)

@@ -31,7 +31,7 @@ import java.time.YearMonth
  */
 class AdaptiveSpecTest {
     private val spec: JsonObject = Json.parseToJsonElement(
-        javaClass.classLoader!!.getResource("Tokipin-Native-UX-v0.7.json")!!.readText(),
+        javaClass.classLoader!!.getResource("Tokipin-Native-UX-v0.8.json")!!.readText(),
     ).jsonObject
     private val tests = spec["tests"]!!.jsonArray.map { it.jsonObject }
 

@@ -83,11 +83,14 @@ Stored at `files/tokipin/records.json` (atomic writes) with the draft in `files/
       "items": [
         { "id": "UUID", "kind": "word", "value": "살구잼" },
         { "id": "UUID", "kind": "time", "value": "16:20" }
-      ]
+      ],
+      "story": "오후 반차를 내고…"
     }
   ]
 }
 ```
+
+`story` (native UX v0.8, 이야기) is optional: one long text per day, only on days with fragments, line breaks as `\n`, written only when the day has one. Story drafts stay in `draft.json` (`stories`, by date) and are never exported. Import reads a missing or `null` story as none, refuses a non-string, keeps the device's story, skips days with a story draft, and counts the stories that come in.
 
 Settings → Import notes opens the system file picker for a Tokipin version-1 JSON export from Android, iOS, or the web. The preview counts new items, existing UUIDs, and items on days with unsaved drafts. Confirmation appends new items in file order and keeps existing items and drafts. Cancel, invalid files, and repeated imports leave the saved journal intact. The shared interoperability example is in [interop-v1.json](app/src/test/resources/interop-v1.json).
 

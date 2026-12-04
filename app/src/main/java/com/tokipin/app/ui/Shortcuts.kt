@@ -38,6 +38,11 @@ object Shortcuts {
                 code == KeyEvent.KEYCODE_ESCAPE -> { if (down) vm.leaveEditor(); true }
                 else -> false
             }
+            Screen.Story -> return when {
+                ctrl && (code == KeyEvent.KEYCODE_ENTER || code == KeyEvent.KEYCODE_NUMPAD_ENTER) -> { if (down) vm.saveStory(); true }
+                code == KeyEvent.KEYCODE_ESCAPE -> { if (down) vm.leaveStory(); true }
+                else -> false
+            }
             Screen.Search -> return when {
                 code == KeyEvent.KEYCODE_ESCAPE -> { if (down) vm.closeSearch(); true }
                 else -> false

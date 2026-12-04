@@ -23,12 +23,12 @@
     <string name="kind_time">Time</string>
     <string name="editor_invalid_time">Choose a time.</string>
     <string name="editor_invalid_emoji">Enter an emoji.</string>
-    <string name="cd_confirm_item">Confirm item</string>
-    <string name="cd_select_items">Select items</string>
+    <string name="cd_confirm_item">Confirm moment</string>
+    <string name="cd_select_items">Select moments</string>
     <string name="cd_save_record">Save note</string>
     <string name="move_up">Move up</string>
     <string name="move_down">Move down</string>
-    <string name="editor_item_deleted">Item deleted.</string>
+    <string name="editor_item_deleted">Moment deleted.</string>
     <string name="editor_retry">Try again</string>
     <string name="today">Today</string>
     <string name="time_picker_cancel">Cancel</string>
@@ -105,13 +105,13 @@
     <string name="onboarding_replay_explore">Show browsing tips again</string>
     <string name="settings_import">Import notes</string>
     <string name="settings_import_body">Choose a JSON file exported from Tokipin.</string>
-    <string name="settings_import_summary">Your existing notes are kept. Only new items are added.</string>
-    <string name="settings_import_new">Items to add: %1$d</string>
-    <string name="settings_import_existing">Items already saved: %1$d</string>
-    <string name="settings_import_drafts">Items skipped on days with drafts: %1$d</string>
+    <string name="settings_import_summary">Your existing notes are kept. Only new moments are added.</string>
+    <string name="settings_import_new">Moments to add: %1$d</string>
+    <string name="settings_import_existing">Moments already saved: %1$d</string>
+    <string name="settings_import_drafts">Moments skipped on days with drafts: %1$d</string>
     <string name="settings_import_confirm">Import</string>
-    <string name="settings_import_done">Items imported: %1$d</string>
-    <string name="settings_import_none">There are no new items to import.</string>
+    <string name="settings_import_done">Moments imported: %1$d</string>
+    <string name="settings_import_none">There are no new moments to import.</string>
     <string name="settings_import_invalid">This file could not be imported. Choose a JSON file exported from Tokipin.</string>
     <string name="cd_tool_word">Enter a word</string>
     <string name="cd_tool_emoji">Enter an emoji</string>
@@ -139,24 +139,24 @@
     <string name="editor_save_failed">Couldn’t save.\nWhat you entered is still on this screen.\nPlease check your storage space.</string>
     <string name="cd_selected">Selected</string>
     <string name="cd_back_keep_draft">Back, keep the draft</string>
-    <string name="editor_empty_edit">Enter a value or delete the item.</string>
+    <string name="editor_empty_edit">Enter a value or delete the moment.</string>
     <string name="editor_need_one">Add at least a word or an emoji.</string>
     <string name="editor_emoji_prompt">Tap the emoji key on your keyboard.</string>
     <plurals name="editor_items_deleted">
-        <item quantity="one">%1$d item deleted.</item>
-        <item quantity="other">%1$d items deleted.</item>
+        <item quantity="one">%1$d moment deleted.</item>
+        <item quantity="other">%1$d moments deleted.</item>
     </plurals>
     <string name="item_edit">Edit</string>
     <string name="time_picker_ok">OK</string>
     <string name="cd_change_date">Change note date</string>
     <string name="home_empty">No notes yet.</string>
     <plurals name="delete_day">
-        <item quantity="one">Delete %1$d item from this day</item>
-        <item quantity="other">Delete all %1$d items from this day</item>
+        <item quantity="one">Delete %1$d moment from this day</item>
+        <item quantity="other">Delete all %1$d moments from this day</item>
     </plurals>
     <plurals name="day_deleted">
-        <item quantity="one">Deleted %1$d item from this day.</item>
-        <item quantity="other">Deleted %1$d items from this day.</item>
+        <item quantity="one">Deleted %1$d moment from this day.</item>
+        <item quantity="other">Deleted %1$d moments from this day.</item>
     </plurals>
     <string name="home_first_record">Write your first note</string>
     <string name="cd_edit_day">Edit this day’s notes</string>
@@ -199,4 +199,31 @@
     <string name="settings_section_help">Help &amp; info</string>
     <string name="settings_export_short">Export</string>
     <string name="settings_import_short">Import</string>
+    <!-- 이야기 (proposal day-story) -->
+    <string name="story_name">Story</string>
+    <string name="story_write">Write this day’s story</string>
+    <string name="story_placeholder">This day’s story</string>
+    <string name="cd_story">Story, %1$s</string>
+    <string name="story_count">%1$s / %2$s</string>
+    <string name="cd_story_count">%1$s of %2$s characters</string>
+    <string name="story_limit_reached">You can write up to %1$s characters.</string>
+    <string name="settings_import_stories">Stories: %1$d</string>
+    <string name="settings_import_done_stories">Stories imported: %1$d</string>
+    <plurals name="delete_day_with_story">
+        <item quantity="one">Delete %1$d moment from this day and the story</item>
+        <item quantity="other">Delete %1$d moments from this day and the story</item>
+    </plurals>
+    <plurals name="delete_last_with_story">
+        <item quantity="one">Delete %1$d moment and the story</item>
+        <item quantity="other">Delete %1$d moments and the story</item>
+    </plurals>
+    <plurals name="deleted_with_story">
+        <item quantity="one">Deleted %1$d moment and the story.</item>
+        <item quantity="other">Deleted %1$d moments and the story.</item>
+    </plurals>
+    <string name="cd_save_story">Save story</string>
+    <plurals name="day_deleted_with_story">
+        <item quantity="one">Deleted %1$d moment from this day and the story.</item>
+        <item quantity="other">Deleted %1$d moments from this day and the story.</item>
+    </plurals>
 </resources>

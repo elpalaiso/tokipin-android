@@ -142,14 +142,16 @@ fun SettingsSheet(vm: AppViewModel) {
             title = { Text(stringResource(R.string.settings_import)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(if (counts.added == 0) R.string.settings_import_none else R.string.settings_import_summary))
+                    Text(stringResource(if (!counts.hasAdditions) R.string.settings_import_none else R.string.settings_import_summary))
                     Text(stringResource(R.string.settings_import_new, counts.added))
+                    // v0.8 storyImport: the stories that come in, hidden when there are none.
+                    if (counts.stories > 0) Text(stringResource(R.string.settings_import_stories, counts.stories))
                     Text(stringResource(R.string.settings_import_existing, counts.existing))
                     Text(stringResource(R.string.settings_import_drafts, counts.drafted))
                 }
             },
             confirmButton = {
-                if (counts.added > 0) {
+                if (counts.hasAdditions) {
                     TextButton(onClick = vm::confirmImport, enabled = !vm.importWriting) {
                         Text(stringResource(R.string.settings_import_confirm))
                     }
@@ -158,7 +160,7 @@ fun SettingsSheet(vm: AppViewModel) {
                 }
             },
             dismissButton = {
-                if (counts.added > 0) {
+                if (counts.hasAdditions) {
                     TextButton(onClick = vm::cancelImport, enabled = !vm.importWriting) { Text(stringResource(R.string.cancel)) }
                 }
             },

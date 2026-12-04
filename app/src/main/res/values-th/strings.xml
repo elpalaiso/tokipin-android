@@ -23,12 +23,12 @@
     <string name="kind_time">เวลา</string>
     <string name="editor_invalid_time">เลือกเวลา</string>
     <string name="editor_invalid_emoji">ใส่อีโมจิ</string>
-    <string name="cd_confirm_item">ยืนยันรายการ</string>
-    <string name="cd_select_items">เลือกรายการ</string>
+    <string name="cd_confirm_item">ยืนยันช่วงเวลา</string>
+    <string name="cd_select_items">เลือกช่วงเวลา</string>
     <string name="cd_save_record">บันทึก</string>
     <string name="move_up">เลื่อนขึ้น</string>
     <string name="move_down">เลื่อนลง</string>
-    <string name="editor_item_deleted">ลบรายการแล้ว</string>
+    <string name="editor_item_deleted">ลบช่วงเวลาแล้ว</string>
     <string name="editor_retry">ลองอีกครั้ง</string>
     <string name="today">วันนี้</string>
     <string name="time_picker_cancel">ยกเลิก</string>
@@ -105,13 +105,13 @@
     <string name="onboarding_replay_explore">ดูวิธีเปิดดูบันทึกอีกครั้ง</string>
     <string name="settings_import">นำเข้าบันทึก</string>
     <string name="settings_import_body">เลือกไฟล์ JSON ที่ส่งออกจาก Tokipin</string>
-    <string name="settings_import_summary">บันทึกเดิมจะยังอยู่ ระบบจะเพิ่มเฉพาะรายการใหม่</string>
-    <string name="settings_import_new">รายการที่จะเพิ่ม: %1$d</string>
-    <string name="settings_import_existing">รายการที่บันทึกไว้แล้ว: %1$d</string>
-    <string name="settings_import_drafts">รายการที่ข้ามเพราะวันนั้นมีฉบับร่าง: %1$d</string>
+    <string name="settings_import_summary">บันทึกเดิมจะยังอยู่ ระบบจะเพิ่มเฉพาะช่วงเวลาใหม่</string>
+    <string name="settings_import_new">ช่วงเวลาที่จะเพิ่ม: %1$d ชิ้น</string>
+    <string name="settings_import_existing">ช่วงเวลาที่บันทึกไว้แล้ว: %1$d ชิ้น</string>
+    <string name="settings_import_drafts">ช่วงเวลาที่ข้ามเพราะวันนั้นมีฉบับร่าง: %1$d ชิ้น</string>
     <string name="settings_import_confirm">นำเข้า</string>
-    <string name="settings_import_done">รายการที่นำเข้า: %1$d</string>
-    <string name="settings_import_none">ไม่มีรายการใหม่ให้นำเข้า</string>
+    <string name="settings_import_done">ช่วงเวลาที่นำเข้า: %1$d ชิ้น</string>
+    <string name="settings_import_none">ไม่มีช่วงเวลาใหม่ให้นำเข้า</string>
     <string name="settings_import_invalid">ไม่สามารถนำเข้าไฟล์นี้ได้ โปรดเลือกไฟล์ JSON ที่ส่งออกจาก Tokipin</string>
     <string name="cd_tool_word">ป้อนคำ</string>
     <string name="cd_tool_emoji">ป้อนอีโมจิ</string>
@@ -138,21 +138,21 @@
     <string name="editor_save_failed">บันทึกไม่สำเร็จ\nสิ่งที่พิมพ์ยังอยู่ในหน้านี้\nโปรดตรวจสอบพื้นที่เก็บข้อมูล</string>
     <string name="cd_selected">เลือกอยู่</string>
     <string name="cd_back_keep_draft">ย้อนกลับ เก็บฉบับร่างไว้</string>
-    <string name="editor_empty_edit">ป้อนค่า หรือลบรายการนี้</string>
+    <string name="editor_empty_edit">ป้อนค่า หรือลบช่วงเวลานี้</string>
     <string name="editor_need_one">ลองเพิ่มคำหรืออีโมจิสักหนึ่งอย่าง</string>
     <string name="editor_emoji_prompt">แตะปุ่มอีโมจิบนแป้นพิมพ์</string>
     <plurals name="editor_items_deleted">
-        <item quantity="other">ลบ %1$d รายการแล้ว</item>
+        <item quantity="other">ลบ %1$d ชิ้นแล้ว</item>
     </plurals>
     <string name="item_edit">แก้ไข</string>
     <string name="time_picker_ok">ตกลง</string>
     <string name="cd_change_date">เปลี่ยนวันที่บันทึก</string>
     <string name="home_empty">ยังไม่มีบันทึก</string>
     <plurals name="delete_day">
-        <item quantity="other">ลบ %1$d รายการของวันที่เลือก</item>
+        <item quantity="other">ลบ %1$d ชิ้นของวันที่เลือก</item>
     </plurals>
     <plurals name="day_deleted">
-        <item quantity="other">ลบ %1$d รายการของวันที่เลือกแล้ว</item>
+        <item quantity="other">ลบ %1$d ชิ้นของวันที่เลือกแล้ว</item>
     </plurals>
     <string name="home_first_record">เขียนบันทึกแรก</string>
     <string name="cd_edit_day">แก้ไขบันทึกของวันที่เลือก</string>
@@ -192,4 +192,27 @@
     <string name="settings_section_help">ความช่วยเหลือและข้อมูล</string>
     <string name="settings_export_short">ส่งออก</string>
     <string name="settings_import_short">นำเข้า</string>
+    <!-- 이야기 (proposal day-story) -->
+    <string name="story_name">เรื่องราว</string>
+    <string name="story_write">เขียนเรื่องราวของวันนั้น</string>
+    <string name="story_placeholder">เรื่องราวของวันนั้น</string>
+    <string name="cd_story">เรื่องราว, %1$s</string>
+    <string name="story_count">%1$s / %2$s</string>
+    <string name="cd_story_count">%1$s จาก %2$s ตัวอักษร</string>
+    <string name="story_limit_reached">เขียนได้สูงสุด %1$s ตัวอักษร</string>
+    <string name="settings_import_stories">เรื่องราวที่จะเพิ่ม: %1$d</string>
+    <string name="settings_import_done_stories">เรื่องราวที่นำเข้า: %1$d</string>
+    <plurals name="delete_day_with_story">
+        <item quantity="other">ลบ %1$d ชิ้นและเรื่องราวของวันที่เลือก</item>
+    </plurals>
+    <plurals name="delete_last_with_story">
+        <item quantity="other">ลบ %1$d ชิ้นและเรื่องราว</item>
+    </plurals>
+    <plurals name="deleted_with_story">
+        <item quantity="other">ลบ %1$d ชิ้นและเรื่องราวแล้ว</item>
+    </plurals>
+    <string name="cd_save_story">บันทึกเรื่องราว</string>
+    <plurals name="day_deleted_with_story">
+        <item quantity="other">ลบ %1$d ชิ้นและเรื่องราวของวันที่เลือกแล้ว</item>
+    </plurals>
 </resources>
