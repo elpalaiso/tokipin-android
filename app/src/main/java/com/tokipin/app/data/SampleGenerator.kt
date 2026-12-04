@@ -1,41 +1,50 @@
 package com.tokipin.app.data
 
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 import java.time.LocalDate
+
+/** One scene slot of a language's sample set (web locales/samples/<tag>.json). */
+@Serializable
+data class SampleScene(val hours: List<Int>, val words: List<String>, val places: List<String>, val emoji: List<String>)
+
+/**
+ * A language's sample set, copied as is from the web repo (locales/samples/<tag>.json) into
+ * res/raw-<locale>/sample_scenes.json. Every language fills the same 28 scene slots, so a date
+ * keeps its scene type, item kinds and item ids in every language.
+ */
+@Serializable
+data class SamplePack(
+    /** The word the guided editor fills in when the person goes on without typing. */
+    val firstWord: String,
+    /** The place the guided editor fills in (the web's search example place). */
+    val searchPlace: String,
+    val scenes: Map<String, SampleScene>,
+    /** 이야기 for the story scenes, by scene id. */
+    val stories: Map<String, String> = emptyMap(),
+) {
+    companion object {
+        private val json = Json { ignoreUnknownKeys = true }
+        fun parse(text: String): SamplePack = json.decodeFromString(serializer(), text)
+
+        /** The app language's set (res/raw-<locale>/sample_scenes.json; English by default). */
+        fun load(resources: android.content.res.Resources): SamplePack =
+            resources.openRawResource(com.tokipin.app.R.raw.sample_scenes).bufferedReader().use { parse(it.readText()) }
+    }
+}
 
 /** Pure, deterministic port of trial.js. The caller owns the returned journal and decides where it lives. */
 internal object SampleGenerator {
-    private data class Theme(val words: List<String>, val places: List<String>, val emoji: List<String>, val from: Int, val to: Int)
-
-    private val themes = listOf(
-        Theme(listOf("dawn", "walk", "birdsong"), listOf("park", "trail"), listOf("🐦", "🌅", "🚶"), 5, 10),
-        Theme(listOf("shade", "breeze", "leaves"), listOf("garden", "park"), listOf("🍃", "🌳", "☁️"), 9, 17),
-        Theme(listOf("tea", "steam", "teapot"), listOf("home", "cafe"), listOf("🍵", "🫖"), 7, 20),
-        Theme(listOf("firstSip", "coffee", "cup"), listOf("kitchen", "cafe"), listOf("☕", "🫘"), 6, 16),
-        Theme(listOf("cycling", "breeze", "pedals"), listOf("park", "riverside"), listOf("🚲", "🍃"), 7, 18),
-        Theme(listOf("ripples", "swim", "goggles"), listOf("pool"), listOf("🏊", "💧", "🥽"), 7, 20),
-        Theme(listOf("favoriteSong", "melody", "headphones"), listOf("home", "cafe"), listOf("🎧", "🎶"), 8, 22),
-        Theme(listOf("reading", "lastPage", "bookmark"), listOf("library", "bookshop"), listOf("📖", "🔖", "📚"), 9, 19),
-        Theme(listOf("basket", "tomatoes", "herbs"), listOf("market"), listOf("🧺", "🍅", "🌿"), 8, 16),
-        Theme(listOf("cooking", "soup", "simmer"), listOf("kitchen"), listOf("🥣", "🥕", "🍲"), 11, 20),
-        Theme(listOf("sunset", "pinkSky", "clouds"), listOf("bridge", "balcony"), listOf("🌇", "☁️"), 16, 21),
-        Theme(listOf("raindrops", "umbrella", "puddles"), listOf("street", "park"), listOf("☔", "💧", "🌧️"), 7, 18),
-        Theme(listOf("sketch", "pencil", "portrait"), listOf("studio", "desk"), listOf("✏️", "🎨"), 9, 21),
-        Theme(listOf("sprout", "watering", "bloom"), listOf("garden", "balcony"), listOf("🌱", "💧", "🌼"), 7, 17),
-        Theme(listOf("dough", "loaf", "crust"), listOf("kitchen", "bakery"), listOf("🍞", "🥖"), 6, 17),
-        Theme(listOf("picnic", "grapes", "blanket"), listOf("park", "lake"), listOf("🧺", "🍇", "☀️"), 10, 16),
-        Theme(listOf("waves", "shells", "sand"), listOf("beach"), listOf("🌊", "🐚"), 7, 19),
-        Theme(listOf("reflection", "ripples", "stones"), listOf("lake", "riverside"), listOf("💧", "🪨"), 7, 18),
-        Theme(listOf("train", "ticket", "windowSeat"), listOf("station"), listOf("🚆", "🎫"), 6, 21),
-        Theme(listOf("nightSky", "moon", "stars"), listOf("hill", "balcony"), listOf("🌙", "✨", "🔭"), 18, 23),
-        Theme(listOf("photo", "camera", "shadow"), listOf("street", "park"), listOf("📸", "☀️"), 8, 19),
-        Theme(listOf("pottery", "clay", "bowl"), listOf("studio"), listOf("🏺", "👐"), 9, 18),
-        Theme(listOf("puzzle", "corners", "lastPiece"), listOf("table", "home"), listOf("🧩", "💡"), 10, 22),
-        Theme(listOf("letter", "envelope", "handwriting"), listOf("desk", "home"), listOf("✉️", "🖋️"), 8, 21),
-        Theme(listOf("climbing", "footsteps", "view"), listOf("hilltop", "trail"), listOf("🥾", "⛰️"), 7, 17),
-        Theme(listOf("stretching", "breathing", "balance"), listOf("home", "gym"), listOf("🧘", "🌿"), 7, 20),
-        Theme(listOf("painting", "blue", "sculpture"), listOf("gallery", "exhibition"), listOf("🖼️", "🎨"), 9, 18),
-        Theme(listOf("quiet", "candle", "journal"), listOf("desk", "window"), listOf("🕯️", "📓"), 17, 23),
+    /** trial-content.js `sceneOrder`: a date rolls one of these slots. */
+    val sceneOrder = listOf(
+        "commute", "lunch", "afternoonCoffee", "offWork", "lateWork", "dinnerOut", "soloDinner",
+        "workout", "nightIn", "corner", "weekendOut", "chores", "family", "rainyDay", "eveningWalk",
+        "homeCooking", "celebration", "movieNight", "hobbyClass", "cafeWork", "sleepless", "payday",
+        "liveShow", "phoneCall", "sleepIn", "dayTrip", "tiredDay", "smallTreat",
     )
+
+    /** trial-content.js `storyScenes`: some days of these scenes carry the language's story for it. */
+    val storyScenes = listOf("offWork", "dinnerOut", "chores", "lateWork", "eveningWalk", "family", "sleepless")
 
     private val arrangements = listOf(
         listOf("word"), listOf("emoji"), listOf("place", "word"), listOf("word", "emoji"),
@@ -44,6 +53,7 @@ internal object SampleGenerator {
         listOf("place", "word", "emoji", "word"), listOf("emoji", "time", "word", "place"),
         listOf("word", "place", "time", "word", "emoji"), listOf("time", "emoji", "word", "place", "word", "emoji"),
     )
+    private val fullDay = listOf("word", "emoji", "place", "time")
 
     /** trial.js `random(seed)`: the same 32-bit integer mixer, with JS wrap-around semantics. */
     private class Roll(private var seed: Int) {
@@ -68,26 +78,47 @@ internal object SampleGenerator {
         return offset != candidates[roll(candidates.size)]
     }
 
-    /** trial.js `sampleItems(key, starter)` in the selected language. */
-    fun itemsOn(date: LocalDate, words: Map<String, String>, starter: Boolean = false): List<Entry> {
+    /**
+     * trial.js `monthAnchor`: the first sample day of its month. It is a full day (four pieces) of a
+     * story scene and always carries that scene's story, so the story tour step has one to open.
+     */
+    fun monthAnchor(date: LocalDate): Boolean {
+        if (!hasSample(date.toEpochDay())) return false
+        var earlier = date.minusDays(1)
+        while (earlier.month == date.month && earlier.year == date.year) {
+            if (hasSample(earlier.toEpochDay())) return false
+            earlier = earlier.minusDays(1)
+        }
+        return true
+    }
+
+    /** trial.js `sceneOf`: consumes one roll. */
+    private fun sceneOf(date: LocalDate, roll: Roll): String {
+        val index = roll(sceneOrder.size)
+        return if (monthAnchor(date)) storyScenes[index % storyScenes.size] else sceneOrder[index]
+    }
+
+    /** trial.js `sampleItems(key, starter)` in the pack's language. */
+    fun itemsOn(date: LocalDate, pack: SamplePack, starter: Boolean = false): List<Entry> {
         val roll = Roll(date.toEpochDay().toInt())
-        val theme = themes[roll(themes.size)]
-        val sequence = if (starter) listOf("word", "emoji", "place", "time") else arrangements[roll(arrangements.size)]
+        val anchor = !starter && monthAnchor(date)
+        val scene = pack.scenes.getValue(sceneOf(date, roll))
+        val sequence = if (starter || anchor) fullDay else arrangements[roll(arrangements.size)]
         val choices = mutableMapOf(
-            "word" to theme.words.toMutableList(),
-            "emoji" to theme.emoji.toMutableList(),
-            "place" to theme.places.toMutableList(),
+            "word" to scene.words.toMutableList(),
+            "emoji" to scene.emoji.toMutableList(),
+            "place" to scene.places.toMutableList(),
         )
         val items = mutableListOf<Entry>()
         for (kind in sequence) {
             val value = if (kind == "time") {
-                val hour = theme.from + roll(theme.to - theme.from + 1)
+                val (from, to) = scene.hours
+                val hour = from + roll(to - from + 1)
                 "%02d:%02d".format(java.util.Locale.ROOT, hour, roll(12) * 5)
             } else {
                 val pool = choices.getValue(kind)
                 if (pool.isEmpty()) continue
-                val token = pool.removeAt(roll(pool.size))
-                if (kind == "emoji") token else words.getValue(token)
+                pool.removeAt(roll(pool.size))
             }
             val k = when (kind) {
                 "word" -> EntryKind.WORD; "emoji" -> EntryKind.EMOJI; "place" -> EntryKind.PLACE; else -> EntryKind.TIME
@@ -99,24 +130,41 @@ internal object SampleGenerator {
         return items
     }
 
+    /**
+     * trial.js `sampleStory`: a month's first sample day always carries its scene's story; other days
+     * of a story scene with two or more pieces carry it three times in four (a second seed, so the
+     * pieces stay the same as on a day without a story).
+     */
+    fun storyOn(date: LocalDate, pack: SamplePack, items: List<Entry> = itemsOn(date, pack)): String? {
+        val day = date.toEpochDay().toInt()
+        val scene = sceneOf(date, Roll(day))
+        if (scene !in storyScenes || items.size < 2) return null
+        if (!monthAnchor(date) && Roll(day xor 0x5bd1e995)(4) == 0) return null
+        return pack.stories[scene]?.takeIf { it.isNotBlank() }
+    }
+
     /** trial.js `firstDay`: the day after the same date [years] years earlier (three on the homepage). */
     fun start(today: LocalDate, years: Long = 3): LocalDate = today.minusYears(years).plusDays(1)
 
-    /** Every sample day from [start] to [today], as a journal. */
-    fun journal(today: LocalDate, words: Map<String, String>, years: Long = 3): Journal {
+    /** Every sample day from [start] to [today], with its story, as a journal. */
+    fun journal(today: LocalDate, pack: SamplePack, years: Long = 3): Journal {
         // Built in one map: adding day by day with withDay copied the whole map each time.
         val days = LinkedHashMap<String, List<Entry>>()
         val stamps = LinkedHashMap<String, String>()
+        val stories = LinkedHashMap<String, String>()
         val now = java.time.Instant.now().truncatedTo(java.time.temporal.ChronoUnit.SECONDS).toString()
         var day = start(today, years)
         while (!day.isAfter(today)) {
             if (hasSample(day.toEpochDay())) {
-                val items = itemsOn(day, words)
-                if (items.isNotEmpty()) { days[day.toString()] = items; stamps[day.toString()] = now }
+                val items = itemsOn(day, pack)
+                if (items.isNotEmpty()) {
+                    val key = day.toString()
+                    days[key] = items; stamps[key] = now
+                    storyOn(day, pack, items)?.let { stories[key] = it }
+                }
             }
             day = day.plusDays(1)
         }
-        return Journal(days, stamps)
+        return Journal(days, stamps, stories)
     }
-
 }

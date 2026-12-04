@@ -64,7 +64,7 @@
     <string name="usage_label">分享應用程式使用統計</string>
     <string name="usage_prompt">想一起讓 Tokipin 更好用嗎？</string>
     <string name="usage_body">我們會參考開啟應用程式和儲存記錄的次數等使用統計，了解哪些地方用起來不方便，並改善功能。我們不會傳送你的記錄內容或搜尋字詞。</string>
-    <string name="usage_share">我願意</string>
+    <string name="usage_share">同意分享</string>
     <string name="usage_later">暫時不要</string>
     <string name="privacy_usage_body">如果開啟分享，我們會使用美國 Google LLC 提供的 Google Analytics for Firebase，了解應用程式的使用情況並改進功能。應用程式會透過加密連線向 Google 傳送啟動、使用時間和有否儲存記錄等資料，以及應用程式安裝識別碼、版本、裝置及作業系統資料。記錄內容和日期、草稿及搜尋字詞均不會傳送。</string>
     <string name="privacy_usage_title">分享應用程式使用統計</string>

@@ -199,7 +199,8 @@ class AppViewModel private constructor(
                 seedRequest = null
                 if (com.tokipin.app.data.SampleData.AVAILABLE) {
                     val seeded = withContext(Dispatchers.Default) {
-                        (if (name == "large") com.tokipin.app.data.SampleData.large() else com.tokipin.app.data.SampleData.journal()).warmed()
+                        val pack = com.tokipin.app.data.SamplePack.load(res)
+                        (if (name == "large") com.tokipin.app.data.SampleData.large(pack) else com.tokipin.app.data.SampleData.journal(pack)).warmed()
                     }
                     store.saveJournal(seeded)
                     withContext(Dispatchers.IO) { store.writeDrafts(com.tokipin.app.data.DraftsFile()) }
@@ -1072,7 +1073,10 @@ class AppViewModel private constructor(
     }
 
     /** Debug builds (개발용 테스트 데이터): replace all records with the homepage's sample journal. */
-    fun replaceWithSamples() = replaceAll(com.tokipin.app.data.SampleData.journal(), R.string.debug_samples_done)
+    fun replaceWithSamples() = replaceAll(
+        com.tokipin.app.data.SampleData.journal(com.tokipin.app.data.SamplePack.load(res)),
+        R.string.debug_samples_done,
+    )
 
     fun replaceWithCalendarRangeSamples() = replaceWithAsset("calendar-range-records.json", R.string.debug_range_done)
 
@@ -1080,7 +1084,7 @@ class AppViewModel private constructor(
     fun replaceWithLargeSamples() {
         if (!com.tokipin.app.data.SampleData.AVAILABLE) return
         viewModelScope.launch {
-            val next = withContext(Dispatchers.Default) { com.tokipin.app.data.SampleData.large().warmed() }
+            val next = withContext(Dispatchers.Default) { com.tokipin.app.data.SampleData.large(com.tokipin.app.data.SamplePack.load(res)).warmed() }
             replaceAll(next, R.string.debug_large_done)
         }
     }

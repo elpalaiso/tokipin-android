@@ -67,7 +67,7 @@ None at the moment. The 8dp between the editor date capsule and ⋯/✓, kept he
 
 ## Debug sample data
 
-Debug builds show **설정 › 개발용 테스트 데이터** with "예시 기록 넣기" (replace all records with three years of samples ending today) and "모든 기록 지우기" (check the empty home). The samples are an exact port of the homepage generator (`../tokipin/trial.js`, `trial-content.js`) in `app/src/debug/.../SampleData.kt`, with the same item ids as iOS. `SampleDataTest` compares every date, kind and value with the web generator through node (`tools/web-samples.js`). Release builds use `app/src/release/.../SampleData.kt`, which has no data and hides the rows.
+Debug builds show **설정 › 개발용 테스트 데이터** with "예시 기록 넣기" (replace all records with three years of samples ending today) and "모든 기록 지우기" (check the empty home). The samples are an exact port of the homepage generator (`../tokipin/trial.js`, `trial-content.js`) in `data/SampleGenerator.kt`, with the same item ids as iOS. Each language's scene set (28 scenes, 7 stories, example word and place) is the web's `locales/samples/<tag>.json`, copied unchanged to `res/raw-<locale>/sample_scenes.json`; the sample tour and the debug rows use the app language's set. The first sample day of each month is a full day with a story, as on the web. `SampleDataTest` compares every date, kind, value and story with the web generator through node (`tools/web-samples.js`). Release builds use `app/src/release/.../SampleData.kt`, which has no data and hides the rows.
 
 ## Data format
 
