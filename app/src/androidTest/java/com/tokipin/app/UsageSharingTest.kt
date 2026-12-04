@@ -77,7 +77,7 @@ class UsageSharingTest {
         UsageSharing(app).setEnabled(false)
         app.getSharedPreferences("tokipin.settings", Context.MODE_PRIVATE).edit().putBoolean("launched", true).commit()
         scenario = ActivityScenario.launch(MainActivity::class.java)
-        compose.waitUntil(8_000) { compose.onAllNodes(androidx.compose.ui.test.hasTestTag("level_RECORDS")).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(8_000) { compose.onAllNodes(androidx.compose.ui.test.hasTestTag("level_MONTH")).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("usageInvitation").assertDoesNotExist()
         compose.onNodeWithText(AppLocale.resources(app).getString(R.string.usage_later_hint)).assertDoesNotExist()
         assertFalse(UsageSharing(app).enabled)

@@ -879,7 +879,8 @@ private val RAIL_HINT_BAND = 14.dp
 @Composable
 private fun MonthPage(vm: AppViewModel, month: YearMonth, onLongPress: (LocalDate) -> Unit) {
     val haptics = LocalHaptics.current
-    val dates = vm.journal.datesIn(month)
+    // v0.7: the 1st at the top in every month.
+    val dates = remember(vm.journal, month) { com.tokipin.app.rules.RecordedOrder.cards(vm.journal.datesIn(month)) }
     if (dates.isEmpty()) {
         // Empty month: the same rabbit card inside this month's page, so it slides with the page
         // and comes back with it on cancel. No words on screen; TalkBack hears it once on settling.
@@ -907,12 +908,15 @@ private fun MonthPage(vm: AppViewModel, month: YearMonth, onLongPress: (LocalDat
             val restore = vm.recordedRestore
             val entry = vm.entry
             if (entry is AppViewModel.ListEntry.Restore && restore != null && restore.month == month) {
-                // Back from a day: same top card and offset; if that card is gone, the nearest one.
-                val idx = rows.indexOfFirst { restore.topCard in it.dates }.takeIf { it >= 0 }
-                    ?: rows.indexOfFirst { r -> r.dates.any { restore.topCard == null || it <= restore.topCard } }.coerceAtLeast(0)
+                // Back from a day: same top card and offset; if that card is gone, the one after it.
+                val card = com.tokipin.app.rules.RecordedOrder.restoreCard(dates, restore.topCard)
+                val idx = rows.indexOfFirst { card in it.dates }.coerceAtLeast(0)
                 if (rows.isNotEmpty()) state.scrollToItem(idx, if (restore.topCard in rows[idx].dates) restore.offset else 0)
             } else {
-                val idx = rows.indexOfFirst { vm.selectedDate in it.dates }
+                // v0.7 recordedDaysEntry: the selected day's month → its (nearest) card; today's
+                // month → today's (nearest) card; other months from the top.
+                val card = com.tokipin.app.rules.RecordedOrder.entryCard(month, dates, vm.today, vm.selectedDate)
+                val idx = rows.indexOfFirst { card in it.dates }
                 if (idx > 0) state.placeAt(idx, (entry as? AppViewModel.ListEntry.Anchor)?.y) else state.scrollToItem(0)
             }
         }

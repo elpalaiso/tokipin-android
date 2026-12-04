@@ -61,7 +61,9 @@ class Step3DeviceTest {
         TestLocale.set("ko")
         UsageSharing(context).markPresented()
         scenario = ActivityScenario.launch(MainActivity::class.java)
-        compose.waitUntil(5_000) { exists("calendarPane") || exists("level_RECORDS") }
+        compose.waitUntil(5_000) { exists("level_MONTH") }
+        scenario!!.onActivity { it.vm.startOnRecordedDaysForTest() } // v0.7 opens on the month
+        compose.waitUntil(5_000) { exists("level_RECORDS") }
         assumeTrue("needs a two-pane window", exists("calendarPane"))
     }
 

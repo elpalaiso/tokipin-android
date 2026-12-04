@@ -58,7 +58,7 @@ class UxSpecDeviceTest {
 
     private val spec by lazy {
         Json.parseToJsonElement(
-            InstrumentationRegistry.getInstrumentation().context.assets.open("Tokipin-Native-UX-v0.6.json").reader().readText(),
+            InstrumentationRegistry.getInstrumentation().context.assets.open("Tokipin-Native-UX-v0.7.json").reader().readText(),
         ).jsonObject
     }
     private val swipeSpec get() = spec["swipe"]!!.jsonObject
@@ -86,6 +86,8 @@ class UxSpecDeviceTest {
         TestLocale.set("ko")
         UsageSharing(context).markPresented() // Existing installation with optional sharing off.
         scenario = ActivityScenario.launch(MainActivity::class.java)
+        compose.waitUntil(5_000) { exists(level("MONTH")) }
+        scenario!!.onActivity { it.vm.startOnRecordedDaysForTest() } // v0.7 opens on the month; these cases start on 기록한 날
         compose.waitUntil(5_000) { exists(level("RECORDS")) }
         // These cases describe the one column (v0.1–v0.3); two panes are PaneDeviceTest's.
         org.junit.Assume.assumeFalse("two-pane window", compose.onAllNodes(hasTestTag("calendarPane")).fetchSemanticsNodes().isNotEmpty())
@@ -471,7 +473,8 @@ class UxSpecDeviceTest {
     @Test fun aSecondFingerTurnsAMonthDragIntoAPinch() {
         launch(data = monthsData)
         showRecordedMonth("2026-11")
-        val card = bounds(compose.onNodeWithTag("card_2026-11-25")).center
+        // The right-hand card of November's row (v0.7: 25 · 26 from the 1st), as before the order changed.
+        val card = bounds(compose.onNodeWithTag("card_2026-11-26")).center
         val before = ticks()
         val half = 70f * density
         compose.onRoot().performTouchInput {
@@ -486,7 +489,7 @@ class UxSpecDeviceTest {
         compose.waitForIdle(); Thread.sleep(500); compose.waitForIdle()
         compose.waitUntil(3_000) { exists(level("DAILY")) }
         assertEquals("one tick for the level, none for a month", before + 1, ticks())
-        assertTrue(railDaySelected(sp("2026-11-25")))
+        assertTrue(railDaySelected(sp("2026-11-26")))
     }
 
     @Test fun railMonthsReadTheirYearForTalkBack() {

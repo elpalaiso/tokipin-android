@@ -83,4 +83,12 @@ class RulesTest {
         assertTrue(journal.withDay(LocalDate.of(2026, 11, 18), emptyList()).itemsOn(LocalDate.of(2026, 11, 18)).isEmpty())
         assertEquals(1, journal.withDay(LocalDate.of(2026, 11, 18), emptyList()).days.size)
     }
+
+    @Test fun recordedDaysRestoreGoesToTheNextCard() {
+        val d = { day: Int -> LocalDate.of(2026, 12, day) }
+        val cards = listOf(d(3), d(11), d(20))
+        // Back from a day whose top card was deleted: the card after it, else the last.
+        assertEquals(d(11), com.tokipin.app.rules.RecordedOrder.restoreCard(cards, d(5)))
+        assertEquals(d(20), com.tokipin.app.rules.RecordedOrder.restoreCard(cards, d(25)))
+    }
 }

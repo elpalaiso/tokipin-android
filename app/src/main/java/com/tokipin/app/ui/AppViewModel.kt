@@ -79,11 +79,12 @@ class AppViewModel private constructor(
     private var replayJob: Job? = null
 
     // Browse
-    var level by mutableStateOf(Level.RECORDS); private set
+    // The sample tour keeps its own walk (day → 기록한 날 → month → year); the app opens on the month.
+    var level by mutableStateOf(if (tour == null) com.tokipin.app.rules.LaunchView.LEVEL else Level.RECORDS); private set
     var selectedDate by mutableStateOf(com.tokipin.app.rules.AppClock.today()); private set
     /** Incremented to ask the current view to scroll back to [selectedDate] (e.g. the Today button). */
     var focusRequest by mutableStateOf(0); private set
-    private var dailyReturnLevel by mutableStateOf(Level.RECORDS)
+    private var dailyReturnLevel by mutableStateOf(level)
 
     /**
      * UX v0.4: set by the window host while the window shows the calendar and day panes. The state
@@ -111,6 +112,21 @@ class AppViewModel private constructor(
         selectedDate = selected
         visibleMonth = YearMonth.from(selected)
         recordedMonth?.let { this.recordedMonth = it; recordedPreview = null }
+    }
+
+    /**
+     * Tests written for the v0.6 launch (기록한 날 on the latest recorded day): put the browse state
+     * back there after the v0.7 launch opened the month view on today.
+     */
+    internal fun startOnRecordedDaysForTest() {
+        level = Level.RECORDS
+        dailyReturnLevel = Level.RECORDS
+        selectedDate = latestSelectableDate()
+        visibleMonth = com.tokipin.app.rules.AppClock.thisMonth()
+        recordedMonth = listedMonth(YearMonth.from(selectedDate))
+        recordedPreview = null
+        entry = ListEntry.Anchor(null)
+        focusRequest++
     }
 
     /** Two panes: the day pane was used, so folding the device lands on the day. Never ticks. */
@@ -202,8 +218,7 @@ class AppViewModel private constructor(
             }
             store.hasLaunchedBefore = true
             usagePromptOpen = shouldOfferUsage
-            selectedDate = latestSelectableDate()
-            recordedMonth = listedMonth(YearMonth.from(selectedDate))
+            showLaunchCalendar(draft?.takeIf { it.hasContent }?.localDate)
             when {
                 draft?.hasContent == true -> screen = Screen.Editor
                 firstLaunch && journal.isEmpty && keptDrafts.isEmpty() -> {
@@ -246,8 +261,27 @@ class AppViewModel private constructor(
         store?.hasLaunchedBefore = true
         disposeSample()
         usagePromptOpen = shouldOfferUsage
+        showLaunchCalendar()
         draft = Draft(date = com.tokipin.app.rules.AppClock.today().toString())
         screen = Screen.Editor
+    }
+
+    /**
+     * UX v0.7 "첫 진입": a cold start (and 시작 after the sample tour) opens the month calendar on
+     * today, with today selected and in view. A kept draft selects its date and its editor opens over
+     * the month; the first-run editor too (journal-start.cjs `launch`).
+     */
+    private fun showLaunchCalendar(draftDay: LocalDate? = null) {
+        val start = com.tokipin.app.rules.LaunchView.start(com.tokipin.app.rules.AppClock.today(), draftDay)
+        level = start.level
+        dailyReturnLevel = start.level
+        selectedDate = start.selectedDay
+        visibleMonth = start.focusedMonth
+        recordedMonth = listedMonth(visibleMonth)
+        recordedPreview = null
+        recordedRestore = null
+        entry = ListEntry.Anchor(null)
+        focusRequest++
     }
 
     override fun onCleared() {

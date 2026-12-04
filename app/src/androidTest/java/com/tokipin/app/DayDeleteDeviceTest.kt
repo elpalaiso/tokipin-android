@@ -67,7 +67,7 @@ class DayDeleteDeviceTest {
     private fun launch() {
         scenario?.close()
         scenario = ActivityScenario.launch(MainActivity::class.java)
-        compose.waitUntil(5_000) { exists("level_RECORDS") || exists("level_DAILY") }
+        compose.waitUntil(5_000) { exists("level_MONTH") || exists("level_DAILY") }
     }
 
     private fun exists(tag: String) = compose.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty()
@@ -95,7 +95,7 @@ class DayDeleteDeviceTest {
     /** v0.5 deleteDaySheet cases, on the real sheet from either way in. */
     private fun assertSheetMatches(caseId: String) {
         val spec = kotlinx.serialization.json.Json.parseToJsonElement(
-            InstrumentationRegistry.getInstrumentation().context.assets.open("Tokipin-Native-UX-v0.6.json").reader().readText(),
+            InstrumentationRegistry.getInstrumentation().context.assets.open("Tokipin-Native-UX-v0.7.json").reader().readText(),
         ).let { it as kotlinx.serialization.json.JsonObject }
         val case = (spec["tests"] as kotlinx.serialization.json.JsonArray).map { it as kotlinx.serialization.json.JsonObject }
             .first { (it["id"] as kotlinx.serialization.json.JsonPrimitive).content == caseId }

@@ -276,7 +276,7 @@ class SampleCalendarTest {
         sharing.edit().putBoolean("enabled", false).commit()
         val res = AppLocale.resources(app)
         val launcher = compose.onNodeWithText(res.getString(R.string.debug_replay_onboarding))
-        launch("level_RECORDS")
+        launch("level_MONTH")
         scenario!!.onActivity { it.vm.openSettings() }
 
         fun openReplay() {
@@ -357,7 +357,7 @@ class SampleCalendarTest {
         val file = File(root.apply { mkdirs() }, "records.json")
         val original = """{"version":1,"days":[{"date":"2026-02-20","items":[{"id":"old","kind":"word","value":"kept"}]}]}"""
         file.writeText(original)
-        launch("level_RECORDS")
+        launch("level_MONTH")
         compose.onNodeWithTag("onboardingStart").assertDoesNotExist()
         assertEquals(original, file.readText())
     }
@@ -379,7 +379,7 @@ class SampleCalendarTest {
 
     @Test fun restoredNonActiveDraftBypassesSampleAndStaysOnItsOwnDay() {
         JournalStore(app).writeDrafts(DraftsFile(drafts = listOf(Draft(date = "2026-02-18", raw = "unsent"))))
-        launch("level_RECORDS")
+        launch("level_MONTH")
         compose.onNodeWithTag("onboardingStart").assertDoesNotExist()
         assertTrue(File(root, "draft.json").readText().contains("unsent"))
     }
