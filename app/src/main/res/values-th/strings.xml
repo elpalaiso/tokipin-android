@@ -23,12 +23,12 @@
     <string name="kind_time">เวลา</string>
     <string name="editor_invalid_time">เลือกเวลา</string>
     <string name="editor_invalid_emoji">ใส่อีโมจิ</string>
-    <string name="cd_confirm_item">ยืนยันช่วงเวลา</string>
-    <string name="cd_select_items">เลือกช่วงเวลา</string>
+    <string name="cd_confirm_item">ยืนยันโมเมนต์</string>
+    <string name="cd_select_items">เลือกโมเมนต์</string>
     <string name="cd_save_record">บันทึก</string>
     <string name="move_up">เลื่อนขึ้น</string>
     <string name="move_down">เลื่อนลง</string>
-    <string name="editor_item_deleted">ลบช่วงเวลาแล้ว</string>
+    <string name="editor_item_deleted">ลบโมเมนต์แล้ว</string>
     <string name="editor_retry">ลองอีกครั้ง</string>
     <string name="today">วันนี้</string>
     <string name="time_picker_cancel">ยกเลิก</string>
@@ -106,13 +106,13 @@
     <string name="onboarding_replay_explore">ดูวิธีเปิดดูบันทึกอีกครั้ง</string>
     <string name="settings_import">นำเข้าบันทึก</string>
     <string name="settings_import_body">เลือกไฟล์ JSON ที่ส่งออกจาก Tokipin</string>
-    <string name="settings_import_summary">บันทึกเดิมยังอยู่ เพิ่มเฉพาะช่วงเวลาใหม่</string>
-    <string name="settings_import_new">ช่วงเวลาที่จะเพิ่ม: %1$d</string>
-    <string name="settings_import_existing">ช่วงเวลาที่บันทึกไว้แล้ว: %1$d</string>
-    <string name="settings_import_drafts">ช่วงเวลาที่ข้ามเพราะมีฉบับร่าง: %1$d</string>
+    <string name="settings_import_summary">บันทึกเดิมยังอยู่ เพิ่มเฉพาะโมเมนต์ใหม่</string>
+    <string name="settings_import_new">โมเมนต์ที่จะเพิ่ม: %1$d</string>
+    <string name="settings_import_existing">โมเมนต์ที่บันทึกไว้แล้ว: %1$d</string>
+    <string name="settings_import_drafts">โมเมนต์ที่ข้ามเพราะมีฉบับร่าง: %1$d</string>
     <string name="settings_import_confirm">นำเข้า</string>
-    <string name="settings_import_done">ช่วงเวลาที่นำเข้า: %1$d</string>
-    <string name="settings_import_none">ไม่มีช่วงเวลาใหม่ให้นำเข้า</string>
+    <string name="settings_import_done">โมเมนต์ที่นำเข้า: %1$d</string>
+    <string name="settings_import_none">ไม่มีโมเมนต์ใหม่ให้นำเข้า</string>
     <string name="settings_import_invalid">ไม่สามารถนำเข้าไฟล์นี้ได้ โปรดเลือกไฟล์ JSON ที่ส่งออกจาก Tokipin</string>
     <string name="cd_tool_word">ป้อนคำ</string>
     <string name="cd_tool_emoji">ป้อนอีโมจิ</string>
@@ -139,7 +139,7 @@
     <string name="editor_save_failed">บันทึกไม่สำเร็จ\nสิ่งที่พิมพ์ยังอยู่ในหน้านี้\nโปรดตรวจสอบพื้นที่เก็บข้อมูล</string>
     <string name="cd_selected">เลือกอยู่</string>
     <string name="cd_back_keep_draft">ย้อนกลับ เก็บฉบับร่างไว้</string>
-    <string name="editor_empty_edit">ป้อนค่า หรือลบช่วงเวลานี้</string>
+    <string name="editor_empty_edit">ป้อนค่า หรือลบโมเมนต์นี้</string>
     <string name="editor_need_one">ลองเพิ่มคำหรืออีโมจิสักหนึ่งอย่าง</string>
     <string name="editor_emoji_prompt">แตะปุ่มอีโมจิบนแป้นพิมพ์</string>
     <plurals name="editor_items_deleted">
@@ -150,10 +150,10 @@
     <string name="cd_change_date">เปลี่ยนวันที่บันทึก</string>
     <string name="home_empty">ยังไม่มีบันทึก</string>
     <plurals name="delete_day">
-        <item quantity="other">ลบ %1$d ช่วงเวลาของวันนี้</item>
+        <item quantity="other">ลบ %1$d โมเมนต์ของวันที่เลือก</item>
     </plurals>
     <plurals name="day_deleted">
-        <item quantity="other">ลบ %1$d ช่วงเวลาของวันนี้แล้ว</item>
+        <item quantity="other">ลบ %1$d โมเมนต์ของวันที่เลือกแล้ว</item>
     </plurals>
     <string name="home_first_record">เขียนบันทึกแรก</string>
     <string name="cd_edit_day">แก้ไขบันทึกของวันที่เลือก</string>

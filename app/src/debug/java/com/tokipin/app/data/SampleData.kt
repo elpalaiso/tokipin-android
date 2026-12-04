@@ -2,132 +2,20 @@ package com.tokipin.app.data
 
 import java.time.LocalDate
 
-/** Debug-only seed replacement commands use the Korean sample vocabulary. */
+/** Debug-only seed replacement commands: the homepage generator in the app's language ([pack]). */
 object SampleData {
     const val AVAILABLE = true
 
-    private val words = mapOf(
-        "walk" to "산책",
-        "dawn" to "새벽",
-        "birdsong" to "새소리",
-        "breeze" to "산들바람",
-        "leaves" to "나뭇잎",
-        "shade" to "그늘",
-        "tea" to "차 한 잔",
-        "teapot" to "찻주전자",
-        "steam" to "김",
-        "coffee" to "커피",
-        "firstSip" to "첫 모금",
-        "cup" to "머그잔",
-        "cycling" to "자전거 타기",
-        "pedals" to "페달",
-        "swim" to "수영",
-        "ripples" to "물결",
-        "goggles" to "물안경",
-        "melody" to "멜로디",
-        "headphones" to "헤드폰",
-        "favoriteSong" to "좋아하는 노래",
-        "reading" to "독서",
-        "bookmark" to "책갈피",
-        "lastPage" to "마지막 장",
-        "tomatoes" to "토마토",
-        "basket" to "바구니",
-        "herbs" to "허브",
-        "cooking" to "요리",
-        "soup" to "수프",
-        "simmer" to "보글보글",
-        "sunset" to "노을",
-        "clouds" to "구름",
-        "pinkSky" to "분홍빛 하늘",
-        "umbrella" to "우산",
-        "puddles" to "물웅덩이",
-        "raindrops" to "빗방울",
-        "sketch" to "스케치",
-        "pencil" to "연필",
-        "portrait" to "초상화",
-        "bloom" to "첫 꽃",
-        "watering" to "물주기",
-        "sprout" to "새싹",
-        "dough" to "반죽",
-        "loaf" to "갓 구운 빵",
-        "crust" to "빵 껍질",
-        "blanket" to "담요",
-        "picnic" to "피크닉",
-        "grapes" to "포도",
-        "waves" to "파도",
-        "sand" to "모래",
-        "shells" to "조개껍데기",
-        "stones" to "조약돌",
-        "reflection" to "물에 비친 하늘",
-        "train" to "기차",
-        "windowSeat" to "창가 자리",
-        "ticket" to "표 한 장",
-        "stars" to "별빛",
-        "moon" to "달",
-        "nightSky" to "밤하늘",
-        "camera" to "카메라",
-        "shadow" to "그림자",
-        "photo" to "사진 한 장",
-        "pottery" to "도예",
-        "clay" to "찰흙",
-        "bowl" to "작은 그릇",
-        "puzzle" to "퍼즐",
-        "lastPiece" to "마지막 조각",
-        "corners" to "모서리 조각",
-        "letter" to "편지",
-        "envelope" to "봉투",
-        "handwriting" to "손글씨",
-        "climbing" to "오르막길",
-        "view" to "탁 트인 풍경",
-        "footsteps" to "발걸음",
-        "stretching" to "스트레칭",
-        "breathing" to "심호흡",
-        "balance" to "균형",
-        "painting" to "그림",
-        "sculpture" to "조각상",
-        "blue" to "파랑",
-        "candle" to "촛불",
-        "quiet" to "고요함",
-        "journal" to "일기",
-        "home" to "집",
-        "park" to "공원",
-        "garden" to "정원",
-        "trail" to "산책로",
-        "riverside" to "강변",
-        "lake" to "호숫가",
-        "pool" to "수영장",
-        "kitchen" to "부엌",
-        "cafe" to "카페",
-        "library" to "도서관",
-        "bookshop" to "서점",
-        "market" to "시장",
-        "balcony" to "발코니",
-        "window" to "창가",
-        "street" to "골목",
-        "studio" to "작업실",
-        "bakery" to "빵집",
-        "beach" to "해변",
-        "bridge" to "다리 위",
-        "station" to "기차역",
-        "hill" to "언덕",
-        "table" to "식탁",
-        "desk" to "책상",
-        "hilltop" to "언덕 꼭대기",
-        "gym" to "체육관",
-        "gallery" to "미술관",
-        "exhibition" to "전시장",
-    )
-
-    fun itemsOn(date: LocalDate) = SampleGenerator.itemsOn(date, words)
+    fun itemsOn(date: LocalDate, pack: SamplePack) = SampleGenerator.itemsOn(date, pack)
+    fun storyOn(date: LocalDate, pack: SamplePack) = SampleGenerator.storyOn(date, pack)
     fun start(today: LocalDate, years: Long = 3) = SampleGenerator.start(today, years)
-    fun journal(today: LocalDate = com.tokipin.app.rules.AppClock.today(), years: Long = 3) =
-        SampleGenerator.journal(today, words, years)
+    fun journal(pack: SamplePack, today: LocalDate = com.tokipin.app.rules.AppClock.today(), years: Long = 3) =
+        SampleGenerator.journal(today, pack, years)
 
     /**
      * The shared large-data seed for speed checks (same as iOS "대용량 예시 넣기 (10년)"): the
-     * homepage generator over the ten years ending on the review date, 2016-11-27 … 2026-11-26
-     * (3,064 days, 9,906 fragments).
+     * homepage generator over the ten years ending on the review date, 2016-11-27 … 2026-11-26.
      */
     val LARGE_REFERENCE: LocalDate = LocalDate.of(2026, 11, 26)
-    fun large(): Journal = journal(LARGE_REFERENCE, years = 10)
+    fun large(pack: SamplePack): Journal = journal(pack, LARGE_REFERENCE, years = 10)
 }

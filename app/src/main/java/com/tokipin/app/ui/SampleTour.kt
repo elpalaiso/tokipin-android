@@ -11,9 +11,9 @@ import com.tokipin.app.data.Entry
 import com.tokipin.app.data.EntryKind
 import com.tokipin.app.data.Journal
 import com.tokipin.app.data.SampleGenerator
+import com.tokipin.app.data.SamplePack
 import com.tokipin.app.rules.Level
 import com.tokipin.app.rules.TourStory
-import kotlinx.serialization.json.Json
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -32,7 +32,8 @@ internal enum class TourSheet { ExitOptions, Invitation, PreviewUsage }
 internal class SampleTour(
     val seed: Journal,
     val starter: List<Entry>,
-    private val words: Map<String, String>,
+    /** The language's sample set; Next fills its example word and place in the guided editor. */
+    private val pack: SamplePack? = null,
 ) {
     var guided by mutableStateOf(true); private set
     var enteredTool by mutableStateOf(false); private set
@@ -142,8 +143,8 @@ internal class SampleTour(
                 }
                 else -> if (draft.raw.isBlank()) vm.updateRaw(when (draft.kind) {
                     EntryKind.EMOJI -> "🌱"
-                    EntryKind.PLACE -> words.getValue("park")
-                    else -> words.getValue("walk")
+                    EntryKind.PLACE -> pack?.searchPlace ?: return
+                    else -> pack?.firstWord ?: return
                 })
             }
             return
@@ -173,10 +174,10 @@ internal class SampleTour(
             TourStory.pickDayNext(month, today, journal.datesIn(month)) { journal.storyOn(it) != null }.open
 
         fun create(today: LocalDate, resources: Resources): SampleTour {
-            val words = resources.openRawResource(R.raw.sample_words).bufferedReader().use { Json.decodeFromString<Map<String, String>>(it.readText()) }
-            val journal = SampleGenerator.journal(today, words).warmed()
-            val starter = journal.itemsOn(today).ifEmpty { SampleGenerator.itemsOn(today, words, starter = true) }
-            return SampleTour(journal, starter, words)
+            val pack = SamplePack.load(resources)
+            val journal = SampleGenerator.journal(today, pack).warmed()
+            val starter = journal.itemsOn(today).ifEmpty { SampleGenerator.itemsOn(today, pack, starter = true) }
+            return SampleTour(journal, starter, pack)
         }
     }
 }

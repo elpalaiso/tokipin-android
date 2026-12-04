@@ -6,7 +6,9 @@ import java.time.LocalDate
 object SampleData {
     const val AVAILABLE = false
 
-    fun journal(@Suppress("UNUSED_PARAMETER") today: LocalDate = LocalDate.now(), @Suppress("UNUSED_PARAMETER") years: Long = 3): Journal = Journal()
+    @Suppress("UNUSED_PARAMETER")
+    fun journal(pack: SamplePack, today: LocalDate = LocalDate.now(), years: Long = 3): Journal = Journal()
 
-    fun large(): Journal = Journal()
+    @Suppress("UNUSED_PARAMETER")
+    fun large(pack: SamplePack): Journal = Journal()
 }

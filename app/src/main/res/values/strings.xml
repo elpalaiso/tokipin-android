@@ -23,7 +23,7 @@
     <string name="kind_time">Time</string>
     <string name="editor_invalid_time">Choose a time.</string>
     <string name="editor_invalid_emoji">Enter an emoji.</string>
-    <string name="cd_confirm_item">Confirm moment</string>
+    <string name="cd_confirm_item">Add moment</string>
     <string name="cd_select_items">Select moments</string>
     <string name="cd_save_record">Save note</string>
     <string name="move_up">Move up</string>
