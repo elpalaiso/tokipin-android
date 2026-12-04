@@ -56,7 +56,7 @@ fun PaneHost(vm: AppViewModel, single: @Composable () -> Unit, pane: @Composable
             // One column; beside a separating fold it stays in the larger side.
             val region = (layout as? Adaptive.Layout.Single)?.let { regionOf(it.content, fold, maxWidth.value, maxHeight.value) }
             if (region == null || (region.width == maxWidth.value && region.height == maxHeight.value)) single()
-            else TkBackground { Box(Modifier.place(region).ownInsets(region, windowWidth, windowHeight)) { single() } }
+            else TkBackground { Box(Modifier.place(region).ownInsets(region, windowWidth, windowHeight)) { CompositionLocalProvider(LocalPaneWidth provides region.width.dp) { single() } } }
             return@BoxWithConstraints
         }
         val (calendar, day) = when (layout) {
@@ -77,7 +77,7 @@ fun PaneHost(vm: AppViewModel, single: @Composable () -> Unit, pane: @Composable
                 ) {
                     val editing = vm.screen == Screen.Editor
                     Box(if (editing) Modifier.fillMaxSize().clearAndSetSemantics { } else Modifier.fillMaxSize()) {
-                        CompositionLocalProvider(LocalPaneRole provides PaneRole.CALENDAR) { pane(PaneRole.CALENDAR) }
+                        CompositionLocalProvider(LocalPaneRole provides PaneRole.CALENDAR, LocalPaneWidth provides calendar.width.dp) { pane(PaneRole.CALENDAR) }
                     }
                     // While editing, the calendar is dimmed and out of reach of touch and assistive tech.
                     if (editing) {
@@ -95,7 +95,7 @@ fun PaneHost(vm: AppViewModel, single: @Composable () -> Unit, pane: @Composable
                         .semantics { isTraversalGroup = true }
                         .ownInsets(day, windowWidth, windowHeight),
                 ) {
-                    CompositionLocalProvider(LocalPaneRole provides PaneRole.DAY) { pane(PaneRole.DAY) }
+                    CompositionLocalProvider(LocalPaneRole provides PaneRole.DAY, LocalPaneWidth provides day.width.dp) { pane(PaneRole.DAY) }
                 }
             }
             if (stacked) { dayPane(); calendarPane() } else { calendarPane(); dayPane() }

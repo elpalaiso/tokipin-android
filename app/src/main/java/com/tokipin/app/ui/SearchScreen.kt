@@ -215,7 +215,7 @@ fun SearchScreen(vm: AppViewModel) {
                     val header = hit.date != lastDate
                     lastDate = hit.date
                     item(key = hit.entry.id) {
-                        Column {
+                        FullTextScale { Column {
                             if (header) Text(hit.date.fullLabel(), style = TkType.small, modifier = Modifier.padding(top = 16.dp, bottom = 4.dp))
                             Row(
                                 Modifier.fillMaxWidth().heightIn(min = 52.dp)
@@ -235,7 +235,7 @@ fun SearchScreen(vm: AppViewModel) {
                                 TkIcon(R.drawable.ic_chevron_right, size = 16.dp, tint = Tk.Secondary)
                             }
                             HorizontalDivider(color = Tk.Divider)
-                        }
+                        } }
                     }
                 }
             }

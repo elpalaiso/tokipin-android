@@ -58,7 +58,7 @@ class UxSpecDeviceTest {
 
     private val spec by lazy {
         Json.parseToJsonElement(
-            InstrumentationRegistry.getInstrumentation().context.assets.open("Tokipin-Native-UX-v0.5.json").reader().readText(),
+            InstrumentationRegistry.getInstrumentation().context.assets.open("Tokipin-Native-UX-v0.6.json").reader().readText(),
         ).jsonObject
     }
     private val swipeSpec get() = spec["swipe"]!!.jsonObject
@@ -1033,7 +1033,7 @@ class UxSpecDeviceTest {
     /**
      * Figma 08 headers: the browse title sits in the ‹ capsule at the start (it is the button back
      * up), and the editor's date capsule sits on the centre line unless the buttons beside it need
-     * the room, when it moves just clear of them (v0.5 editorHeader). Either way no button overlaps
+     * the room, when it moves 8dp clear of them (v0.6 editorHeader). Either way no button overlaps
      * it and every button keeps a 48dp target.
      */
     private fun assertHeaderTitle(tag: String, title: String?) {
@@ -1046,22 +1046,33 @@ class UxSpecDeviceTest {
             .fetchSemanticsNodes().map { it.boundsInRoot }
             .filter { !(it.left <= t.left && it.right >= t.right && it.top <= t.top && it.bottom >= t.bottom) } // the capsule holding the title
         if (tag == "editorDate") {
-            // v0.5 editorHeader: positions from Chrome.editorHeader (the port of chrome.cjs), and on
-            // a 360/390dp phone the shared case itself.
+            // v0.6 editorHeader: ⋯ and ✓ where Chrome.editorHeader (the port of chrome.cjs) puts
+            // them, the capsule 8dp clear of every button on the first row or centred on a row of
+            // its own, and on a 360/390dp phone the shared case itself.
             val hasMore = compose.onAllNodes(hasTestTag("editorSelect")).fetchSemanticsNodes().isNotEmpty()
             val rules = com.tokipin.app.rules.Chrome
-            val chrome = rules.editorHeader(rootW / density, hasMore, t.width / density, rules.ANDROID_DATE_CLEARANCE)
-            // Where Android's 8dp clearance moves the capsule, the shared case's x does not apply.
-            val shared = rules.editorHeader(rootW / density, hasMore, t.width / density).dateX == chrome.dateX
+            val paneW = rootW / density
+            val buttonsOnly = rules.editorHeader(paneW, hasMore)
             val check = bounds(compose.onNodeWithTag("editorSave"))
-            assertEquals("✓ x", chrome.checkX * density, check.left, 1.5f)
-            if (hasMore) assertEquals("⋯ x", chrome.moreX!! * density, bounds(compose.onNodeWithTag("editorSelect")).left, 1.5f)
-            assertTrue("date capsule at least 150dp", t.width >= 149.5f * density)
-            if (t.top < check.bottom) assertEquals("$tag x", chrome.dateX * density, t.left, 1.5f)
-            else assertEquals("$tag on its own row, centred", rootW / 2, t.center.x, 1.5f)
-            if (shared && abs(t.width - 150f * density) < 1f) {
+            val back = bounds(compose.onNodeWithTag("editorBack"))
+            assertEquals("✓ x", buttonsOnly.checkX * density, check.left, 1.5f)
+            if (hasMore) assertEquals("⋯ x", buttonsOnly.moreX!! * density, bounds(compose.onNodeWithTag("editorSelect")).left, 1.5f)
+            val gap = rules.EDITOR_ACTION_GAP * density
+            val limit = (buttonsOnly.moreX ?: buttonsOnly.checkX) * density
+            if (t.top < check.bottom) {
+                assertTrue("$tag 8dp clear of back", t.left >= back.right + gap - 1.5f)
+                assertTrue("$tag 8dp clear of ⋯ / ✓", t.right <= limit - gap + 1.5f)
+                // The rule's own answer for a capsule this wide: centred, or moved just clear.
+                val placed = rules.editorHeader(paneW, hasMore, t.width / density)
+                if (!placed.narrowed && placed.row == 1 && t.width >= 149.5f * density) assertEquals("$tag x", placed.dateX * density, t.left, 1.5f)
+            } else {
+                assertEquals("$tag on its own row, centred", rootW / 2, t.center.x, 1.5f)
+                assertTrue("$tag left the first row only for lack of room", limit - gap - (back.right + gap) < t.width + 1.5f)
+            }
+            if (abs(t.width - 150f * density) < 1f) {
                 spec["tests"]!!.jsonArray.map { it.jsonObject }.firstOrNull { it["group"]!!.jsonPrimitive.content == "editorHeader" &&
-                    it["given"]!!.jsonObject["width"]!!.jsonPrimitive.content.toFloat() == rootW / density &&
+                    "capsuleWidth" !in it["given"]!!.jsonObject &&
+                    it["given"]!!.jsonObject["width"]!!.jsonPrimitive.content.toFloat() == paneW &&
                     it["given"]!!.jsonObject["hasSelectableItems"]!!.jsonPrimitive.content.toBoolean() == hasMore }?.let { case ->
                     val e = case["expected"]!!.jsonObject["dateCapsule"]!!.jsonObject
                     assertEquals(case["id"]!!.jsonPrimitive.content, e["x"]!!.jsonPrimitive.content.toFloat() * density, t.left, 1.5f)

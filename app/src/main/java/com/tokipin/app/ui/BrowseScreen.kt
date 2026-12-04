@@ -445,23 +445,38 @@ private fun ViewMenu(vm: AppViewModel, role: PaneRole, shown: Level, expanded: B
 }
 
 /**
- * The leading capsule and the toolbar on one line; when they do not fit (large text, narrow
- * window) the toolbar moves to its own line under the capsule instead of squeezing either.
+ * The leading capsule and the toolbar on one line; when they would come within 8dp of each other
+ * (large text, narrow pane) the toolbar moves to its own line under the capsule instead of
+ * squeezing either (v0.6 dateHeaderRow, by the measured widths).
  */
 @Composable
-private fun TopBarRow(leading: @Composable () -> Unit, trailing: @Composable () -> Unit, modifier: Modifier = Modifier) {
+private fun TopBarRow(leading: @Composable () -> Unit, trailing: @Composable () -> Unit, modifier: Modifier = Modifier) = BarTextScale {
     androidx.compose.ui.layout.SubcomposeLayout(modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) { c ->
         val loose = c.copy(minWidth = 0, minHeight = 0)
-        val gap = 12.dp.roundToPx()
         val ld = subcompose("leading", leading).map { it.measure(loose) }
-        val tr = subcompose("trailing", trailing).map { it.measure(loose) }
+        var tr = subcompose("trailing", trailing).map { it.measure(loose) }
         val ldW = ld.maxOfOrNull { it.width } ?: 0
-        val trW = tr.maxOfOrNull { it.width } ?: 0
+        var trW = tr.maxOfOrNull { it.width } ?: 0
+        val w = c.maxWidth
+        // The row sits inside the 16dp edge insets, so the pane is that much wider than `w`.
+        val edge = com.tokipin.app.rules.Chrome.EDGE_INSET
+        // Short of one row the tools stand closer (each 48dp slot down to 36dp) before they take a
+        // second row (v0.6 dateHeaderRow).
+        val slot = 48.dp.roundToPx()
+        val tools = trW / slot
+        val spec = com.tokipin.app.rules.Chrome.dateHeaderRow(
+            w.toDp().value + 2 * edge, ldW.toDp().value, trW.toDp().value, (TOOL_SLOT_MIN * tools).value,
+        )
+        if (tools > 0 && spec.toolsWidth < trW.toDp().value) {
+            tr = subcompose("trailingTight") {
+                androidx.compose.runtime.CompositionLocalProvider(LocalToolSlot provides (spec.toolsWidth / tools).dp, content = trailing)
+            }.map { it.measure(loose) }
+            trW = tr.maxOfOrNull { it.width } ?: 0
+        }
         val ldH = ld.maxOfOrNull { it.height } ?: 0
         val trH = tr.maxOfOrNull { it.height } ?: 0
-        val w = c.maxWidth
         val row = 48.dp.roundToPx()
-        val oneLine = ldW + trW + (if (ldW > 0 && trW > 0) gap else 0) <= w
+        val oneLine = trW == 0 || spec.toolsRow == 1
         val height = if (oneLine) maxOf(row, ldH, trH) else ldH + 8.dp.roundToPx() + trH
         layout(w, height) {
             if (oneLine) {
@@ -478,7 +493,7 @@ private fun TopBarRow(leading: @Composable () -> Unit, trailing: @Composable () 
 @Composable
 private fun BoxScope.BottomActions(vm: AppViewModel, role: PaneRole, shown: Level) {
     val haptics = LocalHaptics.current
-    Column(
+    BarTextScale { Column(
         Modifier.align(Alignment.BottomCenter).contentColumn().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -500,7 +515,7 @@ private fun BoxScope.BottomActions(vm: AppViewModel, role: PaneRole, shown: Leve
                 }
             }
         }
-    }
+    } }
 }
 
 @Composable
@@ -634,7 +649,7 @@ private fun DayBody(vm: AppViewModel, shown: LocalDate) {
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         items.forEach { entry ->
-            DailyItem(entry = entry, highlighted = vm.highlightId == entry.id)
+            FullTextScale { DailyItem(entry = entry, highlighted = vm.highlightId == entry.id) }
         }
     }
 }
@@ -732,7 +747,7 @@ private fun RecordsView(vm: AppViewModel, onLongPress: (LocalDate) -> Unit) {
             onProgress = { dragFraction = it },
             canMove = { m, d -> slot(m, d) != null },
             modifier = Modifier.fillMaxSize().testTag("recordsBody"),
-        ) { month -> MonthPage(vm, month, onLongPress) }
+        ) { month -> FullTextScale { MonthPage(vm, month, onLongPress) } }
     }
 }
 
@@ -955,7 +970,7 @@ private val BENTO_SHAPE = RoundedCornerShape(16.dp)
 private class BentoRowUi(val dates: List<LocalDate>, val cards: List<BentoCard>, val geometry: com.tokipin.app.rules.Bento.Row)
 
 /** One piece of a card's flowing line: a fragment (icon for place and time) or the " · " between. */
-private class BentoPiece(val entry: Entry?, val text: String, val width: Float)
+private class BentoPiece(val entry: Entry?, val text: String, val width: Float, val rows: Int = 1)
 
 /** A measured card: its lines of pieces, natural size and height, all in dp. */
 private class BentoCard(val label: String, val lines: List<List<BentoPiece>>, val size: com.tokipin.app.rules.Bento.Card, val height: Float)
@@ -974,19 +989,28 @@ private class BentoMeasure(
     private fun widthOf(text: String, style: androidx.compose.ui.text.TextStyle): Float =
         with(density) { measurer.measure(text, style, softWrap = false, maxLines = 1).size.width.toDp().value }
 
-    private val lineHeight: Float = with(density) { measurer.measure("가", fragment).size.height.toDp().value }
+    val lineHeight: Float = with(density) { measurer.measure("가", fragment).size.height.toDp().value }
     private val labelHeight: Float = with(density) { measurer.measure("26 / 목", label).size.height.toDp().value }
+
+    /** Lines a fragment takes when wrapped to [width] dp. */
+    private fun rowsOf(text: String, width: Float): Int {
+        val px = with(density) { width.dp.toPx() }.toInt().coerceAtLeast(1)
+        return measurer.measure(text, fragment, constraints = androidx.compose.ui.unit.Constraints(maxWidth = px)).lineCount
+    }
 
     fun card(date: LocalDate, items: List<Entry>, time: TimeDisplay, rowWidth: Float): BentoCard {
         val label = date.cardLabel()
         val pieces = mutableListOf<BentoPiece>()
+        val maxContent = rowWidth - com.tokipin.app.rules.Bento.PAD_LEADING - com.tokipin.app.rules.Bento.PAD_TRAILING
         items.forEachIndexed { i, e ->
             if (i > 0) pieces += BentoPiece(null, "·", SEP_BEFORE + SEP + SEP_AFTER)
             val icon = if (e.kind == EntryKind.PLACE || e.kind == EntryKind.TIME) ICON + ICON_GAP else 0f
             val text = time.text(e)
-            pieces += BentoPiece(e, text, icon + widthOf(text, fragment))
+            val width = icon + widthOf(text, fragment)
+            // A fragment wider than the card (a long word, large text, a narrow pane) wraps inside
+            // it on a line of its own instead of being cut at the card's edge, as on iOS.
+            pieces += if (width > maxContent) BentoPiece(e, text, maxContent, rowsOf(text, maxContent - icon)) else BentoPiece(e, text, width)
         }
-        val maxContent = rowWidth - com.tokipin.app.rules.Bento.PAD_LEADING - com.tokipin.app.rules.Bento.PAD_TRAILING
         // Wrap between fragments; a separator never starts a line.
         val lines = mutableListOf(mutableListOf<BentoPiece>())
         var used = 0f
@@ -1007,8 +1031,9 @@ private class BentoMeasure(
         val widest = lines.maxOf { l -> l.sumOf { it.width.toDouble() }.toFloat() }
         val labelWidth = widthOf(label, this.label)
         val natural = com.tokipin.app.rules.Bento.natural(maxOf(widest, labelWidth), rowWidth)
-        val height = TOP + labelHeight + LABEL_GAP + lineHeight * lines.size + BOTTOM
-        return BentoCard(label, lines, com.tokipin.app.rules.Bento.Card(natural, lines.size > 1), height)
+        val textRows = lines.sumOf { l -> l.maxOf { it.rows } }
+        val height = TOP + labelHeight + LABEL_GAP + lineHeight * textRows + BOTTOM
+        return BentoCard(label, lines, com.tokipin.app.rules.Bento.Card(natural, textRows > 1), height)
     }
 
     companion object {
@@ -1096,7 +1121,11 @@ private fun DayCard(
                             TkIcon(e.kind.icon(), size = BentoMeasure.ICON.dp, tint = Tk.Secondary)
                             Spacer(Modifier.width(BentoMeasure.ICON_GAP.dp))
                         }
-                        Text(piece.text, style = measure.fragment, maxLines = 1, softWrap = false)
+                        Text(
+                            piece.text, style = measure.fragment,
+                            maxLines = piece.rows, softWrap = piece.rows > 1,
+                            modifier = if (piece.rows > 1) Modifier.weight(1f, fill = false) else Modifier,
+                        )
                     }
                 }
             }

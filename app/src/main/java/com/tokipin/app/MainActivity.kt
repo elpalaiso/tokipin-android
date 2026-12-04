@@ -114,7 +114,7 @@ class MainActivity : ComponentActivity() {
                     }
                     val policy = vm.policy
                     if (policy != null) {
-                        PolicyScreen(policy) { vm.openPolicy(null) }
+                        com.tokipin.app.ui.FullTextScale { PolicyScreen(policy) { vm.openPolicy(null) } }
                         return@CompositionLocalProvider
                     }
                     // Editor ↔ home: a short fade (Figma 04 · 180–240ms 시작값), instant when motion is reduced.
@@ -135,7 +135,7 @@ class MainActivity : ComponentActivity() {
                                 ) { screen ->
                                     when (screen) {
                                         Screen.Loading -> if (vm.showSkeleton) LoadingSkeleton() else TkBackground {}
-                                        Screen.LoadFailed -> LoadFailedScreen(onRetry = vm::load)
+                                        Screen.LoadFailed -> com.tokipin.app.ui.FullTextScale { LoadFailedScreen(onRetry = vm::load) }
                                         Screen.Sample -> TkBackground {}
                                         Screen.Editor -> editor()
                                         Screen.Browse -> BrowseScreen(vm, showUsageHint)
@@ -156,14 +156,16 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                     if (vm.usagePromptOpen && vm.screen != Screen.Loading && vm.screen != Screen.LoadFailed) {
-                        UsageSharingSheet(vm::usagePromptPresented, vm::chooseUsageSharing) {
-                            vm.chooseUsageSharing(false)
-                            showUsageHint = true
+                        com.tokipin.app.ui.FullTextScale {
+                            UsageSharingSheet(vm::usagePromptPresented, vm::chooseUsageSharing) {
+                                vm.chooseUsageSharing(false)
+                                showUsageHint = true
+                            }
                         }
                     } else if (vm.settingsOpen) {
                         if (vm === personal && retainedSettings != null) {
-                            retainedSettings.SaveableStateProvider("personalSettings") { SettingsSheet(vm) }
-                        } else SettingsSheet(vm)
+                            retainedSettings.SaveableStateProvider("personalSettings") { com.tokipin.app.ui.FullTextScale { SettingsSheet(vm) } }
+                        } else com.tokipin.app.ui.FullTextScale { SettingsSheet(vm) }
                     } else SampleExitSheet(vm, personal::startPersonalJournal)
                 }
               }

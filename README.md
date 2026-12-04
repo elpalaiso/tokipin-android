@@ -63,7 +63,7 @@ ANDROID_SERIAL=<device> ./gradlew :app:connectedDebugAndroidTest   # gestures, c
 
 Kept here so a later spec change knows they exist. Each one is a named constant in `rules/UxRules.kt`, and passing 0 (or leaving it out) gives the shared behaviour.
 
-- **Editor header, 8dp between the date capsule and ⋯/✓** (`Chrome.ANDROID_DATE_CLEARANCE`, 2026-12-04). The shared rule (v0.5 `chrome.cjs`, `editorHeader`) moves the 150dp capsule only until it is flush with ⋯ or ✓, with no room between. With ⋯ shown, the capsule therefore ends exactly where ⋯ starts at every width up to 390dp, and the two read as one control; that includes 360dp, the default width of Galaxy S phones and the most common Android width. The same arithmetic gives 0pt at 375 and 390pt and 1.5pt at 393pt, so iOS is likely affected too (computed, not checked on a device). The shared spec was not changed in this work, so Android keeps 8dp on its own (the same gap as between ⋯ and ✓). `UxSpecDeviceTest` checks positions with this clearance and skips the shared case's `x` at the widths where it moves the capsule. If a later spec version adds the room itself, remove the constant.
+None at the moment. The 8dp between the editor date capsule and ⋯/✓, kept here on Android alone for v0.5, is part of the shared spec from v0.6 (`fitRow`).
 
 ## Debug sample data
 

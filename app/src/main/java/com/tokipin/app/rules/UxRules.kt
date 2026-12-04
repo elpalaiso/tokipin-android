@@ -14,7 +14,7 @@ import kotlin.math.abs
  * vibration) only converts its events into these calls.
  */
 object UxSpec {
-    const val VERSION = "0.5"
+    const val VERSION = "0.6"
 
     // Swipe (W = usable width of the gesture area, in dp)
     const val AXIS_LOCK_RATIO = 1.3f
@@ -481,13 +481,24 @@ object DateHeaders {
 }
 
 /**
- * Native UX v0.5 screen chrome (Figma 2026-12-03), a port of native-spec/v0.5/chrome.cjs. Lengths
- * are dp; `width` is the width of the pane the header sits in.
+ * Native UX v0.6 screen chrome, a port of native-spec/v0.6/chrome.cjs (v0.5, Figma 2026-12-03,
+ * plus the header row rule [fitRow]). Lengths are dp; `width` is the width of the pane the header
+ * sits in, and measured widths are what the layout reports at the current text size and language.
  */
 object Chrome {
     const val EDGE_INSET = 16f
     const val BUTTON_SIZE = 48f
     const val EDITOR_ACTION_GAP = 8f
+    /** The least space between any two elements of a header row (v0.6). */
+    const val ROW_GAP = 8f
+    /** A pane at least this wide lets its bars' text grow with the text size, up to the limit. */
+    const val BAR_TEXT_MIN_PANE_WIDTH = 480f
+    /** The most the text of a bar, a rail or a calendar grows (the system font scale). */
+    const val TEXT_SCALE_LIMIT = 1.3f
+
+    /** v0.6 barTextScale: 1 in a pane narrower than 480; otherwise the system scale, 1 to the limit. */
+    fun barTextScale(paneWidth: Float, textScale: Float): Float =
+        if (paneWidth < BAR_TEXT_MIN_PANE_WIDTH) 1f else textScale.coerceIn(1f, TEXT_SCALE_LIMIT)
     const val DATE_CAPSULE_WIDTH = 150f
     const val DATE_CAPSULE_HEIGHT = 48f
     const val HEADER_CAPSULE_HEIGHT = 44f
@@ -517,29 +528,126 @@ object Chrome {
             Level.YEAR -> Header(null, null, Anchor.BLOCK_LEADING, tools(false))
         }
 
-    /** Editor top bar positions, measured from the pane's leading edge. */
-    data class EditorHeader(val dateX: Float, val dateWidth: Float, val shifted: Boolean, val moreX: Float?, val checkX: Float) {
+    /** The centre element of a header row: the width it wants and the narrowest it can be. */
+    data class RowCentre(val ideal: Float, val min: Float)
+
+    /** Where [fitRow] put the centre element. [step] is the rule that fitted: 1 centred, 2 moved, 3 narrowed, 4 second row. */
+    data class PlacedCentre(val x: Float, val width: Float, val row: Int, val step: Int)
+
+    data class FitRow(val rows: Int, val leading: List<Float>, val trailing: List<Float>, val trailingRow: Int, val centre: PlacedCentre?)
+
+    /**
+     * Places the elements of one header row (v0.6 `fitRow`). [leading] and [trailing] are the
+     * measured widths of the elements held against each edge, in reading order; they keep their
+     * width and sit [gap] apart. [centre] wants the middle of the pane. The first of these that
+     * fits is used, neighbours always [gap] apart: centred at its ideal width; the same width moved
+     * just clear of its neighbours; narrowed down to its minimum; on a second row. With no centre,
+     * the trailing elements move to a second row when they would come within [gap] of the leading
+     * ones. Nothing is scaled down or made narrower than it measured.
+     */
+    fun fitRow(
+        width: Float,
+        leading: List<Float> = emptyList(),
+        trailing: List<Float> = emptyList(),
+        centre: RowCentre? = null,
+        edge: Float = EDGE_INSET,
+        gap: Float = ROW_GAP,
+    ): FitRow {
+        val leadingX = ArrayList<Float>(leading.size)
+        var cursor = edge
+        for (w in leading) { leadingX += cursor; cursor += w + gap }
+        val leadingEnd = if (leading.isNotEmpty()) cursor - gap else edge
+
+        val trailingX = FloatArray(trailing.size)
+        cursor = width - edge
+        for (i in trailing.indices.reversed()) { cursor -= trailing[i]; trailingX[i] = cursor; cursor -= gap }
+        val trailingStart = if (trailing.isNotEmpty()) cursor + gap else width - edge
+
+        if (centre == null) {
+            val apart = leading.isEmpty() || trailing.isEmpty() || trailingStart - leadingEnd >= gap
+            return FitRow(if (apart) 1 else 2, leadingX, trailingX.toList(), if (apart) 1 else 2, null)
+        }
+        val from = if (leading.isNotEmpty()) leadingEnd + gap else edge
+        val to = if (trailing.isNotEmpty()) trailingStart - gap else width - edge
+        val room = to - from
+        val middle = width / 2 - centre.ideal / 2
+        val placed = when {
+            room >= centre.ideal -> {
+                val x = maxOf(from, minOf(middle, to - centre.ideal))
+                PlacedCentre(x, centre.ideal, 1, if (x == middle) 1 else 2)
+            }
+            room >= centre.min -> PlacedCentre(from, room, 1, 3)
+            else -> {
+                val w = minOf(centre.ideal, width - 2 * edge)
+                PlacedCentre(width / 2 - w / 2, w, 2, 4)
+            }
+        }
+        return FitRow(placed.row, leadingX, trailingX.toList(), 1, placed)
+    }
+
+    /** Editor top bar positions, measured from the pane's leading edge. [row] 2 puts the capsule under the buttons. */
+    data class EditorHeader(
+        val dateX: Float, val dateWidth: Float, val row: Int, val shifted: Boolean, val narrowed: Boolean,
+        val moreX: Float?, val checkX: Float,
+    ) {
         val dateCenterX get() = dateX + dateWidth / 2
     }
 
     /**
-     * Back, the 150 date capsule, then ⋯ (only with a confirmed item to select) and ✓ 8 apart. The
-     * capsule is centred, and moves toward the leading side only as far as clears ⋯ or ✓, never
-     * past the back button. [dateWidth] is 150 unless large text needs a wider capsule.
-     *
-     * [clearance] is the room kept between the capsule and ⋯ or ✓. The shared rule (chrome.cjs)
-     * has none, so at 360dp, the most common Android width, the capsule touches ⋯ and the two read
-     * as one control. Android passes [ANDROID_DATE_CLEARANCE]; 0 gives the shared positions.
+     * Back, the date capsule, then ⋯ (only with a confirmed item to select) and ✓ 8 apart. The
+     * capsule is the centre element of [fitRow]: in the middle of the pane, moved toward the
+     * leading side when ⋯ or ✓ would come within 8 of it, narrowed down to the width its date
+     * needs, and under the buttons when even that does not fit. [capsuleWidth] is the width it
+     * wants (150, more with larger text) and [capsuleMinWidth] the measured width of its date, ⌄
+     * and padding.
      */
-    const val ANDROID_DATE_CLEARANCE = EDITOR_ACTION_GAP
+    fun editorHeader(
+        width: Float,
+        hasSelectableItems: Boolean,
+        capsuleWidth: Float = DATE_CAPSULE_WIDTH,
+        capsuleMinWidth: Float = capsuleWidth,
+    ): EditorHeader {
+        val row = fitRow(
+            width,
+            leading = listOf(BUTTON_SIZE),
+            trailing = if (hasSelectableItems) listOf(BUTTON_SIZE, BUTTON_SIZE) else listOf(BUTTON_SIZE),
+            centre = RowCentre(capsuleWidth, minOf(capsuleMinWidth, capsuleWidth)),
+            gap = EDITOR_ACTION_GAP,
+        )
+        val c = row.centre!!
+        return EditorHeader(c.x, c.width, c.row, c.step == 2, c.step == 3, if (hasSelectableItems) row.trailing.first() else null, row.trailing.last())
+    }
 
-    fun editorHeader(width: Float, hasSelectableItems: Boolean, dateWidth: Float = DATE_CAPSULE_WIDTH, clearance: Float = 0f): EditorHeader {
-        val check = width - EDGE_INSET - BUTTON_SIZE
-        val more = if (hasSelectableItems) check - EDITOR_ACTION_GAP - BUTTON_SIZE else null
-        val limit = more ?: check
-        val centred = width / 2 - dateWidth / 2
-        val x = maxOf(EDGE_INSET + BUTTON_SIZE, minOf(centred, limit - clearance - dateWidth))
-        return EditorHeader(x, dateWidth, x != centred, more, check)
+    /** Where the single-pane date header's capsules sit; [backX] is null in the year view. */
+    data class DateHeaderRow(val rows: Int, val backX: Float?, val toolsX: Float, val toolsRow: Int, val toolsWidth: Float)
+
+    /**
+     * The ‹ capsule and the tools capsule, by their measured widths ([backWidth] 0 when there is
+     * no ‹ capsule). When they would come within 8 of each other the tools capsule moves to a
+     * second row, still against the trailing edge.
+     */
+    fun dateHeaderRow(width: Float, backWidth: Float, toolsWidth: Float, toolsMinWidth: Float = toolsWidth): DateHeaderRow {
+        val row = fitRow(width, leading = if (backWidth > 0f) listOf(backWidth) else emptyList(), trailing = listOf(toolsWidth))
+        val backX = row.leading.firstOrNull()
+        if (row.rows == 1) return DateHeaderRow(1, backX, row.trailing.first(), 1, toolsWidth)
+        // Short of one row: the tools stand closer, down to their minimum, before they move.
+        val from = EDGE_INSET + backWidth + ROW_GAP
+        val room = width - EDGE_INSET - from
+        if (room >= toolsMinWidth) return DateHeaderRow(1, backX, from, 1, room)
+        return DateHeaderRow(2, backX, row.trailing.first(), 2, toolsWidth)
+    }
+
+    data class SelectionHeader(val rows: Int, val cancelX: Float, val deleteX: Float, val countX: Float, val countWidth: Float, val countRow: Int)
+
+    /**
+     * The editor's selection header: 취소 at the leading edge, 삭제 at the trailing edge and the
+     * count between them, all measured. The count has no narrower form, so when it does not fit
+     * between the buttons it moves to a second row.
+     */
+    fun selectionHeader(width: Float, cancelWidth: Float, countWidth: Float, deleteWidth: Float): SelectionHeader {
+        val row = fitRow(width, listOf(cancelWidth), listOf(deleteWidth), RowCentre(countWidth, countWidth))
+        val c = row.centre!!
+        return SelectionHeader(row.rows, row.leading.first(), row.trailing.first(), c.x, c.width, c.row)
     }
 
     enum class Dismiss { HANDLE, SCRIM_TAP, SWIPE_DOWN, SYSTEM_BACK }

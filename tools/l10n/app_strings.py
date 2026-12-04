@@ -173,9 +173,9 @@ APP = {
         {"one": "%1$d öğe seçili", "other": "%1$d öğe seçili"},
         {"one": "Выбрано: %1$d", "few": "Выбрано: %1$d", "many": "Выбрано: %1$d", "other": "Выбрано: %1$d"},
         {"one": "चुने गए आइटम: %1$d", "other": "चुने गए आइटम: %1$d"}, {"other": "เลือกแล้ว %1$d รายการ"},
-        {"one": "%1$d item selecionado", "many": "%1$d itens selecionados", "other": "%1$d itens selecionados"},
-        {"one": "%1$d elemento seleccionado", "many": "%1$d elementos seleccionados", "other": "%1$d elementos seleccionados"},
-        {"one": "%1$d elemento seleccionado", "many": "%1$d elementos seleccionados", "other": "%1$d elementos seleccionados"},
+        {"one": "%1$d selecionado", "many": "%1$d selecionados", "other": "%1$d selecionados"},
+        {"one": "%1$d seleccionado", "many": "%1$d seleccionados", "other": "%1$d seleccionados"},
+        {"one": "%1$d seleccionado", "many": "%1$d seleccionados", "other": "%1$d seleccionados"},
         {"other": "已选 %1$d 项"}, {"other": "已選取 %1$d 個項目"}, {"other": "已選取 %1$d 個項目"},
     ],
     # TP-0238

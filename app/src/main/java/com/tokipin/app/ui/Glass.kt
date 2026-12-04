@@ -242,6 +242,10 @@ fun GlassToolbar(modifier: Modifier = Modifier, content: @Composable RowScope.()
     )
 }
 
+/** The width of one [ToolbarButton]: 48dp, less (down to [TOOL_SLOT_MIN]) where the row is short. */
+val LocalToolSlot = androidx.compose.runtime.compositionLocalOf { 48.dp }
+val TOOL_SLOT_MIN = 36.dp
+
 /** One 48 × 48dp button of [GlassToolbar]; it shows the pressed fill only under the finger. */
 @Composable
 fun ToolbarButton(@DrawableRes icon: Int, description: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
@@ -249,7 +253,7 @@ fun ToolbarButton(@DrawableRes icon: Int, description: String, onClick: () -> Un
     val pressed by interaction.collectIsPressedAsState()
     Box(
         modifier
-            .size(48.dp)
+            .size(LocalToolSlot.current, 48.dp)
             .clip(CircleShape)
             .then(if (pressed) Modifier.glassSurface(GlassSurface.Pressed, CircleShape) else Modifier)
             .clickable(interactionSource = interaction, indication = ripple(), role = Role.Button, onClick = onClick)
