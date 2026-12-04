@@ -192,10 +192,15 @@ fun BrowseScreen(vm: AppViewModel, showUsageHint: Boolean) {
             Column(Modifier.fillMaxSize().contentColumn().statusBarsPadding()) {
                 SampleControls(vm)
                 BrowseTopBar(vm, role, shown, onDayMenu = { dayMenuFor = vm.selectedDate })
-                if (showUsageHint) UsageLaterHint()
-                vm.tour?.let { tour ->
-                    SampleReceipt(tour)
-                    SampleHint(vm, tour.cue.message)
+                // Hints are prose: they follow the system text size all the way (responsive-layout stage 2).
+                FullTextScale {
+                    Column {
+                        if (showUsageHint) UsageLaterHint()
+                        vm.tour?.let { tour ->
+                            SampleReceipt(tour)
+                            SampleHint(vm, tour.cue.message)
+                        }
+                    }
                 }
                 Box(
                     Modifier
@@ -262,13 +267,15 @@ fun BrowseScreen(vm: AppViewModel, showUsageHint: Boolean) {
             dragHandle = {
                 Box(Modifier.padding(top = 10.dp).size(38.dp, 4.dp).background(Color(0xFFAEBAB2), RoundedCornerShape(2.dp)))
             },
-        ) { LimitedTextScale {
+        ) { FullTextScale {
             // Figma 561:7337: the date as yyyy.MM.dd, the glass delete capsule in danger text, and
             // 취소 below it. The first focus is 취소 so a stray Enter never deletes (Figma 04).
+            // The text follows the system size all the way (responsive-layout stage 2), so the sheet
+            // scrolls when it no longer fits.
             val cancelFocus = remember { FocusRequester() }
             LaunchedEffect(date) { if (com.tokipin.app.rules.Chrome.deleteDaySheet(date, count).initialFocusOnCancel) runCatching { cancelFocus.requestFocus() } }
             val sheet = com.tokipin.app.rules.Chrome.deleteDaySheet(date, count)
-            Column(Modifier.padding(horizontal = 22.dp).padding(top = 18.dp, bottom = 24.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 22.dp).padding(top = 18.dp, bottom = 24.dp)) {
                 Text(sheet.title, style = TkType.title.copy(fontSize = 23.sp, lineHeight = 33.sp, fontWeight = FontWeight.Bold),
                     modifier = Modifier.semantics { heading(); contentDescription = DateWords.spoken(date) })
                 Spacer(Modifier.height(18.dp))
@@ -309,7 +316,7 @@ private fun ContextMenu(vm: AppViewModel, target: Any, at: Offset, boxHeight: In
     val haptics = LocalHaptics.current
     val density = LocalDensity.current
     val offset = with(density) { androidx.compose.ui.unit.DpOffset(at.x.toDp(), (at.y - boxHeight).toDp()) }
-    DropdownMenu(expanded = true, onDismissRequest = dismiss, offset = offset, containerColor = Tk.Sheet, shape = RoundedCornerShape(18.dp)) { LimitedTextScale {
+    DropdownMenu(expanded = true, onDismissRequest = dismiss, offset = offset, containerColor = Tk.Sheet, shape = RoundedCornerShape(18.dp)) { FullTextScale {
         when (target) {
             is LocalDate -> {
                 val count = vm.journal.itemsOn(target).size
@@ -420,7 +427,7 @@ private fun ViewMenu(vm: AppViewModel, role: PaneRole, shown: Level, expanded: B
         onDismissRequest = onDismiss,
         containerColor = Tk.Sheet,
         shape = RoundedCornerShape(18.dp),
-    ) { LimitedTextScale {
+    ) { FullTextScale {
         listOf(
             Triple(Level.DAILY, R.string.view_daily, R.drawable.ic_view_day),
             Triple(Level.RECORDS, R.string.view_records, R.drawable.ic_view_bento),
@@ -672,10 +679,7 @@ private fun WeekRow(start: LocalDate, date: LocalDate, onSelect: (LocalDate) -> 
             ) {
                 Text(day.dayOfWeek.short(), style = TkType.small)
                 Spacer(Modifier.height(6.dp))
-                Box(
-                    Modifier.size(34.dp).clip(CircleShape).background(if (active) Tk.Focus else Color.Transparent),
-                    contentAlignment = Alignment.Center,
-                ) {
+                DayCircle(Modifier.clip(CircleShape).background(if (active) Tk.Focus else Color.Transparent)) {
                     Text(
                         day.dayOfMonth.toString(),
                         style = TkType.body.copy(color = if (active) Tk.OnFocus else Tk.Primary, fontWeight = if (active) FontWeight.Medium else FontWeight.Normal),
@@ -683,6 +687,19 @@ private fun WeekRow(start: LocalDate, date: LocalDate, onSelect: (LocalDate) -> 
                 }
             }
         }
+    }
+}
+
+/**
+ * The week rail's day circle: 34 at least, and wider with the number when the text grows (4 around
+ * it), so a large number is never cut by a fixed circle (responsive-layout stage 2).
+ */
+@Composable
+private fun DayCircle(modifier: Modifier, number: @Composable () -> Unit) {
+    androidx.compose.ui.layout.Layout(content = number, modifier = modifier) { measurables, _ ->
+        val text = measurables.first().measure(androidx.compose.ui.unit.Constraints())
+        val side = maxOf(34.dp.roundToPx(), maxOf(text.width, text.height) + 8.dp.roundToPx())
+        layout(side, side) { text.place((side - text.width) / 2, (side - text.height) / 2) }
     }
 }
 
@@ -763,9 +780,12 @@ private fun MonthRail(vm: AppViewModel, list: List<YearMonth>, dragFraction: Flo
     fun indexOf(m: YearMonth) = list.indexOf(m).coerceAtLeast(0)
     fun monthAt(i: Int): YearMonth = list[i.coerceIn(0, count - 1)]
     val hints = remember(list, vm.recordedMonth) { com.tokipin.app.rules.RecordedMonths.listHints(list, vm.recordedMonth) }
-    BoxWithConstraints(Modifier.fillMaxWidth().height(66.dp).testTag("monthRail")) {
-        // Neighbours on each side adapt to the width and the text size (2 on phones by default).
-        val side = com.tokipin.app.rules.RecordedMonths.sideSlots(maxWidth.value, density.fontScale)
+    // Large text (responsive-layout stage 2, R-A): the bands, the capsule and the slot are minimum
+    // sizes measured from the text at the current size; by default they are the Figma 66 / 14 / 48 × 34.
+    val railSizes = rememberRailSizes()
+    BoxWithConstraints(Modifier.fillMaxWidth().height(railSizes.height).testTag("monthRail")) {
+        // Neighbours on each side adapt to the width and the measured capsule (2 on phones by default).
+        val side = com.tokipin.app.rules.RecordedMonths.sideSlots(maxWidth.value, railSizes.capsule.width.value)
         val slot = maxWidth / (2 * side + 1)
         val state = rememberLazyListState(initialFirstVisibleItemIndex = indexOf(vm.recordedMonth))
         val snap = androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior(
@@ -834,7 +854,7 @@ private fun MonthRail(vm: AppViewModel, list: List<YearMonth>, dragFraction: Flo
                 ) {
                     // Fixed bands: the hint line on top, the month number and capsule below. A hint
                     // appearing never moves the number's baseline or the capsule.
-                    Box(Modifier.fillMaxWidth().height(RAIL_HINT_BAND).align(Alignment.TopCenter), contentAlignment = Alignment.BottomCenter) {
+                    Box(Modifier.fillMaxWidth().height(railSizes.band).align(Alignment.TopCenter), contentAlignment = Alignment.BottomCenter) {
                         androidx.compose.animation.Crossfade(
                             targetState = hints.getOrNull(i),
                             animationSpec = tween(if (reduceMotion) UxSpec.REDUCED_MOTION_FADE_MS else UxSpec.COMMIT_MS),
@@ -842,29 +862,25 @@ private fun MonthRail(vm: AppViewModel, list: List<YearMonth>, dragFraction: Flo
                         ) { hint ->
                             if (hint != null) Text(
                                 hint, maxLines = 1,
-                                style = TkType.small.copy(fontSize = 10.sp, color = Tk.Muted),
+                                style = RAIL_HINT_STYLE,
                                 modifier = Modifier.testTag("railHint_$month").clearAndSetSemantics { },
                             )
                         }
                     }
                     Box(
-                        Modifier.fillMaxWidth().padding(top = RAIL_HINT_BAND).fillMaxSize().testTag("railNumber_$month"),
+                        Modifier.fillMaxWidth().padding(top = railSizes.band).fillMaxSize().testTag("railNumber_$month"),
                         contentAlignment = Alignment.Center,
                     ) {
                         // Figma 202:2305: the centred month on a 48 × 34 glass capsule in the focus blue.
                         if (current) Box(
-                            Modifier.size(48.dp, 34.dp)
+                            Modifier.size(railSizes.capsule)
                                 .background(Color(0x24BBD2F2), RoundedCornerShape(18.dp))
                                 .border(1.dp, Color(0x6BBBD2F2), RoundedCornerShape(18.dp))
                                 .testTag("railCapsule"),
                         )
                         Text(
                             month.monthValue.toString(),
-                            style = TkType.title.copy(
-                                fontSize = if (current) 21.sp else 18.sp,
-                                fontWeight = if (current) FontWeight.Bold else FontWeight.Medium,
-                                color = if (current) Color(0xFFD5E4F7) else Color(0xFFC3CDC5),
-                            ),
+                            style = if (current) RAIL_CURRENT_STYLE else RAIL_NUMBER_STYLE,
                             modifier = Modifier.clearAndSetSemantics { },
                         )
                     }
@@ -874,7 +890,36 @@ private fun MonthRail(vm: AppViewModel, list: List<YearMonth>, dragFraction: Flo
     }
 }
 
-private val RAIL_HINT_BAND = 14.dp
+private val RAIL_HINT_STYLE get() = TkType.small.copy(fontSize = 10.sp, lineHeight = 14.sp, color = Tk.Muted)
+private val RAIL_CURRENT_STYLE get() = TkType.title.copy(fontSize = 21.sp, fontWeight = FontWeight.Bold, color = Color(0xFFD5E4F7))
+private val RAIL_NUMBER_STYLE get() = TkType.title.copy(fontSize = 18.sp, fontWeight = FontWeight.Medium, color = Color(0xFFC3CDC5))
+
+/** Month rail bands: the hint line, the selected month's capsule and the rail's whole height. */
+private class RailSizes(val band: androidx.compose.ui.unit.Dp, val capsule: androidx.compose.ui.unit.DpSize, val height: androidx.compose.ui.unit.Dp)
+
+/**
+ * The rail's sizes at the current text size, from the widest selected number ("12") and the hint
+ * line: a 48 × 34 capsule with 12 / 2 around the number at least, a 14 hint band at least, and 52
+ * for the number row at least (Figma 202:2305 at the default size). Nothing depends on which hint
+ * is showing, so a hint appearing never moves the numbers.
+ */
+@Composable
+private fun rememberRailSizes(): RailSizes {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val density = LocalDensity.current
+    return remember(measurer, density) {
+        with(density) {
+            val number = measurer.measure("12", RAIL_CURRENT_STYLE, softWrap = false, maxLines = 1).size
+            val hint = measurer.measure("2026", RAIL_HINT_STYLE, softWrap = false, maxLines = 1).size
+            val capsule = androidx.compose.ui.unit.DpSize(
+                maxOf(48.dp, number.width.toDp() + 24.dp),
+                maxOf(34.dp, number.height.toDp() + 4.dp),
+            )
+            val band = maxOf(14.dp, hint.height.toDp())
+            RailSizes(band, capsule, band + maxOf(52.dp, capsule.height + 18.dp))
+        }
+    }
+}
 
 @Composable
 private fun MonthPage(vm: AppViewModel, month: YearMonth, onLongPress: (LocalDate) -> Unit) {

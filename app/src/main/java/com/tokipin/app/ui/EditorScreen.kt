@@ -207,8 +207,9 @@ fun EditorScreen(vm: AppViewModel, showUsageHint: Boolean) {
         Column(Modifier.fillMaxSize().contentColumn().statusBarsPadding().navigationBarsPadding().imePadding()) {
             if (!compactTour) SampleControls(vm, onNext = ::nextGuideAction)
             BarTextScale { if (selection != null) SelectionHeader(vm, selection) else EditorHeader(vm, draft.items.isNotEmpty(), compactTour, ::nextGuideAction) }
-            if (showUsageHint) UsageLaterHint()
-            if (cue == R.string.onboarding_save_guide) SampleHint(vm, cue, Modifier.align(Alignment.End))
+            // Hints under the header are prose and follow the system text size (responsive-layout stage 2).
+            if (showUsageHint) FullTextScale { UsageLaterHint() }
+            if (cue == R.string.onboarding_save_guide) FullTextScale { SampleHint(vm, cue, Modifier.align(Alignment.End)) }
 
             val edge = with(LocalDensity.current) { 64.dp.toPx() }
             val listBounds = remember { arrayOfNulls<androidx.compose.ui.geometry.Rect>(1) }
@@ -793,7 +794,7 @@ private fun EditorRow(
                 onDismissRequest = { menuOpen = false },
                 containerColor = Tk.Sheet,
                 shape = RoundedCornerShape(14.dp),
-            ) { LimitedTextScale {
+            ) { FullTextScale {
                 DropdownMenuItem(
                     text = { Text(deleteText, style = TkType.body.copy(color = Tk.DangerText)) },
                     leadingIcon = { TkIcon(R.drawable.ic_trash, size = 18.dp, tint = Tk.DangerText) },

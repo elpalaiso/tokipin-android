@@ -165,11 +165,13 @@ fun SearchScreen(vm: AppViewModel) {
         Column(Modifier.fillMaxSize().contentColumn().statusBarsPadding().imePadding()) {
             SampleControls(vm)
             // Glass ‹ and the field on a glass capsule (the same surface as every other control).
-            Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 16.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            // The query is the person's own words: it follows the system text size all the way and
+            // the capsule grows with it from 48 (responsive-layout stage 2).
+            FullTextScale { Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 16.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 GlassIconButton(R.drawable.ic_back, stringResource(R.string.cd_close_search), vm::closeSearch, Modifier.testTag("closeSearch"))
                 Spacer(Modifier.width(8.dp))
                 Row(
-                    Modifier.weight(1f).height(48.dp)
+                    Modifier.weight(1f).heightIn(min = 48.dp)
                         .glassSurface(if (LocalHighContrast.current) GlassSurface.Opaque else GlassSurface.Normal, CapsuleShape)
                         .padding(start = 14.dp, end = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -205,9 +207,9 @@ fun SearchScreen(vm: AppViewModel) {
                         ) { TkIcon(R.drawable.ic_close, size = 16.dp, tint = Tk.Secondary) }
                     }
                 }
-            }
+            } }
             if (vm.searchQuery.isNotBlank() && hitsFor == vm.searchQuery && hits.isEmpty()) {
-                Text(stringResource(R.string.search_none), style = TkType.body.copy(color = Tk.Secondary), modifier = Modifier.padding(24.dp))
+                FullTextScale { Text(stringResource(R.string.search_none), style = TkType.body.copy(color = Tk.Secondary), modifier = Modifier.padding(24.dp)) }
             }
             LazyColumn(modifier = Modifier.testTag("searchResults"), contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp)) {
                 var lastDate: LocalDate? = null
