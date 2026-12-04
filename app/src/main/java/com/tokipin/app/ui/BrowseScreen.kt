@@ -72,7 +72,9 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -679,21 +681,23 @@ private fun DayBody(vm: AppViewModel, shown: LocalDate) {
     }
     val scroll = rememberScrollState()
     val pointed = vm.tour?.pointsAtStory(vm, shown) == true
-    var storyBounds by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    // The highlight's top and bottom in the scroll content, px (v0.12 tourStoryReveal's target).
+    var ringSpan by remember { mutableStateOf<Pair<Float, Float>?>(null) }
+    var blockTop by remember { mutableStateOf(0f) }
     val reduceMotion = LocalReduceMotion.current
-    val margin = with(LocalDensity.current) { 20.dp.roundToPx() }
-    // The story step brings the story into view once as it begins (reduced motion: at once).
-    LaunchedEffect(pointed, storyBounds != null) {
-        val (top, bottom) = storyBounds ?: return@LaunchedEffect
+    val density = LocalDensity.current
+    // Entering the story step scrolls once so the highlight shows whole (reduced motion: at once).
+    LaunchedEffect(pointed, ringSpan != null) {
+        val (top, bottom) = ringSpan ?: return@LaunchedEffect
         if (!pointed) return@LaunchedEffect
-        val viewport = scroll.viewportSize
-        val from = scroll.value
-        val to = when {
-            top - margin < from -> top - margin
-            bottom + margin > from + viewport -> minOf(top - margin, bottom + margin - viewport)
-            else -> return@LaunchedEffect
-        }.coerceIn(0, scroll.maxValue)
-        if (reduceMotion) scroll.scrollTo(to) else scroll.animateScrollTo(to)
+        val px = density.density
+        val reveal = com.tokipin.app.rules.TourStory.reveal(
+            (blockTop + top) / px, (blockTop + bottom) / px,
+            scroll.value / px, (scroll.value + scroll.viewportSize) / px, reduceMotion,
+        )
+        if (reveal.scrollBy <= 0f) return@LaunchedEffect
+        val to = (scroll.value + reveal.scrollBy * px).toInt().coerceIn(0, scroll.maxValue)
+        if (reveal.animated) scroll.animateScrollTo(to) else scroll.scrollTo(to)
     }
     Column(
         Modifier
@@ -713,10 +717,11 @@ private fun DayBody(vm: AppViewModel, shown: LocalDate) {
                 highlighted = vm.highlightId == AppViewModel.STORY_HIGHLIGHT && shown == vm.selectedDate,
                 tag = shown.toString(),
                 guided = pointed,
+                onRing = { top, bottom -> ringSpan = top to bottom },
                 modifier = Modifier.onPlaced { c ->
-                    // In scroll content: the column's own 20 top padding comes first.
-                    val top = c.positionInParent().y.toInt() + margin
-                    storyBounds = top to top + c.size.height
+                    // In scroll content: the column's own 20 top padding comes first; the ring is
+                    // measured below the block's 16 top gap.
+                    blockTop = c.positionInParent().y + with(density) { (20.dp + 16.dp).toPx() }
                 },
             ) { vm.openStory(shown) }
         }
@@ -735,20 +740,45 @@ private fun StoryBlock(
     highlighted: Boolean,
     tag: String,
     guided: Boolean = false,
+    onRing: (top: Float, bottom: Float) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier,
     onOpen: () -> Unit,
 ) {
     val shape = RoundedCornerShape(10.dp)
     val editLabel = stringResource(R.string.item_edit)
+    // The story text's bounds inside this block, px (for the story step's highlight).
+    var textBounds by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
+    val density = LocalDensity.current
+    val inner = with(density) { 4.dp.toPx() }
+    // v0.12 tourStoryTarget: around the story at 8 outside its text, or the faint row's tap area
+    // (338 wide at most, the row's height). Width 2, radius 12, not scaled with the text size.
+    fun ring(size: androidx.compose.ui.geometry.Size): androidx.compose.ui.geometry.Rect = with(density) {
+        val t = textBounds
+        if (story != null && t != null) {
+            val inset = com.tokipin.app.rules.TourStory.STORY_INSET.dp.toPx()
+            androidx.compose.ui.geometry.Rect(t.left + inner - inset, t.top - inset, t.right + inner + inset, t.bottom + inset)
+        } else androidx.compose.ui.geometry.Rect(0f, 0f, minOf(size.width, com.tokipin.app.rules.TourStory.PROMPT_WIDTH.dp.toPx()), size.height)
+    }
     Box(
         modifier
             // 20 below the last fragment row: 16 here plus the column's 4.
             .padding(top = 16.dp)
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            // Story step of the sample tour (Figma 750:286): the same ring as the other steps,
-            // around the whole story or the faint write line.
-            .tourTarget(guided, shape)
+            .onSizeChanged { if (guided && story == null) ring(androidx.compose.ui.geometry.Size(it.width.toFloat(), it.height.toFloat())).let { r -> onRing(r.top, r.bottom) } }
+            // Story step of the sample tour (Figma 750:286): drawn before the clip, so the ring may
+            // sit outside the block.
+            .then(if (guided) Modifier.drawBehind {
+                val r = ring(size)
+                val w = com.tokipin.app.rules.TourStory.HIGHLIGHT_WIDTH.dp.toPx()
+                drawRoundRect(
+                    color = Tk.Focus.copy(alpha = 0.85f),
+                    topLeft = androidx.compose.ui.geometry.Offset(r.left + w / 2, r.top + w / 2),
+                    size = androidx.compose.ui.geometry.Size(r.width - w, r.height - w),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(com.tokipin.app.rules.TourStory.HIGHLIGHT_RADIUS.dp.toPx()),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(w),
+                )
+            } else Modifier)
             .clip(shape)
             .then(if (highlighted) Modifier.background(Tk.SheetRow.copy(alpha = 0.7f)).border(1.dp, Tk.Focus.copy(alpha = 0.7f), shape) else Modifier)
             .then(
@@ -763,8 +793,13 @@ private fun StoryBlock(
             .testTag(if (story != null) "dayStory_$tag" else "writeStory_$tag"),
         contentAlignment = Alignment.CenterStart,
     ) {
-        if (story != null) Text(story, style = StoryStyle.copy(color = Tk.Primary.copy(alpha = STORY_TEXT_ALPHA)))
+        if (story != null) Text(story, style = StoryStyle.copy(color = Tk.Primary.copy(alpha = STORY_TEXT_ALPHA)),
+            modifier = Modifier.onPlaced { textBounds = it.boundsInParent() })
         else Text(stringResource(R.string.story_write), style = StoryStyle.copy(color = Tk.Primary.copy(alpha = STORY_PROMPT_ALPHA)))
+    }
+    if (guided && story != null) {
+        // The text is placed after the block's size is known: report the story ring once it is.
+        LaunchedEffect(textBounds) { textBounds?.let { t -> onRing(t.top - with(density) { com.tokipin.app.rules.TourStory.STORY_INSET.dp.toPx() }, t.bottom + with(density) { com.tokipin.app.rules.TourStory.STORY_INSET.dp.toPx() }) } }
     }
 }
 

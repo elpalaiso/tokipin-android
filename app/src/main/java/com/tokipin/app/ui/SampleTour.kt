@@ -12,6 +12,7 @@ import com.tokipin.app.data.EntryKind
 import com.tokipin.app.data.Journal
 import com.tokipin.app.data.SampleGenerator
 import com.tokipin.app.rules.Level
+import com.tokipin.app.rules.TourStory
 import kotlinx.serialization.json.Json
 import java.time.LocalDate
 import java.time.YearMonth
@@ -71,6 +72,9 @@ internal class SampleTour(
         if (!guided) return
         if (from == Level.YEAR && to == Level.MONTH) {
             cue = BrowseCue.PickDay
+        } else if (cue == BrowseCue.Story && from == Level.DAILY && sheet == null) {
+            // v0.12 tourStoryEvent.leaveDay: leaving 일간 (pinch, view menu, back) ends the tour like 다음.
+            if (TourStory.event(TourStory.Event.LEAVE_DAY).step == TourStory.Step.END) invite()
         } else replayBrowse(to)
     }
 
@@ -111,8 +115,8 @@ internal class SampleTour(
      * The day picked at the PickDay step has opened. A day with moments has a story line, so the
      * story step comes first; a day without moments ends the walk as before.
      */
-    fun pickedDay(hasMoments: Boolean) {
-        if (hasMoments) { cue = BrowseCue.Story; scrollTarget = null } else invite()
+    fun pickedDay(itemCount: Int) {
+        if (TourStory.afterPickDay(itemCount) == TourStory.Step.STORY) { cue = BrowseCue.Story; scrollTarget = null } else invite()
     }
 
     /** Whether the story block of [date] is the one the story step points at. */
@@ -157,21 +161,16 @@ internal class SampleTour(
             }
             BrowseCue.MonthZoom -> vm.pinchTo(Level.YEAR, vm.visibleMonth, null)
             BrowseCue.YearOpen -> vm.openMonth(YearMonth.from(vm.selectedDate))
-            BrowseCue.PickDay -> vm.openDay(pickDayTarget(vm.journal, vm.visibleMonth, vm.selectedDate))
+            BrowseCue.PickDay -> vm.openDay(pickDayTarget(vm.journal, vm.visibleMonth, com.tokipin.app.rules.AppClock.today()))
             // Next never opens the story editor; it ends the walk with '내 기록 시작'.
             BrowseCue.Story -> invite()
         }
     }
 
     companion object {
-        /**
-         * The day Next opens at PickDay: the latest day of [month] with a story; without one, the
-         * selected day when it is in [month], else the month's latest recorded day (as before;
-         * [Journal.datesIn] is newest first).
-         */
-        fun pickDayTarget(journal: Journal, month: YearMonth, selected: LocalDate): LocalDate =
-            journal.datesIn(month).firstOrNull { journal.storyOn(it) != null }
-                ?: if (YearMonth.from(selected) == month) selected else journal.datesIn(month).firstOrNull() ?: month.atDay(1)
+        /** v0.12 `tourPickDayNext`: the day Next opens at PickDay. */
+        fun pickDayTarget(journal: Journal, month: YearMonth, today: LocalDate): LocalDate =
+            TourStory.pickDayNext(month, today, journal.datesIn(month)) { journal.storyOn(it) != null }.open
 
         fun create(today: LocalDate, resources: Resources): SampleTour {
             val words = resources.openRawResource(R.raw.sample_words).bufferedReader().use { Json.decodeFromString<Map<String, String>>(it.readText()) }

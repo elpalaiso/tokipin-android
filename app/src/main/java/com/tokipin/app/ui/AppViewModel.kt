@@ -913,7 +913,7 @@ class AppViewModel private constructor(
         val pickedLastDay = level == Level.MONTH && tour?.guided == true && tour.cue == BrowseCue.PickDay
         val changed = selectDate(date)
         val opened = changeLevel(Level.DAILY)
-        if (pickedLastDay && opened) tour?.pickedDay(journal.itemsOn(date).isNotEmpty())
+        if (pickedLastDay && opened) tour?.pickedDay(journal.itemsOn(date).size)
         return opened || changed
     }
 
