@@ -14,15 +14,10 @@ class LargeTextTest {
         assertFalse(LargeText.miniMonthDigits(10f, 10.1f))
     }
 
-    @Test fun monthCellsShowACountOnceTwoCharactersNoLongerFit() {
-        assertTrue(LargeText.monthCellPreviews(37f, 20f))
-        assertFalse(LargeText.monthCellPreviews(37f, 38f))
-    }
-
     @Test fun theMonthNumberStopsGrowingWhenItFillsTheCell() {
-        assertEquals(1f, LargeText.fitScale(37f, 30f))
-        assertEquals(0.755f, LargeText.fitScale(37f, 49f))
-        assertEquals(1f, LargeText.fitScale(37f, 0f))
+        assertEquals(1f, LargeText.fit(37f, 30f))
+        assertEquals(0.755f, LargeText.fit(37f, 49f))
+        assertEquals(0.714f, LargeText.fit(35f, 49f))
     }
 
     @Test fun theWeekRailShowsSevenFiveOrThreeDays() {

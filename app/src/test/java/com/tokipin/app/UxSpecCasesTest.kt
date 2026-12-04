@@ -43,13 +43,13 @@ import java.time.YearMonth
 import java.util.Locale
 
 /**
- * Runs every case of the shared Tokipin-Native-UX-v0.8.json (the same file the iOS tests read)
+ * Runs every case of the shared Tokipin-Native-UX-v0.9.json (the same file the iOS tests read)
  * against the Android rules. Cases that need a running UI are listed in [ON_DEVICE] and run in
  * androidTest (UxSpecDeviceTest); a case missing from both fails this test.
  */
 class UxSpecCasesTest {
     private val spec: JsonObject = Json.parseToJsonElement(
-        javaClass.classLoader!!.getResource("Tokipin-Native-UX-v0.8.json")!!.readText(),
+        javaClass.classLoader!!.getResource("Tokipin-Native-UX-v0.9.json")!!.readText(),
     ).jsonObject
 
     private val cases: List<JsonObject> = spec["tests"]!!.jsonArray.map { it.jsonObject }
@@ -61,6 +61,7 @@ class UxSpecCasesTest {
 
     @Test fun specVersionMatchesTheRulesInTheApp() {
         assertEquals(UxSpec.VERSION, spec.s("version"))
+        CalendarTextSpec.constants(spec)
         val swipe = spec["swipe"]!!.jsonObject
         assertEquals(UxSpec.DISTANCE_COMMIT_W, swipe.f("distanceCommitFractionOfW"))
         assertEquals(UxSpec.FLICK_MIN_DISTANCE_W, swipe.f("flickMinDistanceFractionOfW"))
@@ -137,6 +138,7 @@ class UxSpecCasesTest {
                 )?.toString())
             "storyEntry", "storyCounter", "storyInput", "storyCommit", "storyBack", "storyEditorHeader",
             "storyDeleteSheet", "storySearch", "storySnippet", "storyImport", "storyExport" -> DayStorySpec.run(case.s("group"), case.s("id"), given, expected)
+            in CalendarTextSpec.GROUPS -> CalendarTextSpec.run(case.s("group"), case.s("id"), given, expected)
             else -> error("unknown group")
         }
     }
