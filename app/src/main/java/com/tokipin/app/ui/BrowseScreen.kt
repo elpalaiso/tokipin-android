@@ -1012,8 +1012,9 @@ private fun rememberRailSizes(): RailSizes {
             val number = measurer.measure("12", RAIL_CURRENT_STYLE, softWrap = false, maxLines = 1).size
             val hint = measurer.measure("2026", RAIL_HINT_STYLE, softWrap = false, maxLines = 1).size
             val capsule = androidx.compose.ui.unit.DpSize(
-                maxOf(48.dp, number.width.toDp() + 24.dp),
-                maxOf(34.dp, number.height.toDp() + 4.dp),
+                // v0.9 monthRail: ⌈number⌉ + 24 × ⌈line⌉ + 6, 48 × 34 at least.
+                com.tokipin.app.rules.LargeText.railCapsule(number.width.toDp().value, number.height.toDp().value).width.dp,
+                com.tokipin.app.rules.LargeText.railCapsule(number.width.toDp().value, number.height.toDp().value).height.dp,
             )
             val band = maxOf(14.dp, hint.height.toDp())
             RailSizes(band, capsule, band + maxOf(52.dp, capsule.height + 18.dp))
@@ -1305,6 +1306,7 @@ private fun MonthView(vm: AppViewModel) {
  * the heights the rows take, so placing a date under the fingers needs no layout pass.
  */
 private class MonthMetrics(
+    val width: Dp,
     val previews: Boolean,
     val number: androidx.compose.ui.text.TextStyle,
     val count: androidx.compose.ui.text.TextStyle,
@@ -1357,14 +1359,14 @@ private fun rememberMonthMetrics(width: Dp): MonthMetrics {
                 measurer.measure(text, style, softWrap = false, maxLines = 1).size
             // List padding 12 each side and the frame's 4 give the column; its inner width is 4 less.
             val cell = (width - 24.dp - 8.dp) / 7
-            val inner = cell.value - com.tokipin.app.rules.LargeText.MONTH_CELL_INSET
+            val inner = cell.value - 2 * com.tokipin.app.rules.LargeText.MONTH_CELL_SIDE
             fun widest(style: androidx.compose.ui.text.TextStyle) = (10..31).maxOf { size(it.toString(), style).width }.toDp().value
             // Android 14 scales large sizes non-linearly, so a smaller size may still be wider than
             // the straight ratio says: measure again until the widest number fits.
             fun fitted(base: androidx.compose.ui.text.TextStyle, pad: Float): androidx.compose.ui.text.TextStyle {
                 var style = base
                 repeat(3) {
-                    val scale = com.tokipin.app.rules.LargeText.fitScale(inner, widest(style) + pad)
+                    val scale = com.tokipin.app.rules.LargeText.fit(inner, widest(style) + pad)
                     if (scale >= 1f) return style
                     style = style.copy(fontSize = style.fontSize * scale, lineHeight = style.lineHeight * scale)
                 }
@@ -1375,8 +1377,11 @@ private fun rememberMonthMetrics(width: Dp): MonthMetrics {
                 MONTH_PREVIEW_STYLE.copy(color = Color(0xFFD5E4F7), fontWeight = FontWeight.Medium),
                 MONTH_COUNT_SIDE.value * 2,
             )
-            val previews = com.tokipin.app.rules.LargeText.monthCellPreviews(inner, size("가나", MONTH_PREVIEW_STYLE).width.toDp().value)
+            val previews = com.tokipin.app.rules.LargeText.monthCell(
+                cell.value, 0f, size(com.tokipin.app.rules.LargeText.PREVIEW_SAMPLE, MONTH_PREVIEW_STYLE).width.toDp().value, itemCount = 1,
+            ).content == com.tokipin.app.rules.LargeText.CellContent.PREVIEW
             MonthMetrics(
+                width = width,
                 previews = previews,
                 number = number,
                 count = count,
@@ -1391,6 +1396,33 @@ private fun rememberMonthMetrics(width: Dp): MonthMetrics {
 
 private val MONTH_COUNT_PAD = 1.dp
 private val MONTH_COUNT_SIDE = 5.dp
+
+/**
+ * v0.9 monthWeekdays: the weekday row uses short names while the widest fits a column, else the
+ * shortest names, shrunk only when even those do not fit.
+ */
+private class MonthWeekdays(val veryShort: Boolean, val style: androidx.compose.ui.text.TextStyle) {
+    fun label(day: DayOfWeek): String =
+        day.getDisplayName(if (veryShort) DateTextStyle.NARROW else DateTextStyle.SHORT, AppLocale.format)
+}
+
+@Composable
+private fun rememberMonthWeekdays(width: Dp): MonthWeekdays {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val density = LocalDensity.current
+    val locale = AppLocale.format
+    return remember(measurer, density, locale, width) {
+            with(density) {
+                fun widest(style: DateTextStyle) = weekdays().maxOf {
+                    measurer.measure(it.getDisplayName(style, locale), TkType.small, softWrap = false, maxLines = 1).size.width
+                }.toDp().value
+                // The row's 16 padding each side, then seven columns.
+                val column = (width.value - 32f) / 7f
+                val (veryShort, scale) = com.tokipin.app.rules.LargeText.monthWeekdays(column, widest(DateTextStyle.SHORT), widest(DateTextStyle.NARROW))
+                MonthWeekdays(veryShort, TkType.small.copy(fontSize = TkType.small.fontSize * scale, lineHeight = TkType.small.lineHeight * scale))
+            }
+    }
+}
 
 @Composable
 private fun MonthViewContent(vm: AppViewModel, metrics: MonthMetrics) {
@@ -1450,7 +1482,8 @@ private fun MonthViewContent(vm: AppViewModel, metrics: MonthMetrics) {
     Column(Modifier.fillMaxSize()) {
         // Weekday header stays fixed while months scroll underneath (Figma 04 · 월간 해가 바뀌는 경계).
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
-            weekdays().forEach { Text(it.short(), style = TkType.small, textAlign = TextAlign.Center, modifier = Modifier.weight(1f)) }
+            val names = rememberMonthWeekdays(metrics.width)
+            weekdays().forEach { Text(names.label(it), style = names.style, textAlign = TextAlign.Center, softWrap = false, maxLines = 1, modifier = Modifier.weight(1f)) }
         }
         LazyColumn(state = state, modifier = Modifier.testTag("calendarList"), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 110.dp)) {
             itemsIndexed(rows, key = { _, r ->
@@ -1569,7 +1602,7 @@ private fun MonthCell(date: LocalDate, items: List<Entry>, metrics: MonthMetrics
                 contentDescription = DateWords.spoken(date) + if (items.isEmpty()) "" else ", " + items.joinToString(", ") { time.text(it) }
                 this.selected = selected
             }
-            .padding(vertical = 6.dp, horizontal = 2.dp),
+            .padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
@@ -1732,7 +1765,7 @@ private fun MiniMonth(month: YearMonth, journal: com.tokipin.app.data.Journal, s
         val primary = Tk.Primary
         val muted = Tk.Muted
         val dot = Tk.Focus
-        val faint = Tk.Secondary.copy(alpha = 0.35f)
+        val faint = Tk.Secondary.copy(alpha = com.tokipin.app.rules.LargeText.OTHER_DOT_OPACITY)
         // Large text (stage 3, Y-C): once the widest number (1–31) no longer fits its cell, the
         // month is a dot grid of square cells: a larger focus dot for each recorded day, a faint
         // one for the others.
@@ -1777,16 +1810,16 @@ val RecordedDaysKey = androidx.compose.ui.semantics.SemanticsPropertyKey<List<Lo
 private var androidx.compose.ui.semantics.SemanticsPropertyReceiver.recordedDays by RecordedDaysKey
 
 /** Dot sizes of a mini month drawn as a dot grid (Y-C): a recorded day, any other day. */
-private val MINI_DOT_ON = 6.dp
-private val MINI_DOT_OFF = 2.5.dp
+private val MINI_DOT_ON = com.tokipin.app.rules.LargeText.RECORDED_DOT.dp
+private val MINI_DOT_OFF = com.tokipin.app.rules.LargeText.OTHER_DOT.dp
 
 /** Day numbers 1–31 of the mini months, measured once per style and colour. */
 private class MiniDayText(private val measurer: androidx.compose.ui.text.TextMeasurer, private val density: androidx.compose.ui.unit.Density) {
     private val cache = HashMap<Long, androidx.compose.ui.text.TextLayoutResult>()
     private var widestSize: IntSize? = null
 
-    /** The widest day number (bold, 1–31) and the numbers' height, in px. */
-    fun widest(color: Color): IntSize = widestSize ?: (1..31).map { layout(it, true, color).size }.let { sizes ->
+    /** The widest day number (bold, 10–31) and the numbers' height, in px. */
+    fun widest(color: Color): IntSize = widestSize ?: (10..31).map { layout(it, true, color).size }.let { sizes ->
         IntSize(sizes.maxOf { it.width }, sizes.maxOf { it.height })
     }.also { widestSize = it }
 
