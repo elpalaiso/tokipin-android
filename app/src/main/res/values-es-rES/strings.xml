@@ -42,14 +42,14 @@
     <string name="cd_close_search">Cerrar la búsqueda</string>
     <string name="privacy_policy">Política de privacidad</string>
     <string name="terms">Condiciones de uso</string>
-    <string name="policy_revision">Borrador revisado · 27 de noviembre de 2026</string>
+    <string name="policy_revision">Fecha de entrada en vigor · 30 de noviembre de 2026</string>
     <string name="privacy_lead">Stepzu, con sede en la República de Corea, gestiona las apps de Tokipin y la demo web. Tus notas personales se guardan en tu dispositivo. Esta política explica cómo tratamos las estadísticas de uso que decidas compartir y los correos que nos envíes.</string>
     <string name="privacy_h1">¿Qué información se guarda?</string>
     <string name="privacy_b1">La app guarda las palabras, los emojis, los lugares y las horas que introduces, además de la fecha de la nota y el orden de sus elementos. Esta información y los borradores te permiten seguir escribiendo sin conexión y buscar y editar tus notas por fecha.</string>
     <string name="privacy_h2">¿Accede Tokipin a mi ubicación o calendario?</string>
     <string name="privacy_b2">Tú escribes el nombre de cada lugar. Tokipin no pide acceso a la ubicación ni al calendario de tu dispositivo. En el calendario de la app aparecen tus propias notas.</string>
     <string name="privacy_h3">¿Cómo se guardan y se borran las notas?</string>
-    <string name="privacy_b3">Puedes consultar tus notas en el calendario o buscarlas y borrar un elemento o todas las notas de un día. Se conservan hasta que las elimines o borres los datos de la app. Al borrar esos datos, también se eliminan las notas y los borradores de ese dispositivo.</string>
+    <string name="privacy_b3">Puedes consultar tus notas en el calendario o buscarlas y borrar un momento o todas las notas de un día. Se conservan hasta que las elimines o borres los datos de la app. Al borrar esos datos, también se eliminan las notas y los borradores de ese dispositivo.</string>
     <string name="privacy_h4">Archivos exportados y copias de seguridad del dispositivo</string>
     <string name="privacy_b4">Desde los ajustes puedes exportar las notas guardadas a un archivo JSON. El archivo se conserva aunque elimines las notas en la app, así que debes gestionarlo donde lo hayas guardado. Tokipin no ofrece sincronización mediante una cuenta. Que las notas se incluyan en las copias de seguridad y en la restauración depende del sistema operativo y de los ajustes de copia de seguridad de la app.</string>
     <string name="privacy_h5">Responsable de Tokipin y contacto para consultas de privacidad</string>
@@ -64,7 +64,7 @@
     <string name="usage_label">Compartir estadísticas de uso de la app</string>
     <string name="usage_prompt">¿Nos ayudas a mejorar Tokipin?</string>
     <string name="usage_body">Las estadísticas de uso, como el número de veces que se abre la app o se guardan notas, nos ayudan a detectar dificultades y mejorar las funciones. No enviamos el contenido de tus notas ni tus términos de búsqueda.</string>
-    <string name="usage_share">Me apunto</string>
+    <string name="usage_share">Compartir estadísticas</string>
     <string name="usage_later">Ahora no</string>
     <string name="privacy_usage_body">Si activas esta opción, utilizamos Google Analytics for Firebase, de Google LLC (Estados Unidos), para entender cómo se usa la app y mejorar sus funciones. La app envía a Google, mediante una conexión cifrada, datos sobre las veces que la abres, el tiempo de uso y si has guardado una nota, junto con un identificador de la instalación, la versión de la app e información sobre el dispositivo y su sistema operativo. No se envían el contenido ni las fechas de tus notas, los borradores ni los términos de búsqueda.</string>
     <string name="privacy_usage_title">Compartir estadísticas de uso de la app</string>
@@ -83,8 +83,8 @@
     <string name="terms_practice_body">En la app puedes explorar el calendario de ejemplo y practicar añadiendo notas. Al empezar tu propio diario, se abre un calendario vacío. Las notas de práctica no se trasladan a él. Si recargas la demo web, se borran las notas que hayas añadido allí. Si quieres conservarlas, expórtalas antes a un archivo JSON desde Ajustes.</string>
     <string name="usage_later_hint">En Ajustes puedes activar «Compartir estadísticas de uso de la app» cuando quieras.</string>
     <string name="onboarding_day_swipe">Desliza el dedo hacia los lados para pasar de un día a otro.</string>
-    <string name="onboarding_day_zoom">Junta dos dedos en la pantalla para ver los días con notas.</string>
-    <string name="onboarding_records_swipe">Toca uno de los meses de arriba o desliza el dedo hacia un lado.</string>
+    <string name="onboarding_day_zoom">Junta dos dedos en la pantalla para ver solo los días con notas.</string>
+    <string name="onboarding_records_swipe">Toca un mes en la parte superior o desliza el dedo hacia un lado para cambiar de mes.</string>
     <string name="onboarding_records_zoom">Junta dos dedos para ver el mes completo.</string>
     <string name="onboarding_month_scroll">Desplázate hacia arriba o hacia abajo para ver otros meses.</string>
     <string name="onboarding_month_zoom">Junta dos dedos para ver todo el año.</string>
@@ -131,8 +131,8 @@
     <string name="feedback_mail">Enviar un correo</string>
     <string name="cd_back_to_settings">Volver a los ajustes</string>
     <string name="feedback_lead">¿Se te ha ocurrido algo mientras escribías?\nNos encantará leerte.</string>
-    <string name="feedback_copy">Copiar dirección</string>
-    <string name="feedback_copied">Dirección copiada</string>
+    <string name="feedback_copy">Copiar dirección de correo</string>
+    <string name="feedback_copied">Dirección de correo copiada</string>
     <plurals name="editor_selected_count">
         <item quantity="one">%1$d seleccionado</item>
         <item quantity="many">%1$d seleccionados</item>
@@ -142,7 +142,7 @@
     <string name="cd_selected">Seleccionado</string>
     <string name="cd_back_keep_draft">Volver y conservar el borrador</string>
     <string name="editor_empty_edit">Escribe un valor o elimina el momento.</string>
-    <string name="editor_need_one">Añade al menos una palabra o un emoji.</string>
+    <string name="editor_need_one">Añade al menos un momento.</string>
     <string name="editor_emoji_prompt">Usa la tecla de emojis de tu teclado.</string>
     <plurals name="editor_items_deleted">
         <item quantity="one">%1$d momento eliminado.</item>
@@ -218,9 +218,9 @@
     <string name="settings_import_stories">Notas del día: %1$d</string>
     <string name="settings_import_done_stories">Notas del día importadas: %1$d</string>
     <plurals name="delete_day_with_story">
-        <item quantity="one">Eliminar %1$d momento de este día y la nota del día</item>
-        <item quantity="many">Eliminar %1$d momentos de este día y la nota del día</item>
-        <item quantity="other">Eliminar %1$d momentos de este día y la nota del día</item>
+        <item quantity="one">Eliminar %1$d momento y la nota de este día</item>
+        <item quantity="many">Eliminar %1$d momentos y la nota de este día</item>
+        <item quantity="other">Eliminar %1$d momentos y la nota de este día</item>
     </plurals>
     <plurals name="delete_last_with_story">
         <item quantity="one">Eliminar %1$d momento y la nota del día</item>
@@ -235,9 +235,9 @@
     <string name="cd_story_back">Cerrar y conservar el borrador</string>
     <string name="cd_save_story">Guardar nota del día</string>
     <plurals name="day_deleted_with_story">
-        <item quantity="one">Se eliminaron %1$d momento de este día y la nota del día.</item>
-        <item quantity="many">Se eliminaron %1$d momentos de este día y la nota del día.</item>
-        <item quantity="other">Se eliminaron %1$d momentos de este día y la nota del día.</item>
+        <item quantity="one">Se eliminaron %1$d momento y la nota de este día.</item>
+        <item quantity="many">Se eliminaron %1$d momentos y la nota de este día.</item>
+        <item quantity="other">Se eliminaron %1$d momentos y la nota de este día.</item>
     </plurals>
     <!-- Colour themes (native-spec v0.10 theme; names from proposals/themes.md). -->
     <string name="settings_theme">Tema</string>

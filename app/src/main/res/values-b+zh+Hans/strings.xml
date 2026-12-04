@@ -42,14 +42,14 @@
     <string name="cd_close_search">关闭搜索</string>
     <string name="privacy_policy">隐私政策</string>
     <string name="terms">使用条款</string>
-    <string name="policy_revision">修订草案 · 2026年11月27日</string>
+    <string name="policy_revision">生效日期 · 2026年11月30日</string>
     <string name="privacy_lead">Tokipin 应用和网页版体验由位于韩国的 Stepzu 运营。你的个人日记保存在自己的设备上。本政策说明我们如何处理你选择分享的使用统计数据，以及你发给我们的电子邮件。</string>
     <string name="privacy_h1">会保存哪些信息？</string>
     <string name="privacy_b1">应用会保存你输入的词语、表情符号、地点、时间，以及记录日期和输入顺序。有了这些信息和草稿，你可以离线接着写，也可以按日期查找和编辑记录。</string>
     <string name="privacy_h2">会访问我的位置或日历吗？</string>
     <string name="privacy_b2">地点由你自行输入。Tokipin 不会请求访问设备位置或日历的权限。应用日历中显示的是你留下的记录。</string>
     <string name="privacy_h3">如何保存和删除记录？</string>
-    <string name="privacy_b3">你可以通过日历或搜索查看记录，删除单个项目或一整天的记录。记录会一直保存到你主动删除或清除设备上的应用数据为止。清除应用数据会同时删除该设备上的记录和草稿。</string>
+    <string name="privacy_b3">你可以通过日历或搜索查看记录，删除单个片段或一整天的记录。记录会一直保存到你主动删除或清除设备上的应用数据为止。清除应用数据会同时删除该设备上的记录和草稿。</string>
     <string name="privacy_h4">导出的文件和设备备份</string>
     <string name="privacy_b4">你可以在设置中将已保存的记录导出为 JSON 文件。在应用中删除记录后，导出的文件仍会保留，请到保存的位置自行管理。Tokipin 不提供账号同步功能。设备备份和恢复时是否包含记录，取决于操作系统和应用的备份设置。</string>
     <string name="privacy_h5">运营方信息与隐私咨询</string>
@@ -83,7 +83,7 @@
     <string name="terms_practice_body">你可以在应用中浏览示例日历，练习添加记录。开始写自己的日记时会打开一个空日历，练习记录不会转入。刷新网页版体验会清除你在其中添加的记录。如需保留，请先在设置中将记录导出为 JSON 文件。</string>
     <string name="usage_later_hint">你随时可以在设置中开启“分享应用使用统计”。</string>
     <string name="onboarding_day_swipe">左右滑动，看看前一天或后一天。</string>
-    <string name="onboarding_day_zoom">双指捏合，看看有记录的日子。</string>
+    <string name="onboarding_day_zoom">双指捏合，只看有记录的日子。</string>
     <string name="onboarding_records_swipe">轻点上方的月份或左右滑动，就能换月。</string>
     <string name="onboarding_records_zoom">双指捏合，看看这个月的日历。</string>
     <string name="onboarding_month_scroll">上下滚动，看看其他月份。</string>
@@ -91,7 +91,7 @@
     <string name="onboarding_year_open">轻点月份或张开双指，就能打开月历。</string>
     <string name="onboarding_open_day">轻点日期，看看当天的记录。</string>
     <string name="onboarding_story">片段下方还可以写一段这一天的小记。</string>
-    <string name="onboarding_run_action">演示这个手势</string>
+    <string name="onboarding_run_action">执行提示中的操作</string>
     <string name="onboarding_dismiss_guide">关闭浏览指引</string>
     <string name="onboarding_replay_editor">重看输入指引</string>
     <string name="onboarding_first_save">第一条记录保存好了。</string>
@@ -108,7 +108,7 @@
     <string name="settings_import_body">选择从 Tokipin 导出的 JSON 文件。</string>
     <string name="settings_import_summary">保留现有记录，只添加新的片段。</string>
     <string name="settings_import_new">将添加的片段：%1$d</string>
-    <string name="settings_import_existing">已保存的片段：%1$d</string>
+    <string name="settings_import_existing">已存在的片段：%1$d</string>
     <string name="settings_import_drafts">因有草稿而跳过的片段：%1$d</string>
     <string name="settings_import_confirm">导入</string>
     <string name="settings_import_done">已导入的片段：%1$d</string>
@@ -127,12 +127,12 @@
     <string name="settings_export_body">将已保存的记录存为 JSON 文件，位置由你选择。</string>
     <string name="settings_export_empty">写下记录后即可导出。</string>
     <string name="settings_feedback">给 Tokipin 留言</string>
-    <string name="feedback_fallback">无法打开邮件应用。请发送到下方地址。</string>
+    <string name="feedback_fallback">无法打开邮件应用。请将邮件发送至下方邮箱。</string>
     <string name="feedback_mail">发送邮件</string>
     <string name="cd_back_to_settings">返回设置</string>
-    <string name="feedback_lead">写的时候有什么想法吗？\n什么都欢迎告诉我们。</string>
-    <string name="feedback_copy">复制地址</string>
-    <string name="feedback_copied">地址已复制</string>
+    <string name="feedback_lead">写日记时有什么想法？\n欢迎告诉我们。</string>
+    <string name="feedback_copy">复制邮箱地址</string>
+    <string name="feedback_copied">邮箱地址已复制</string>
     <plurals name="editor_selected_count">
         <item quantity="other">已选 %1$d 项</item>
     </plurals>
@@ -140,7 +140,7 @@
     <string name="cd_selected">已选择</string>
     <string name="cd_back_keep_draft">返回，保留草稿</string>
     <string name="editor_empty_edit">请输入内容或删除此片段。</string>
-    <string name="editor_need_one">至少留下一个词语或表情符号。</string>
+    <string name="editor_need_one">请至少添加一个片段。</string>
     <string name="editor_emoji_prompt">点键盘上的表情键。</string>
     <plurals name="editor_items_deleted">
         <item quantity="other">已删除 %1$d 个片段。</item>

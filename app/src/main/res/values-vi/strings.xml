@@ -42,14 +42,14 @@
     <string name="cd_close_search">Đóng tìm kiếm</string>
     <string name="privacy_policy">Chính sách quyền riêng tư</string>
     <string name="terms">Điều khoản sử dụng</string>
-    <string name="policy_revision">Dự thảo sửa đổi · ngày 27 tháng 11 năm 2026</string>
+    <string name="policy_revision">Ngày có hiệu lực · 30 tháng 11 năm 2026</string>
     <string name="privacy_lead">Stepzu, có trụ sở tại Hàn Quốc, vận hành ứng dụng Tokipin và bản trải nghiệm trên web. Nhật ký cá nhân được lưu trên thiết bị của bạn. Chính sách này giải thích cách chúng tôi xử lý số liệu sử dụng mà bạn chọn chia sẻ và email bạn gửi cho chúng tôi.</string>
     <string name="privacy_h1">Tokipin lưu những thông tin gì?</string>
     <string name="privacy_b1">Ứng dụng lưu các từ, biểu tượng cảm xúc, địa điểm và thời gian bạn nhập, cùng ngày ghi chú và thứ tự các mục. Những thông tin này và bản nháp giúp bạn viết tiếp khi ngoại tuyến, tìm và chỉnh sửa ghi chú theo ngày.</string>
     <string name="privacy_h2">Tokipin có truy cập vị trí hay lịch của tôi không?</string>
     <string name="privacy_b2">Bạn tự nhập địa điểm. Tokipin không yêu cầu quyền truy cập vị trí hay lịch của thiết bị. Lịch trong ứng dụng hiển thị những ghi chú bạn đã tạo.</string>
     <string name="privacy_h3">Ghi chú được lưu và xóa như thế nào?</string>
-    <string name="privacy_b3">Bạn có thể tìm ghi chú qua lịch hoặc chức năng tìm kiếm rồi xóa từng mục hoặc cả ngày. Ghi chú được lưu cho đến khi bạn xóa chúng hoặc xóa dữ liệu ứng dụng trên thiết bị. Khi xóa dữ liệu ứng dụng, cả ghi chú lẫn bản nháp trên thiết bị đó đều bị xóa.</string>
+    <string name="privacy_b3">Bạn có thể tìm ghi chú qua lịch hoặc chức năng tìm kiếm rồi xóa từng khoảnh khắc hoặc toàn bộ ghi chú của ngày đó. Ghi chú được lưu cho đến khi bạn xóa chúng hoặc xóa dữ liệu ứng dụng trên thiết bị. Khi xóa dữ liệu ứng dụng, cả ghi chú lẫn bản nháp trên thiết bị đó đều bị xóa.</string>
     <string name="privacy_h4">Tệp đã xuất và bản sao lưu thiết bị</string>
     <string name="privacy_b4">Trong phần cài đặt, bạn có thể xuất ghi chú đã lưu thành tệp JSON. Tệp vẫn còn sau khi bạn xóa ghi chú trong ứng dụng, nên hãy quản lý tệp tại nơi bạn đã lưu. Tokipin không đồng bộ qua tài khoản. Việc ghi chú có được sao lưu và khôi phục cùng thiết bị hay không phụ thuộc vào hệ điều hành và cài đặt sao lưu của ứng dụng.</string>
     <string name="privacy_h5">Đơn vị vận hành và liên hệ về quyền riêng tư</string>
@@ -64,7 +64,7 @@
     <string name="usage_label">Chia sẻ số liệu sử dụng ứng dụng</string>
     <string name="usage_prompt">Bạn muốn cùng chúng tôi cải thiện Tokipin không?</string>
     <string name="usage_body">Các thống kê sử dụng như số lần mở ứng dụng và lưu ghi chú giúp chúng tôi nhận ra những điểm bất tiện và cải thiện các tính năng. Chúng tôi không gửi nội dung ghi chú hay từ khóa tìm kiếm của bạn.</string>
-    <string name="usage_share">Tham gia</string>
+    <string name="usage_share">Đồng ý chia sẻ</string>
     <string name="usage_later">Để sau</string>
     <string name="privacy_usage_body">Nếu bạn bật chia sẻ, chúng tôi dùng Google Analytics for Firebase do Google LLC (Hoa Kỳ) cung cấp để tìm hiểu cách mọi người dùng ứng dụng và cải thiện tính năng. Qua kết nối được mã hóa, ứng dụng gửi cho Google thông tin về lượt mở, thời gian sử dụng, việc lưu mục nhật ký, cùng với mã định danh của bản cài đặt, phiên bản ứng dụng, thông tin thiết bị và hệ điều hành. Ứng dụng không gửi nội dung hay ngày của các mục nhật ký, bản nháp hoặc từ khóa tìm kiếm.</string>
     <string name="privacy_usage_title">Chia sẻ số liệu sử dụng ứng dụng</string>
@@ -83,7 +83,7 @@
     <string name="terms_practice_body">Bạn có thể khám phá lịch mẫu và thử thêm mục nhật ký trong ứng dụng. Khi bạn bắt đầu nhật ký của riêng mình, một lịch trống sẽ mở ra. Các mục đã nhập thử sẽ không được chuyển sang. Tải lại bản trải nghiệm trên web sẽ xóa các mục bạn đã thêm ở đó. Để giữ lại, hãy xuất tệp JSON từ phần Cài đặt trước khi tải lại trang.</string>
     <string name="usage_later_hint">Bạn có thể bật “Chia sẻ số liệu sử dụng ứng dụng” bất cứ lúc nào trong phần Cài đặt.</string>
     <string name="onboarding_day_swipe">Vuốt ngang để xem ngày trước hoặc ngày sau.</string>
-    <string name="onboarding_day_zoom">Chụm hai ngón tay để xem những ngày có ghi chú.</string>
+    <string name="onboarding_day_zoom">Chụm hai ngón tay để chỉ xem những ngày có ghi chú.</string>
     <string name="onboarding_records_swipe">Chạm vào số tháng ở trên hoặc vuốt ngang để đổi tháng.</string>
     <string name="onboarding_records_zoom">Chụm hai ngón tay để xem lịch cả tháng.</string>
     <string name="onboarding_month_scroll">Cuộn lên xuống để xem các tháng khác.</string>
@@ -103,7 +103,7 @@
     <string name="onboarding_dismiss_editor">Đóng hướng dẫn viết ghi chú</string>
     <string name="onboarding_emoji_tool">Chạm vào biểu tượng emoji.</string>
     <string name="onboarding_add_time">Chọn giờ rồi chạm dấu +.</string>
-    <string name="onboarding_replay_explore">Xem lại cách xem ghi chú</string>
+    <string name="onboarding_replay_explore">Mở lại hướng dẫn xem ghi chú</string>
     <string name="settings_import">Nhập ghi chú</string>
     <string name="settings_import_body">Chọn tệp JSON đã xuất từ Tokipin.</string>
     <string name="settings_import_summary">Ghi chú hiện có được giữ nguyên. Chỉ thêm khoảnh khắc mới.</string>
@@ -139,8 +139,8 @@
     <string name="editor_save_failed">Không lưu được.\nNội dung bạn nhập vẫn còn trên màn hình này.\nVui lòng kiểm tra dung lượng lưu trữ.</string>
     <string name="cd_selected">Đã chọn</string>
     <string name="cd_back_keep_draft">Quay lại, giữ bản nháp</string>
-    <string name="editor_empty_edit">Hãy nhập giá trị hoặc xóa khoảnh khắc này.</string>
-    <string name="editor_need_one">Hãy thêm ít nhất một từ hoặc một emoji.</string>
+    <string name="editor_empty_edit">Hãy nhập nội dung hoặc xóa khoảnh khắc này.</string>
+    <string name="editor_need_one">Hãy thêm ít nhất một khoảnh khắc.</string>
     <string name="editor_emoji_prompt">Chạm vào phím emoji trên bàn phím.</string>
     <plurals name="editor_items_deleted">
         <item quantity="other">Đã xóa %1$d khoảnh khắc.</item>
@@ -157,8 +157,8 @@
     </plurals>
     <string name="home_first_record">Viết ghi chú đầu tiên</string>
     <string name="cd_edit_day">Sửa ghi chú của ngày này</string>
-    <string name="cd_day_menu">Thêm tùy chọn cho ngày này</string>
-    <string name="cd_item_menu">Thêm tùy chọn cho %1$s</string>
+    <string name="cd_day_menu">Tùy chọn cho ngày này</string>
+    <string name="cd_item_menu">Tùy chọn cho %1$s</string>
     <string name="month_empty">Chưa có ghi chú trong tháng này.</string>
     <string name="month_empty_cd">Chưa có ghi chú trong %1$s.</string>
     <string name="show_calendar">Hiện lịch</string>
@@ -195,27 +195,27 @@
     <string name="settings_export_short">Xuất</string>
     <string name="settings_import_short">Nhập</string>
     <!-- 이야기 (proposal day-story) -->
-    <string name="story_name">Về ngày này</string>
+    <string name="story_name">Đoạn nhật ký</string>
     <string name="story_write">Viết về ngày này</string>
     <string name="story_placeholder">Về ngày này</string>
-    <string name="cd_story">Về ngày này, %1$s</string>
+    <string name="cd_story">Đoạn nhật ký, %1$s</string>
     <string name="story_count">%1$s / %2$s</string>
     <string name="cd_story_count">%1$s trên %2$s ký tự</string>
-    <string name="settings_import_stories">Đoạn viết: %1$d</string>
-    <string name="settings_import_done_stories">Số đoạn viết đã nhập: %1$d</string>
+    <string name="settings_import_stories">Số đoạn nhật ký: %1$d</string>
+    <string name="settings_import_done_stories">Số đoạn nhật ký đã nhập: %1$d</string>
     <plurals name="delete_day_with_story">
-        <item quantity="other">Xóa %1$d khoảnh khắc của ngày này và đoạn viết</item>
+        <item quantity="other">Xóa %1$d khoảnh khắc và đoạn nhật ký của ngày này</item>
     </plurals>
     <plurals name="delete_last_with_story">
-        <item quantity="other">Xóa %1$d khoảnh khắc và đoạn viết</item>
+        <item quantity="other">Xóa %1$d khoảnh khắc và đoạn nhật ký</item>
     </plurals>
     <plurals name="deleted_with_story">
-        <item quantity="other">Đã xóa %1$d khoảnh khắc và đoạn viết.</item>
+        <item quantity="other">Đã xóa %1$d khoảnh khắc và đoạn nhật ký.</item>
     </plurals>
     <string name="cd_story_back">Đóng và giữ bản nháp</string>
-    <string name="cd_save_story">Lưu đoạn viết</string>
+    <string name="cd_save_story">Lưu đoạn nhật ký</string>
     <plurals name="day_deleted_with_story">
-        <item quantity="other">Đã xóa %1$d khoảnh khắc của ngày này và đoạn viết.</item>
+        <item quantity="other">Đã xóa %1$d khoảnh khắc và đoạn nhật ký của ngày này.</item>
     </plurals>
     <!-- Colour themes (native-spec v0.10 theme; names from proposals/themes.md). -->
     <string name="settings_theme">Giao diện</string>

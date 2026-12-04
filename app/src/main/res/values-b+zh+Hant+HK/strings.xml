@@ -42,14 +42,14 @@
     <string name="cd_close_search">關閉搜尋</string>
     <string name="privacy_policy">私隱政策</string>
     <string name="terms">使用條款</string>
-    <string name="policy_revision">修訂草案 · 2026年11月27日</string>
+    <string name="policy_revision">生效日期 · 2026年11月30日</string>
     <string name="privacy_lead">Tokipin 應用程式和網頁體驗版由位於韓國的 Stepzu 營運。你的個人日誌儲存在自己的裝置上。本政策說明我們如何處理你選擇分享的使用統計資料，以及你傳送給我們的電郵。</string>
     <string name="privacy_h1">會儲存哪些資料？</string>
     <string name="privacy_b1">應用程式會儲存你輸入的字詞、表情符號、地點及時間，以及記錄日期和輸入次序。這些資料和草稿讓你可以離線繼續記錄，亦可按日期查閱及編輯記錄。</string>
     <string name="privacy_h2">會取用我的位置或日曆嗎？</string>
     <string name="privacy_b2">地點由你自行輸入。Tokipin 不會要求取用裝置的位置或日曆。應用程式的月曆顯示的是你留下的記錄。</string>
     <string name="privacy_h3">如何保存及刪除記錄？</string>
-    <string name="privacy_b3">你可透過月曆或搜尋查看記錄，刪除單一項目或一整天的記錄。記錄會保留至你自行刪除，或清除裝置上的應用程式資料。清除應用程式資料會一併刪除該裝置上的記錄及草稿。</string>
+    <string name="privacy_b3">你可透過月曆或搜尋查看記錄，刪除單一片段或一整天的記錄。記錄會保留至你自行刪除，或清除裝置上的應用程式資料。清除應用程式資料會一併刪除該裝置上的記錄及草稿。</string>
     <string name="privacy_h4">匯出的檔案及裝置備份</string>
     <string name="privacy_b4">你可在設定中將已儲存的記錄匯出為 JSON 檔案。在應用程式內刪除記錄後，匯出的檔案仍會保留，請到儲存位置自行管理。Tokipin 不提供帳戶同步功能。裝置備份及還原是否包含記錄，視乎操作系統及應用程式的備份設定。</string>
     <string name="privacy_h5">營運者資料及私隱查詢</string>
@@ -83,7 +83,7 @@
     <string name="terms_practice_body">你可以在應用程式中瀏覽範例日曆，練習新增記錄。開始寫自己的日誌時，會開啟空白日曆，練習記錄不會轉入。重新載入網頁體驗版會清除你在其中新增的記錄。如要保留，請先在設定中將記錄匯出為 JSON 檔案。</string>
     <string name="usage_later_hint">你可以隨時在設定中開啟「分享應用程式使用統計」。</string>
     <string name="onboarding_day_swipe">向左或向右掃，看看前一天或後一天。</string>
-    <string name="onboarding_day_zoom">兩指合攏，看看有記錄的日子。</string>
+    <string name="onboarding_day_zoom">合攏兩指，畫面就只會顯示有記錄的日子。</string>
     <string name="onboarding_records_swipe">點選上方的月份，或左右掃動來切換月份。</string>
     <string name="onboarding_records_zoom">兩指合攏，即可查看月曆。</string>
     <string name="onboarding_month_scroll">向上或向下捲動，看看其他月份。</string>
@@ -106,7 +106,7 @@
     <string name="onboarding_replay_explore">重看瀏覽指引</string>
     <string name="settings_import">匯入記錄</string>
     <string name="settings_import_body">選擇從 Tokipin 匯出的 JSON 檔案。</string>
-    <string name="settings_import_summary">保留現有記錄，只新增新的片段。</string>
+    <string name="settings_import_summary">保留現有記錄，略過重複的片段。</string>
     <string name="settings_import_new">將新增的片段：%1$d</string>
     <string name="settings_import_existing">已儲存的片段：%1$d</string>
     <string name="settings_import_drafts">因有草稿而略過的片段：%1$d</string>
@@ -131,8 +131,8 @@
     <string name="feedback_mail">發送電郵</string>
     <string name="cd_back_to_settings">返回設定</string>
     <string name="feedback_lead">寫的時候有甚麼想法嗎？\n甚麼都歡迎告訴我們。</string>
-    <string name="feedback_copy">複製地址</string>
-    <string name="feedback_copied">已複製地址</string>
+    <string name="feedback_copy">複製電郵地址</string>
+    <string name="feedback_copied">已複製電郵地址</string>
     <plurals name="editor_selected_count">
         <item quantity="other">已選取 %1$d 個項目</item>
     </plurals>
@@ -140,7 +140,7 @@
     <string name="cd_selected">已選取</string>
     <string name="cd_back_keep_draft">返回，保留草稿</string>
     <string name="editor_empty_edit">請輸入內容或刪除此片段。</string>
-    <string name="editor_need_one">至少留下一個字詞或表情符號。</string>
+    <string name="editor_need_one">請至少加入一個片段。</string>
     <string name="editor_emoji_prompt">點選鍵盤上的表情符號鍵。</string>
     <plurals name="editor_items_deleted">
         <item quantity="other">已刪除 %1$d 個片段。</item>
@@ -196,7 +196,7 @@
     <string name="settings_import_short">匯入</string>
     <!-- 이야기 (proposal day-story) -->
     <string name="story_name">小記</string>
-    <string name="story_write">寫低呢一日</string>
+    <string name="story_write">寫低呢一日嘅事</string>
     <string name="story_placeholder">呢一日</string>
     <string name="cd_story">小記，%1$s</string>
     <string name="story_count">%1$s / %2$s</string>
