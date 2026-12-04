@@ -183,6 +183,7 @@
     <string name="cd_delete_item">Hapus %1$s</string>
     <string name="onboarding_start">Mulai</string>
     <string name="onboarding_invitation">Siap mulai mengisi jurnalmu sendiri?</string>
+    <string name="onboarding_theme_hint">Tema bisa diganti kapan saja di Pengaturan.</string>
     <string name="onboarding_next">Berikutnya</string>
     <string name="onboarding_keep_exploring">Terus menjelajah</string>
     <string name="debug_replay_onboarding">Coba lagi panduan awal</string>

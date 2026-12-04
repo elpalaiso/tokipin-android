@@ -190,6 +190,7 @@
     <string name="cd_delete_item">Delete %1$s</string>
     <string name="onboarding_start">Start</string>
     <string name="onboarding_invitation">Ready to start a journal of your own?</string>
+    <string name="onboarding_theme_hint">You can change the theme anytime in Settings.</string>
     <string name="onboarding_next">Next</string>
     <string name="onboarding_keep_exploring">Keep exploring</string>
     <string name="debug_replay_onboarding">Replay onboarding</string>

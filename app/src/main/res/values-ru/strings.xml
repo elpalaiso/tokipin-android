@@ -204,6 +204,7 @@
     <string name="cd_delete_item">Удалить: %1$s</string>
     <string name="onboarding_start">Начать</string>
     <string name="onboarding_invitation">Готовы начать вести свой дневник?</string>
+    <string name="onboarding_theme_hint">Тему можно изменить в любой момент в настройках.</string>
     <string name="onboarding_next">Далее</string>
     <string name="onboarding_keep_exploring">Продолжить знакомство</string>
     <string name="debug_replay_onboarding">Пройти знакомство с приложением ещё раз</string>

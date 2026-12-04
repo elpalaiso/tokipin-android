@@ -197,6 +197,7 @@
     <string name="cd_delete_item">Eliminar %1$s</string>
     <string name="onboarding_start">Empezar</string>
     <string name="onboarding_invitation">¿Te animas a empezar tu propio diario?</string>
+    <string name="onboarding_theme_hint">Puedes cambiar el tema cuando quieras en Configuración.</string>
     <string name="onboarding_next">Siguiente</string>
     <string name="onboarding_keep_exploring">Seguir explorando</string>
     <string name="debug_replay_onboarding">Repetir el recorrido inicial</string>

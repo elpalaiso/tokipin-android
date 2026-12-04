@@ -188,6 +188,7 @@
     <string name="cd_delete_item">%1$s öğesini sil</string>
     <string name="onboarding_start">Başla</string>
     <string name="onboarding_invitation">Şimdi kendi günlüğünü tutmaya başlamak ister misin?</string>
+    <string name="onboarding_theme_hint">Temayı istediğin zaman Ayarlar\'dan değiştirebilirsin.</string>
     <string name="onboarding_next">İleri</string>
     <string name="onboarding_keep_exploring">Keşfetmeye devam et</string>
     <string name="debug_replay_onboarding">Tanıtımı yeniden dene</string>

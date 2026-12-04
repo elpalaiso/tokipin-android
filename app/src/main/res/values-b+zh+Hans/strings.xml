@@ -183,6 +183,7 @@
     <string name="cd_delete_item">删除%1$s</string>
     <string name="onboarding_start">开始</string>
     <string name="onboarding_invitation">现在开始一点点写下自己的记录，好吗？</string>
+    <string name="onboarding_theme_hint">主题可随时在设置中更改。</string>
     <string name="onboarding_next">下一步</string>
     <string name="onboarding_keep_exploring">继续浏览</string>
     <string name="debug_replay_onboarding">重新体验新手引导</string>

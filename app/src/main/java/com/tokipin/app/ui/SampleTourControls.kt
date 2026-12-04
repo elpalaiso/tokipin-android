@@ -32,6 +32,14 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
 import com.tokipin.app.R
 import com.tokipin.app.rules.Chrome
+import com.tokipin.app.rules.NavEvent
+import com.tokipin.app.rules.ThemeRules
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.contentDescription
 import kotlinx.coroutines.delay
 
 internal val LocalCloseDeveloperReplay = androidx.compose.runtime.staticCompositionLocalOf<(() -> Unit)?> { null }
@@ -139,11 +147,57 @@ internal fun SampleExitSheet(vm: AppViewModel, onStart: () -> Unit) {
             // guide sheet's own 계속 둘러보기 returns to the tour.
             val title = if (finish) R.string.onboarding_invitation else if (vm.screen == Screen.Editor) R.string.onboarding_dismiss_editor else R.string.onboarding_dismiss_guide
             Text(stringResource(title), style = TkType.title, modifier = Modifier.padding(top = 6.dp, bottom = 4.dp).semantics { heading() })
+            if (finish) {
+                // v0.11 sheetChrome.startOwnRecords actions: theme dots, then 시작. The column's 12dp
+                // spacing plus these paddings give theme.startSheet's 31 · 20 · 24 (title bottom pad 4).
+                StartThemeDots(Modifier.padding(top = (ThemeRules.START_TITLE_TO_DOTS - 4 - 12).dp))
+                Text(stringResource(R.string.onboarding_theme_hint), style = TkType.label.copy(color = Tk.Secondary, fontSize = 13.sp, lineHeight = 18.sp),
+                    modifier = Modifier.padding(top = (ThemeRules.START_DOTS_TO_HINT - 12).dp, bottom = (ThemeRules.START_HINT_TO_START - 12).dp)
+                        .testTag("startThemeHint"))
+            }
             if (!finish) SampleAction(stringResource(R.string.onboarding_keep_exploring), tour::explore, Modifier.fillMaxWidth().testTag("sampleExplore"), primary = false)
             SampleAction(stringResource(R.string.onboarding_start), if (finish) onStart else tour::invite,
                 Modifier.fillMaxWidth().testTag(if (finish) "onboardingStart" else "sampleEarlyStart"))
         }
     } }
+}
+
+/**
+ * Native UX v0.11 `theme.startSheet`: the colour dots on '내 기록 시작' — cocoa, moon, sage, ink, each
+ * its theme's backdrop with a 1dp `line.cardBorder` and its accent in the middle. The current theme
+ * carries a ring in the current `accent.fill`, drawn outside the dot. A tap applies and stores the
+ * theme at once (the same key as Settings › 테마); the sheet stays. One single-choice group, read by
+ * theme name. Dot size and gaps are dp, so they do not grow with the text.
+ */
+@Composable
+private fun StartThemeDots(modifier: Modifier = Modifier) {
+    val haptics = LocalHaptics.current
+    val current = TkTheme.key
+    val ringColour = Tk.Focus
+    Row(modifier.selectableGroup().testTag("startThemeDots"),
+        horizontalArrangement = Arrangement.spacedBy(ThemeRules.START_DOT_GAP.dp)) {
+        ThemeKey.entries.forEach { key ->
+            val p = key.palette
+            val selected = key == current
+            val name = stringResource(key.nameRes)
+            Box(Modifier.size(ThemeRules.START_DOT.dp)
+                .drawBehind {
+                    if (selected) {
+                        val w = ThemeRules.START_RING_WIDTH.dp.toPx()
+                        drawCircle(ringColour, radius = (ThemeRules.START_RING.dp.toPx() - w) / 2, style = Stroke(w))
+                    }
+                }
+                .clip(CircleShape)
+                .selectable(selected, role = Role.RadioButton) { if (TkTheme.choose(key)) haptics.report(NavEvent.THEME_PICK) }
+                .semantics { contentDescription = name }
+                .background(backgroundBrush(p))
+                .border(ThemeRules.START_DOT_BORDER.dp, p.lineCardBorder, CircleShape)
+                .testTag("startTheme_${key.key}"),
+                contentAlignment = Alignment.Center) {
+                Box(Modifier.size(ThemeRules.START_ACCENT_DOT.dp).background(p.accentFill, CircleShape))
+            }
+        }
+    }
 }
 
 /** 다음 · 시작 and the sheet choices: glass capsules (Figma 561:7698 · 561:7783). */
