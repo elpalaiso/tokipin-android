@@ -133,9 +133,9 @@
     <string name="feedback_copy">Copiar dirección</string>
     <string name="feedback_copied">Dirección copiada</string>
     <plurals name="editor_selected_count">
-        <item quantity="one">%1$d elemento seleccionado</item>
-        <item quantity="many">%1$d elementos seleccionados</item>
-        <item quantity="other">%1$d elementos seleccionados</item>
+        <item quantity="one">%1$d seleccionado</item>
+        <item quantity="many">%1$d seleccionados</item>
+        <item quantity="other">%1$d seleccionados</item>
     </plurals>
     <string name="editor_save_failed">No se pudo guardar.\nLo que escribiste sigue en esta pantalla.\nRevisa el espacio de almacenamiento.</string>
     <string name="cd_selected">Seleccionado</string>

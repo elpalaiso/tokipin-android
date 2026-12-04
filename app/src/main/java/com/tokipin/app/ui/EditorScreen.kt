@@ -438,7 +438,8 @@ private fun EditorHeader(vm: AppViewModel, hasItems: Boolean, compactTour: Boole
             }
         },
     )
-    if (picking) {
+    // The header's text is fixed, but the calendar it opens belongs to the limited group (v0.6 §1).
+    if (picking) LimitedTextScale {
         EntryDatePicker(
             initial = draft.localDate,
             lastMonth = vm.range.last,
@@ -501,17 +502,17 @@ private fun SelectionHeader(vm: AppViewModel, selection: Set<String>) {
     // v0.6 selectionHeader: the three are placed by their measured widths, and a count that does
     // not fit between the buttons (long translations, narrow panes) gets a row of its own.
     val chrome = com.tokipin.app.rules.Chrome
+    val cancelText = stringResource(R.string.editor_cancel)
+    val deleteText = stringResource(R.string.cd_delete)
+    val countText = pluralStringResource(R.plurals.editor_selected_count, selection.size, selection.size)
+    val countStyle = TkType.body.copy(fontWeight = FontWeight.Medium, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     androidx.compose.ui.layout.Layout(
         content = {
-            GlassCapsule(stringResource(R.string.editor_cancel), vm::endSelection, Modifier.testTag("selectionCancel"),
+            GlassCapsule(cancelText, vm::endSelection, Modifier.testTag("selectionCancel"),
                 color = GlassTokens.cancelText)
-            Text(
-                pluralStringResource(R.plurals.editor_selected_count, selection.size, selection.size),
-                style = TkType.body.copy(fontWeight = FontWeight.Medium, textAlign = androidx.compose.ui.text.style.TextAlign.Center),
-                modifier = Modifier.testTag("selectionCount"),
-            )
+            Text(countText, style = countStyle, modifier = Modifier.testTag("selectionCount"))
             GlassCapsule(
-                stringResource(R.string.cd_delete),
+                deleteText,
                 { vm.deleteDraftItems(selection.filter { id -> draft.items.any { it.id == id } }.toSet()) },
                 Modifier.testTag("selectionDelete"),
                 color = GlassTokens.dangerText, enabled = selection.isNotEmpty(),
@@ -939,9 +940,16 @@ private fun TimePanel(
     // narrower than that (300dp, always a tall window) the buttons go under the fields.
     val panelWidth = maxWidth
     val narrowInset = 4.dp
-    val besideScale = ((panelWidth - narrowInset * 2 - 48.dp) / fieldsWidth).coerceAtMost(1f)
-    val fits = panelWidth - 18.dp - 48.dp >= fieldsWidth
-    val stacked = !fits && besideScale < 0.8f
+    // Scaled beside the buttons the fields keep 8dp from the panel's edge and 4dp before the buttons.
+    val besideStart = 8.dp
+    val besideScale = ((panelWidth - besideStart - narrowInset * 2 - 48.dp) / fieldsWidth).coerceAtMost(1f)
+    // Material's input still shows every field when it is up to 18dp short of its full width, which
+    // is what a 360dp phone gives it (328 - 18 - 48 = 262 of 280): that width keeps the plain layout.
+    val fits = panelWidth - 18.dp - 48.dp >= fieldsWidth - 18.dp
+    // Under the fields the buttons make the panel taller, so that needs a tall window; a short one
+    // (a phone with the display zoomed) keeps them beside smaller fields, or the tool bar is crushed.
+    val tall = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp >= 640
+    val stacked = !fits && besideScale < 0.8f && tall
     val panel = Modifier.fillMaxWidth().glass(RoundedCornerShape(22.dp)).background(Tk.Surface.copy(alpha = 0.6f))
     val fields: @Composable (Modifier) -> Unit = { modifier ->
         TimeInput(
@@ -1000,7 +1008,7 @@ private fun TimePanel(
             }
         }
     } else if (!fits) {
-        Row(panel.padding(horizontal = narrowInset).padding(top = 10.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(panel.padding(start = besideStart, end = narrowInset).padding(top = 10.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             fields(scaled(besideScale))
             Spacer(Modifier.weight(1f))
             Column(horizontalAlignment = Alignment.CenterHorizontally) {

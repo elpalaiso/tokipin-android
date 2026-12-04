@@ -970,7 +970,7 @@ private val BENTO_SHAPE = RoundedCornerShape(16.dp)
 private class BentoRowUi(val dates: List<LocalDate>, val cards: List<BentoCard>, val geometry: com.tokipin.app.rules.Bento.Row)
 
 /** One piece of a card's flowing line: a fragment (icon for place and time) or the " · " between. */
-private class BentoPiece(val entry: Entry?, val text: String, val width: Float)
+private class BentoPiece(val entry: Entry?, val text: String, val width: Float, val rows: Int = 1)
 
 /** A measured card: its lines of pieces, natural size and height, all in dp. */
 private class BentoCard(val label: String, val lines: List<List<BentoPiece>>, val size: com.tokipin.app.rules.Bento.Card, val height: Float)
@@ -989,19 +989,28 @@ private class BentoMeasure(
     private fun widthOf(text: String, style: androidx.compose.ui.text.TextStyle): Float =
         with(density) { measurer.measure(text, style, softWrap = false, maxLines = 1).size.width.toDp().value }
 
-    private val lineHeight: Float = with(density) { measurer.measure("가", fragment).size.height.toDp().value }
+    val lineHeight: Float = with(density) { measurer.measure("가", fragment).size.height.toDp().value }
     private val labelHeight: Float = with(density) { measurer.measure("26 / 목", label).size.height.toDp().value }
+
+    /** Lines a fragment takes when wrapped to [width] dp. */
+    private fun rowsOf(text: String, width: Float): Int {
+        val px = with(density) { width.dp.toPx() }.toInt().coerceAtLeast(1)
+        return measurer.measure(text, fragment, constraints = androidx.compose.ui.unit.Constraints(maxWidth = px)).lineCount
+    }
 
     fun card(date: LocalDate, items: List<Entry>, time: TimeDisplay, rowWidth: Float): BentoCard {
         val label = date.cardLabel()
         val pieces = mutableListOf<BentoPiece>()
+        val maxContent = rowWidth - com.tokipin.app.rules.Bento.PAD_LEADING - com.tokipin.app.rules.Bento.PAD_TRAILING
         items.forEachIndexed { i, e ->
             if (i > 0) pieces += BentoPiece(null, "·", SEP_BEFORE + SEP + SEP_AFTER)
             val icon = if (e.kind == EntryKind.PLACE || e.kind == EntryKind.TIME) ICON + ICON_GAP else 0f
             val text = time.text(e)
-            pieces += BentoPiece(e, text, icon + widthOf(text, fragment))
+            val width = icon + widthOf(text, fragment)
+            // A fragment wider than the card (a long word, large text, a narrow pane) wraps inside
+            // it on a line of its own instead of being cut at the card's edge, as on iOS.
+            pieces += if (width > maxContent) BentoPiece(e, text, maxContent, rowsOf(text, maxContent - icon)) else BentoPiece(e, text, width)
         }
-        val maxContent = rowWidth - com.tokipin.app.rules.Bento.PAD_LEADING - com.tokipin.app.rules.Bento.PAD_TRAILING
         // Wrap between fragments; a separator never starts a line.
         val lines = mutableListOf(mutableListOf<BentoPiece>())
         var used = 0f
@@ -1022,8 +1031,9 @@ private class BentoMeasure(
         val widest = lines.maxOf { l -> l.sumOf { it.width.toDouble() }.toFloat() }
         val labelWidth = widthOf(label, this.label)
         val natural = com.tokipin.app.rules.Bento.natural(maxOf(widest, labelWidth), rowWidth)
-        val height = TOP + labelHeight + LABEL_GAP + lineHeight * lines.size + BOTTOM
-        return BentoCard(label, lines, com.tokipin.app.rules.Bento.Card(natural, lines.size > 1), height)
+        val textRows = lines.sumOf { l -> l.maxOf { it.rows } }
+        val height = TOP + labelHeight + LABEL_GAP + lineHeight * textRows + BOTTOM
+        return BentoCard(label, lines, com.tokipin.app.rules.Bento.Card(natural, textRows > 1), height)
     }
 
     companion object {
@@ -1111,7 +1121,11 @@ private fun DayCard(
                             TkIcon(e.kind.icon(), size = BentoMeasure.ICON.dp, tint = Tk.Secondary)
                             Spacer(Modifier.width(BentoMeasure.ICON_GAP.dp))
                         }
-                        Text(piece.text, style = measure.fragment, maxLines = 1, softWrap = false)
+                        Text(
+                            piece.text, style = measure.fragment,
+                            maxLines = piece.rows, softWrap = piece.rows > 1,
+                            modifier = if (piece.rows > 1) Modifier.weight(1f, fill = false) else Modifier,
+                        )
                     }
                 }
             }

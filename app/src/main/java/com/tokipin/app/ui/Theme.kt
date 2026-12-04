@@ -90,6 +90,31 @@ const val LIMITED_FONT_SCALE = com.tokipin.app.rules.Chrome.TEXT_SCALE_LIMIT
 /** The density the system gave the window, with its font scale as the user set it. */
 private val LocalSystemDensity = androidx.compose.runtime.staticCompositionLocalOf<androidx.compose.ui.unit.Density?> { null }
 
+/**
+ * [base] with its font scale replaced by [scale]. Built from a configuration context so Android 14's
+ * non-linear font scaling is kept: a plain `Density(density, fontScale)` scales every size linearly,
+ * and large titles would then grow more here than they do in [FullTextScale] at the same setting.
+ */
+@Composable
+private fun rememberScaledDensity(base: androidx.compose.ui.unit.Density, scale: Float): androidx.compose.ui.unit.Density {
+    if (scale == base.fontScale) return base
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val configuration = androidx.compose.ui.platform.LocalConfiguration.current
+    return androidx.compose.runtime.remember(context, configuration, scale) {
+        val scaled = android.content.res.Configuration(configuration).apply { fontScale = scale }
+        androidx.compose.ui.unit.Density(context.createConfigurationContext(scaled))
+    }
+}
+
+/** Text inside follows the font scale up to the limit: what the bars open (calendars, sheets). */
+@Composable
+fun LimitedTextScale(content: @Composable () -> Unit) {
+    val current = androidx.compose.ui.platform.LocalDensity.current
+    val system = LocalSystemDensity.current ?: current
+    val density = rememberScaledDensity(system, minOf(system.fontScale, LIMITED_FONT_SCALE))
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides density, content = content)
+}
+
 /** Text inside follows the system font scale all the way: the records themselves and scrolling prose. */
 @Composable
 fun FullTextScale(content: @Composable () -> Unit) {
@@ -114,16 +139,14 @@ fun BarTextScale(content: @Composable () -> Unit) {
     val width = if (pane != androidx.compose.ui.unit.Dp.Unspecified) pane.value
         else androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.toFloat()
     val scale = com.tokipin.app.rules.Chrome.barTextScale(width, system.fontScale)
-    val density = androidx.compose.runtime.remember(current.density, scale) { androidx.compose.ui.unit.Density(current.density, scale) }
+    val density = rememberScaledDensity(system, scale)
     androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides density, content = content)
 }
 
 @Composable
 fun TokipinTheme(content: @Composable () -> Unit) {
     val system = androidx.compose.ui.platform.LocalDensity.current
-    val limited = androidx.compose.runtime.remember(system) {
-        androidx.compose.ui.unit.Density(system.density, minOf(system.fontScale, LIMITED_FONT_SCALE))
-    }
+    val limited = rememberScaledDensity(system, minOf(system.fontScale, LIMITED_FONT_SCALE))
     androidx.compose.runtime.CompositionLocalProvider(
         LocalSystemDensity provides system,
         androidx.compose.ui.platform.LocalDensity provides limited,
