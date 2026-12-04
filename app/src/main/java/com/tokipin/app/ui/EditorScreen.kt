@@ -438,8 +438,7 @@ private fun EditorHeader(vm: AppViewModel, hasItems: Boolean, compactTour: Boole
             }
         },
     )
-    // The header's text is fixed, but the calendar it opens belongs to the limited group (v0.6 §1).
-    if (picking) LimitedTextScale {
+    if (picking) {
         EntryDatePicker(
             initial = draft.localDate,
             lastMonth = vm.range.last,
@@ -470,28 +469,34 @@ private fun EntryDatePicker(initial: java.time.LocalDate, lastMonth: java.time.Y
     )
     androidx.compose.material3.DatePickerDialog(
         onDismissRequest = onDismiss,
+        // A dialog is a window of its own and starts again from the system's font scale, so the
+        // limited group (calendars and sheet buttons, v0.6 §1) is set inside each of its slots.
         confirmButton = {
-            TextButton(
-                onClick = {
-                    state.selectedDateMillis?.let { onConfirm(java.time.Instant.ofEpochMilli(it).atZone(utc).toLocalDate()) } ?: onDismiss()
-                },
-                modifier = Modifier.testTag("datePickerOk"),
-            ) { Text(stringResource(R.string.time_picker_ok), color = Tk.Focus) }
+            LimitedTextScale {
+                TextButton(
+                    onClick = {
+                        state.selectedDateMillis?.let { onConfirm(java.time.Instant.ofEpochMilli(it).atZone(utc).toLocalDate()) } ?: onDismiss()
+                    },
+                    modifier = Modifier.testTag("datePickerOk"),
+                ) { Text(stringResource(R.string.time_picker_ok), color = Tk.Focus) }
+            }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.time_picker_cancel), color = Tk.Secondary) } },
+        dismissButton = { LimitedTextScale { TextButton(onClick = onDismiss) { Text(stringResource(R.string.time_picker_cancel), color = Tk.Secondary) } } },
         colors = androidx.compose.material3.DatePickerDefaults.colors(containerColor = Tk.Sheet),
     ) {
-        androidx.compose.material3.DatePicker(
-            state = state,
-            colors = androidx.compose.material3.DatePickerDefaults.colors(
-                containerColor = Tk.Sheet,
-                selectedDayContainerColor = Tk.Focus,
-                selectedDayContentColor = Tk.OnFocus,
-                todayDateBorderColor = Tk.Secondary,
-                selectedYearContainerColor = Tk.Focus,
-                selectedYearContentColor = Tk.OnFocus,
-            ),
-        )
+        LimitedTextScale {
+            androidx.compose.material3.DatePicker(
+                state = state,
+                colors = androidx.compose.material3.DatePickerDefaults.colors(
+                    containerColor = Tk.Sheet,
+                    selectedDayContainerColor = Tk.Focus,
+                    selectedDayContentColor = Tk.OnFocus,
+                    todayDateBorderColor = Tk.Secondary,
+                    selectedYearContainerColor = Tk.Focus,
+                    selectedYearContentColor = Tk.OnFocus,
+                ),
+            )
+        }
     }
 }
 
