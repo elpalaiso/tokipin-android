@@ -90,7 +90,7 @@
     <string name="onboarding_month_zoom">เลื่อนสองนิ้วเข้าหากันเพื่อดูปฏิทินทั้งปี</string>
     <string name="onboarding_year_open">แตะที่เดือนหรือกางสองนิ้วออกเพื่อดูเดือนนั้น</string>
     <string name="onboarding_open_day">แตะวันที่เพื่อเปิดบันทึกของวันนั้น</string>
-    <string name="onboarding_story">ใต้ช่วงเวลาต่าง ๆ คุณเขียนเรื่องราวของวันนั้นได้ด้วย</string>
+    <string name="onboarding_story">ใต้ช่วงเวลาต่าง ๆ คุณเขียนถึงวันนั้นได้ด้วย</string>
     <string name="onboarding_run_action">ลองทำตามขั้นตอนนี้</string>
     <string name="onboarding_dismiss_guide">ปิดคำแนะนำการดูบันทึก</string>
     <string name="onboarding_replay_editor">ดูวิธีจดบันทึกอีกครั้ง</string>

@@ -90,7 +90,7 @@
     <string name="onboarding_month_zoom">Chụm hai ngón tay để xem cả năm.</string>
     <string name="onboarding_year_open">Chạm vào tháng hoặc tách hai ngón tay để mở lịch tháng.</string>
     <string name="onboarding_open_day">Chạm vào một ngày để xem ghi chú hôm đó.</string>
-    <string name="onboarding_story">Bên dưới các khoảnh khắc, bạn cũng có thể viết câu chuyện của ngày đó.</string>
+    <string name="onboarding_story">Bên dưới các khoảnh khắc, bạn cũng có thể viết về ngày này.</string>
     <string name="onboarding_run_action">Thử bước này</string>
     <string name="onboarding_dismiss_guide">Đóng hướng dẫn xem ghi chú</string>
     <string name="onboarding_replay_editor">Xem lại cách viết ghi chú</string>
