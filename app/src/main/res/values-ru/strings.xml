@@ -216,39 +216,39 @@
     <string name="settings_export_short">Экспортировать</string>
     <string name="settings_import_short">Импортировать</string>
     <!-- 이야기 (proposal day-story) -->
-    <string name="story_name">История</string>
-    <string name="story_write">Написать историю этого дня</string>
-    <string name="story_placeholder">История этого дня</string>
-    <string name="cd_story">История, %1$s</string>
+    <string name="story_name">Заметка</string>
+    <string name="story_write">Написать об этом дне</string>
+    <string name="story_placeholder">Об этом дне</string>
+    <string name="cd_story">Заметка, %1$s</string>
     <string name="story_count">%1$s / %2$s</string>
     <string name="cd_story_count">Символов: %1$s из %2$s</string>
-    <string name="settings_import_stories">Истории: %1$d</string>
-    <string name="settings_import_done_stories">Импортировано историй: %1$d</string>
+    <string name="settings_import_stories">Заметки о дне: %1$d</string>
+    <string name="settings_import_done_stories">Импортировано заметок: %1$d</string>
     <plurals name="delete_day_with_story">
-        <item quantity="one">Удалить %1$d момент этого дня и историю</item>
-        <item quantity="few">Удалить %1$d момента этого дня и историю</item>
-        <item quantity="many">Удалить %1$d моментов этого дня и историю</item>
-        <item quantity="other">Удалить %1$d момента этого дня и историю</item>
+        <item quantity="one">Удалить %1$d момент этого дня и заметку</item>
+        <item quantity="few">Удалить %1$d момента этого дня и заметку</item>
+        <item quantity="many">Удалить %1$d моментов этого дня и заметку</item>
+        <item quantity="other">Удалить %1$d момента этого дня и заметку</item>
     </plurals>
     <plurals name="delete_last_with_story">
-        <item quantity="one">Удалить %1$d момент и историю</item>
-        <item quantity="few">Удалить %1$d момента и историю</item>
-        <item quantity="many">Удалить %1$d моментов и историю</item>
-        <item quantity="other">Удалить %1$d момента и историю</item>
+        <item quantity="one">Удалить %1$d момент и заметку</item>
+        <item quantity="few">Удалить %1$d момента и заметку</item>
+        <item quantity="many">Удалить %1$d моментов и заметку</item>
+        <item quantity="other">Удалить %1$d момента и заметку</item>
     </plurals>
     <plurals name="deleted_with_story">
-        <item quantity="one">Удалены %1$d момент и история.</item>
-        <item quantity="few">Удалены %1$d момента и история.</item>
-        <item quantity="many">Удалены %1$d моментов и история.</item>
-        <item quantity="other">Удалены %1$d момента и история.</item>
+        <item quantity="one">Удалены %1$d момент и заметка.</item>
+        <item quantity="few">Удалены %1$d момента и заметка.</item>
+        <item quantity="many">Удалены %1$d моментов и заметка.</item>
+        <item quantity="other">Удалены %1$d момента и заметка.</item>
     </plurals>
-    <string name="cd_story_back">Закрыть историю, сохранить черновик</string>
-    <string name="cd_save_story">Сохранить историю</string>
+    <string name="cd_story_back">Закрыть, сохранить черновик</string>
+    <string name="cd_save_story">Сохранить заметку</string>
     <plurals name="day_deleted_with_story">
-        <item quantity="one">Удалены %1$d момент этого дня и история.</item>
-        <item quantity="few">Удалены %1$d момента этого дня и история.</item>
-        <item quantity="many">Удалены %1$d моментов этого дня и история.</item>
-        <item quantity="other">Удалены %1$d момента этого дня и история.</item>
+        <item quantity="one">Удалены %1$d момент этого дня и заметка.</item>
+        <item quantity="few">Удалены %1$d момента этого дня и заметка.</item>
+        <item quantity="many">Удалены %1$d моментов этого дня и заметка.</item>
+        <item quantity="other">Удалены %1$d момента этого дня и заметка.</item>
     </plurals>
     <!-- Colour themes (native-spec v0.10 theme; names from proposals/themes.md). -->
     <string name="settings_theme">Тема</string>

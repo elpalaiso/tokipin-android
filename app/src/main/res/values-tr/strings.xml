@@ -200,27 +200,27 @@
     <string name="settings_export_short">Dışa aktar</string>
     <string name="settings_import_short">İçe aktar</string>
     <!-- 이야기 (proposal day-story) -->
-    <string name="story_name">Hikâye</string>
-    <string name="story_write">Bu günün hikâyesini yaz</string>
-    <string name="story_placeholder">Bu günün hikâyesi</string>
-    <string name="cd_story">Hikâye, %1$s</string>
+    <string name="story_name">Bu gün hakkında</string>
+    <string name="story_write">Bu gün hakkında yaz</string>
+    <string name="story_placeholder">Bu gün hakkında</string>
+    <string name="cd_story">Bu gün hakkında, %1$s</string>
     <string name="story_count">%1$s / %2$s</string>
     <string name="cd_story_count">%1$s / %2$s karakter</string>
-    <string name="settings_import_stories">Hikâyeler: %1$d</string>
-    <string name="settings_import_done_stories">İçe aktarılan hikâye sayısı: %1$d</string>
+    <string name="settings_import_stories">Gün notları: %1$d</string>
+    <string name="settings_import_done_stories">İçe aktarılan gün notu sayısı: %1$d</string>
     <plurals name="delete_day_with_story">
-        <item quantity="other">Bu günün %1$d anını ve hikâyesini sil</item>
+        <item quantity="other">Bu günün %1$d anını ve gün notunu sil</item>
     </plurals>
     <plurals name="delete_last_with_story">
-        <item quantity="other">%1$d anı ve hikâyeyi sil</item>
+        <item quantity="other">%1$d anı ve gün notunu sil</item>
     </plurals>
     <plurals name="deleted_with_story">
-        <item quantity="other">%1$d an ve hikâye silindi.</item>
+        <item quantity="other">%1$d an ve gün notu silindi.</item>
     </plurals>
-    <string name="cd_story_back">Hikâyeyi kapat, taslağı sakla</string>
-    <string name="cd_save_story">Hikâyeyi kaydet</string>
+    <string name="cd_story_back">Kapat, taslağı sakla</string>
+    <string name="cd_save_story">Gün notunu kaydet</string>
     <plurals name="day_deleted_with_story">
-        <item quantity="other">Bu günün %1$d anı ve hikâyesi silindi.</item>
+        <item quantity="other">Bu günün %1$d anı ve gün notu silindi.</item>
     </plurals>
     <!-- Colour themes (native-spec v0.10 theme; names from proposals/themes.md). -->
     <string name="settings_theme">Tema</string>

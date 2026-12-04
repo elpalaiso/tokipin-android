@@ -209,35 +209,35 @@
     <string name="settings_export_short">Exportar</string>
     <string name="settings_import_short">Importar</string>
     <!-- 이야기 (proposal day-story) -->
-    <string name="story_name">História</string>
-    <string name="story_write">Escrever a história deste dia</string>
-    <string name="story_placeholder">História deste dia</string>
-    <string name="cd_story">História, %1$s</string>
+    <string name="story_name">Nota do dia</string>
+    <string name="story_write">Escrever a nota do dia</string>
+    <string name="story_placeholder">Nota do dia</string>
+    <string name="cd_story">Nota do dia, %1$s</string>
     <string name="story_count">%1$s / %2$s</string>
     <string name="cd_story_count">%1$s de %2$s caracteres</string>
-    <string name="settings_import_stories">Histórias: %1$d</string>
-    <string name="settings_import_done_stories">Histórias importadas: %1$d</string>
+    <string name="settings_import_stories">Notas do dia: %1$d</string>
+    <string name="settings_import_done_stories">Notas do dia importadas: %1$d</string>
     <plurals name="delete_day_with_story">
-        <item quantity="one">Excluir %1$d momento deste dia e a história</item>
-        <item quantity="many">Excluir %1$d momentos deste dia e a história</item>
-        <item quantity="other">Excluir %1$d momentos deste dia e a história</item>
+        <item quantity="one">Excluir %1$d momento deste dia e a nota do dia</item>
+        <item quantity="many">Excluir %1$d momentos deste dia e a nota do dia</item>
+        <item quantity="other">Excluir %1$d momentos deste dia e a nota do dia</item>
     </plurals>
     <plurals name="delete_last_with_story">
-        <item quantity="one">Excluir %1$d momento e a história</item>
-        <item quantity="many">Excluir %1$d momentos e a história</item>
-        <item quantity="other">Excluir %1$d momentos e a história</item>
+        <item quantity="one">Excluir %1$d momento e a nota do dia</item>
+        <item quantity="many">Excluir %1$d momentos e a nota do dia</item>
+        <item quantity="other">Excluir %1$d momentos e a nota do dia</item>
     </plurals>
     <plurals name="deleted_with_story">
-        <item quantity="one">%1$d momento e a história foram excluídos.</item>
-        <item quantity="many">%1$d momentos e a história foram excluídos.</item>
-        <item quantity="other">%1$d momentos e a história foram excluídos.</item>
+        <item quantity="one">%1$d momento e a nota do dia foram excluídos.</item>
+        <item quantity="many">%1$d momentos e a nota do dia foram excluídos.</item>
+        <item quantity="other">%1$d momentos e a nota do dia foram excluídos.</item>
     </plurals>
-    <string name="cd_story_back">Fechar a história e manter o rascunho</string>
-    <string name="cd_save_story">Salvar história</string>
+    <string name="cd_story_back">Fechar e manter o rascunho</string>
+    <string name="cd_save_story">Salvar nota do dia</string>
     <plurals name="day_deleted_with_story">
-        <item quantity="one">%1$d momento deste dia e a história foram excluídos.</item>
-        <item quantity="many">%1$d momentos deste dia e a história foram excluídos.</item>
-        <item quantity="other">%1$d momentos deste dia e a história foram excluídos.</item>
+        <item quantity="one">%1$d momento deste dia e a nota do dia foram excluídos.</item>
+        <item quantity="many">%1$d momentos deste dia e a nota do dia foram excluídos.</item>
+        <item quantity="other">%1$d momentos deste dia e a nota do dia foram excluídos.</item>
     </plurals>
     <!-- Colour themes (native-spec v0.10 theme; names from proposals/themes.md). -->
     <string name="settings_theme">Tema</string>

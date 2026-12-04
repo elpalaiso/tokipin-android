@@ -195,27 +195,27 @@
     <string name="settings_export_short">匯出</string>
     <string name="settings_import_short">匯入</string>
     <!-- 이야기 (proposal day-story) -->
-    <string name="story_name">故事</string>
-    <string name="story_write">寫下這一天的故事</string>
-    <string name="story_placeholder">這一天的故事</string>
-    <string name="cd_story">故事，%1$s</string>
+    <string name="story_name">小記</string>
+    <string name="story_write">寫寫這一天</string>
+    <string name="story_placeholder">這一天</string>
+    <string name="cd_story">小記，%1$s</string>
     <string name="story_count">%1$s / %2$s</string>
     <string name="cd_story_count">%1$s 字，最多 %2$s 字</string>
-    <string name="settings_import_stories">故事：%1$d</string>
-    <string name="settings_import_done_stories">已匯入的故事：%1$d</string>
+    <string name="settings_import_stories">小記：%1$d</string>
+    <string name="settings_import_done_stories">已匯入的小記：%1$d</string>
     <plurals name="delete_day_with_story">
-        <item quantity="other">刪除這一天的 %1$d 個片段和故事</item>
+        <item quantity="other">刪除這一天的 %1$d 個片段和小記</item>
     </plurals>
     <plurals name="delete_last_with_story">
-        <item quantity="other">刪除 %1$d 個片段和故事</item>
+        <item quantity="other">刪除 %1$d 個片段和小記</item>
     </plurals>
     <plurals name="deleted_with_story">
-        <item quantity="other">已刪除 %1$d 個片段和故事。</item>
+        <item quantity="other">已刪除 %1$d 個片段和小記。</item>
     </plurals>
-    <string name="cd_story_back">關閉故事並保留草稿</string>
-    <string name="cd_save_story">儲存故事</string>
+    <string name="cd_story_back">關閉並保留草稿</string>
+    <string name="cd_save_story">儲存小記</string>
     <plurals name="day_deleted_with_story">
-        <item quantity="other">已刪除這一天的 %1$d 個片段和故事。</item>
+        <item quantity="other">已刪除這一天的 %1$d 個片段和小記。</item>
     </plurals>
     <!-- Colour themes (native-spec v0.10 theme; names from proposals/themes.md). -->
     <string name="settings_theme">主題</string>

@@ -207,31 +207,31 @@
     <string name="settings_export_short">Exporter</string>
     <string name="settings_import_short">Importer</string>
     <!-- 이야기 (proposal day-story) -->
-    <string name="story_name">Récit</string>
-    <string name="story_write">Écrire le récit de cette journée</string>
-    <string name="story_placeholder">Récit de cette journée</string>
-    <string name="cd_story">Récit, %1$s</string>
+    <string name="story_name">Note du jour</string>
+    <string name="story_write">Écrire la note du jour</string>
+    <string name="story_placeholder">Note du jour</string>
+    <string name="cd_story">Note du jour, %1$s</string>
     <string name="story_count">%1$s / %2$s</string>
     <string name="cd_story_count">%1$s caractères sur %2$s</string>
-    <string name="settings_import_stories">Récits : %1$d</string>
-    <string name="settings_import_done_stories">Récits importés : %1$d</string>
+    <string name="settings_import_stories">Notes du jour : %1$d</string>
+    <string name="settings_import_done_stories">Notes du jour importées : %1$d</string>
     <plurals name="delete_day_with_story">
-        <item quantity="one">Supprimer %1$d moment de cette journée et le récit</item>
-        <item quantity="other">Supprimer %1$d moments de cette journée et le récit</item>
+        <item quantity="one">Supprimer %1$d moment de cette journée et la note du jour</item>
+        <item quantity="other">Supprimer %1$d moments de cette journée et la note du jour</item>
     </plurals>
     <plurals name="delete_last_with_story">
-        <item quantity="one">Supprimer %1$d moment et le récit</item>
-        <item quantity="other">Supprimer %1$d moments et le récit</item>
+        <item quantity="one">Supprimer %1$d moment et la note du jour</item>
+        <item quantity="other">Supprimer %1$d moments et la note du jour</item>
     </plurals>
     <plurals name="deleted_with_story">
-        <item quantity="one">%1$d moment et le récit supprimés.</item>
-        <item quantity="other">%1$d moments et le récit supprimés.</item>
+        <item quantity="one">%1$d moment et la note du jour supprimés.</item>
+        <item quantity="other">%1$d moments et la note du jour supprimés.</item>
     </plurals>
-    <string name="cd_story_back">Fermer le récit, garder le brouillon</string>
-    <string name="cd_save_story">Enregistrer le récit</string>
+    <string name="cd_story_back">Fermer, garder le brouillon</string>
+    <string name="cd_save_story">Enregistrer la note du jour</string>
     <plurals name="day_deleted_with_story">
-        <item quantity="one">%1$d moment de cette journée et le récit supprimés.</item>
-        <item quantity="other">%1$d moments de cette journée et le récit supprimés.</item>
+        <item quantity="one">%1$d moment de cette journée et la note du jour supprimés.</item>
+        <item quantity="other">%1$d moments de cette journée et la note du jour supprimés.</item>
     </plurals>
     <!-- Colour themes (native-spec v0.10 theme; names from proposals/themes.md). -->
     <string name="settings_theme">Thème</string>

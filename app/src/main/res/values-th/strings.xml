@@ -195,27 +195,27 @@
     <string name="settings_export_short">ส่งออก</string>
     <string name="settings_import_short">นำเข้า</string>
     <!-- 이야기 (proposal day-story) -->
-    <string name="story_name">เรื่องราว</string>
-    <string name="story_write">เขียนเรื่องราวของวันนั้น</string>
-    <string name="story_placeholder">เรื่องราวของวันนั้น</string>
-    <string name="cd_story">เรื่องราว, %1$s</string>
+    <string name="story_name">เกี่ยวกับวันนั้น</string>
+    <string name="story_write">เขียนถึงวันนั้น</string>
+    <string name="story_placeholder">เกี่ยวกับวันนั้น</string>
+    <string name="cd_story">เกี่ยวกับวันนั้น, %1$s</string>
     <string name="story_count">%1$s / %2$s</string>
     <string name="cd_story_count">%1$s จาก %2$s ตัวอักษร</string>
-    <string name="settings_import_stories">เรื่องราว: %1$d</string>
-    <string name="settings_import_done_stories">เรื่องราวที่นำเข้า: %1$d</string>
+    <string name="settings_import_stories">ข้อความ: %1$d</string>
+    <string name="settings_import_done_stories">ข้อความที่นำเข้า: %1$d</string>
     <plurals name="delete_day_with_story">
-        <item quantity="other">ลบ %1$d ช่วงเวลาของวันนี้และเรื่องราว</item>
+        <item quantity="other">ลบ %1$d โมเมนต์ของวันที่เลือกและข้อความ</item>
     </plurals>
     <plurals name="delete_last_with_story">
-        <item quantity="other">ลบ %1$d ช่วงเวลาและเรื่องราว</item>
+        <item quantity="other">ลบ %1$d โมเมนต์และข้อความ</item>
     </plurals>
     <plurals name="deleted_with_story">
-        <item quantity="other">ลบ %1$d ช่วงเวลาและเรื่องราวแล้ว</item>
+        <item quantity="other">ลบ %1$d โมเมนต์และข้อความแล้ว</item>
     </plurals>
-    <string name="cd_story_back">ปิดเรื่องราวและเก็บฉบับร่างไว้</string>
-    <string name="cd_save_story">บันทึกเรื่องราว</string>
+    <string name="cd_story_back">ปิดและเก็บฉบับร่างไว้</string>
+    <string name="cd_save_story">บันทึกข้อความ</string>
     <plurals name="day_deleted_with_story">
-        <item quantity="other">ลบ %1$d ช่วงเวลาของวันนี้และเรื่องราวแล้ว</item>
+        <item quantity="other">ลบ %1$d โมเมนต์ของวันที่เลือกและข้อความแล้ว</item>
     </plurals>
     <!-- Colour themes (native-spec v0.10 theme; names from proposals/themes.md). -->
     <string name="settings_theme">ธีม</string>
