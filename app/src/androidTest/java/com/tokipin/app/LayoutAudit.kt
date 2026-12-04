@@ -66,11 +66,12 @@ object LayoutAudit {
                         val wide = used - r.size.width > tol
                         val tall = r.multiParagraph.height - r.size.height > tol
                         // didExceedMaxLines is also set when the line box is a pixel taller than
-                        // the space left; only text that is not all shown counts.
+                        // the space left, and a lone line reports a short visible end then too;
+                        // a cut single line already shows as [wide], so only count lines cut off.
                         val last = r.lineCount - 1
                         val ellipsised = last >= 0 && r.isLineEllipsized(last)
                         val hidden = last >= 0 && r.getLineEnd(last, visibleEnd = true) < r.layoutInput.text.length
-                        if (wide || tall || (hidden && !ellipsised)) problems += "text overflows its box: ${name ?: "(text)"} " +
+                        if (wide || tall || (hidden && !ellipsised && r.lineCount > 1)) problems += "text overflows its box: ${name ?: "(text)"} " +
                             "(box ${r.size}, text ${used.toInt()}x${r.multiParagraph.height.toInt()}px, lines ${r.lineCount})"
                         else if (ellipsised && !cell) problems += "text ellipsised: ${name ?: "(text)"}"
                     }

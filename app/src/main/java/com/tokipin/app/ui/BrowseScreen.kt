@@ -1435,6 +1435,9 @@ private fun rememberMonthMetrics(width: Dp): MonthMetrics {
             // Android 14 scales large sizes non-linearly, so a smaller size may still be wider than
             // the straight ratio says: measure again until the widest number fits.
             fun fitted(base: androidx.compose.ui.text.TextStyle, pad: Float): androidx.compose.ui.text.TextStyle {
+                // A zero-width pass (window resize, density change, pane animation) leaves no room
+                // to fit into; a negative scale would make a negative line height and crash.
+                if (inner <= 0f) return base
                 var style = base
                 repeat(3) {
                     val scale = com.tokipin.app.rules.LargeText.fit(inner, widest(style) + pad)
