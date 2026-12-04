@@ -1,8 +1,8 @@
 package com.tokipin.app
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -33,11 +33,13 @@ object LayoutAudit {
         val problems = mutableListOf<String>()
         roots.forEach { root ->
             val leaves = mutableListOf<Leaf>()
-            fun visit(node: SemanticsNode, group: Int, scrollX: Boolean, scrollY: Boolean) {
+            fun visit(node: SemanticsNode, group: Int, scrollX: Boolean, scrollY: Boolean, inMonthCell: Boolean) {
                 val config = node.config
                 val sx = scrollX || config.contains(SemanticsProperties.HorizontalScrollAxisRange)
                 val sy = scrollY || config.contains(SemanticsProperties.VerticalScrollAxisRange)
                 val g = if (sx != scrollX || sy != scrollY) node.id else group
+                // Month cells show the first fragments on one ellipsised line by design (spec M-A).
+                val cell = inMonthCell || tag(node)?.startsWith("day_") == true
                 val info = node.layoutInfo
                 val coords = info.coordinates
                 val placed = info.isPlaced && coords.isAttached
@@ -45,8 +47,10 @@ object LayoutAudit {
                 val visible = placed && clipped.width > 0f && clipped.height > 0f
                 val name = describe(node)
                 if (visible && name != null) {
-                    val pos = coords.positionInRoot()
-                    val full = Rect(pos.x, pos.y, pos.x + coords.size.width, pos.y + coords.size.height)
+                    // Through every transform: a scaled-down picker (graphicsLayer) is smaller, not cut.
+                    val a = coords.localToRoot(Offset.Zero)
+                    val b = coords.localToRoot(Offset(coords.size.width.toFloat(), coords.size.height.toFloat()))
+                    val full = Rect(minOf(a.x, b.x), minOf(a.y, b.y), maxOf(a.x, b.x), maxOf(a.y, b.y))
                     if (!sx && clipped.width < full.width - tol) problems += "cut sideways: $name (${dp(clipped.width, density)} of ${dp(full.width, density)}dp shown)"
                     if (!sy && clipped.height < full.height - tol) problems += "cut vertically: $name (${dp(clipped.height, density)} of ${dp(full.height, density)}dp shown)"
                 }
@@ -61,17 +65,22 @@ object LayoutAudit {
                         val used = (0 until r.lineCount).maxOfOrNull { r.getLineRight(it) - r.getLineLeft(it) } ?: 0f
                         val wide = used - r.size.width > tol
                         val tall = r.multiParagraph.height - r.size.height > tol
-                        if (wide || tall || r.multiParagraph.didExceedMaxLines) problems += "text overflows its box: ${name ?: "(text)"} " +
+                        // didExceedMaxLines is also set when the line box is a pixel taller than
+                        // the space left; only text that is not all shown counts.
+                        val last = r.lineCount - 1
+                        val ellipsised = last >= 0 && r.isLineEllipsized(last)
+                        val hidden = last >= 0 && r.getLineEnd(last, visibleEnd = true) < r.layoutInput.text.length
+                        if (wide || tall || (hidden && !ellipsised)) problems += "text overflows its box: ${name ?: "(text)"} " +
                             "(box ${r.size}, text ${used.toInt()}x${r.multiParagraph.height.toInt()}px, lines ${r.lineCount})"
-                        else if (r.lineCount > 0 && r.isLineEllipsized(r.lineCount - 1)) problems += "text ellipsised: ${name ?: "(text)"}"
+                        else if (ellipsised && !cell) problems += "text ellipsised: ${name ?: "(text)"}"
                     }
                 }
                 val children = node.children
                 val labelledBelow = children.any { hasLabelBelow(it) }
                 if (visible && name != null && label(node) != null && !labelledBelow) leaves += Leaf(node, clipped, g, name)
-                children.forEach { visit(it, g, sx, sy) }
+                children.forEach { visit(it, g, sx, sy, cell) }
             }
-            visit(root, root.id, false, false)
+            visit(root, root.id, false, false, false)
             for (i in leaves.indices) for (j in i + 1 until leaves.size) {
                 val a = leaves[i]; val b = leaves[j]
                 if (a.group != b.group) continue
