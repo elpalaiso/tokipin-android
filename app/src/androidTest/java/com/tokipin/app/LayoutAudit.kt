@@ -56,10 +56,13 @@ object LayoutAudit {
                     results.forEach { r ->
                         // Beyond 1dp: a line box taller than its glyphs can be squeezed into a
                         // tighter box without any glyph being cut.
-                        val wide = r.multiParagraph.width - r.size.width > tol
+                        // multiParagraph.width is the width it was given (often the parent's
+                        // max width), not what the glyphs use: compare the widest line instead.
+                        val used = (0 until r.lineCount).maxOfOrNull { r.getLineRight(it) - r.getLineLeft(it) } ?: 0f
+                        val wide = used - r.size.width > tol
                         val tall = r.multiParagraph.height - r.size.height > tol
                         if (wide || tall || r.multiParagraph.didExceedMaxLines) problems += "text overflows its box: ${name ?: "(text)"} " +
-                            "(box ${r.size}, text ${r.multiParagraph.width.toInt()}x${r.multiParagraph.height.toInt()}px, lines ${r.lineCount})"
+                            "(box ${r.size}, text ${used.toInt()}x${r.multiParagraph.height.toInt()}px, lines ${r.lineCount})"
                         else if (r.lineCount > 0 && r.isLineEllipsized(r.lineCount - 1)) problems += "text ellipsised: ${name ?: "(text)"}"
                     }
                 }
