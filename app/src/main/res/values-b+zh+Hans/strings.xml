@@ -90,7 +90,7 @@
     <string name="onboarding_month_zoom">双指捏合，看看一整年。</string>
     <string name="onboarding_year_open">轻点月份或张开双指，就能打开月历。</string>
     <string name="onboarding_open_day">轻点日期，看看当天的记录。</string>
-    <string name="onboarding_story">片段下方还可以写下这一天的故事。</string>
+    <string name="onboarding_story">片段下方还可以写一段这一天的小记。</string>
     <string name="onboarding_run_action">演示这个手势</string>
     <string name="onboarding_dismiss_guide">关闭浏览指引</string>
     <string name="onboarding_replay_editor">重看输入指引</string>
@@ -195,27 +195,27 @@
     <string name="settings_export_short">导出</string>
     <string name="settings_import_short">导入</string>
     <!-- 이야기 (proposal day-story) -->
-    <string name="story_name">故事</string>
-    <string name="story_write">写下这一天的故事</string>
-    <string name="story_placeholder">这一天的故事</string>
-    <string name="cd_story">故事，%1$s</string>
+    <string name="story_name">小记</string>
+    <string name="story_write">写写这一天</string>
+    <string name="story_placeholder">这一天</string>
+    <string name="cd_story">小记，%1$s</string>
     <string name="story_count">%1$s / %2$s</string>
     <string name="cd_story_count">%1$s 字，最多 %2$s 字</string>
-    <string name="settings_import_stories">故事：%1$d</string>
-    <string name="settings_import_done_stories">已导入的故事：%1$d</string>
+    <string name="settings_import_stories">小记：%1$d</string>
+    <string name="settings_import_done_stories">已导入的小记：%1$d</string>
     <plurals name="delete_day_with_story">
-        <item quantity="other">删除这一天的 %1$d 个片段和故事</item>
+        <item quantity="other">删除这一天的 %1$d 个片段和小记</item>
     </plurals>
     <plurals name="delete_last_with_story">
-        <item quantity="other">删除 %1$d 个片段和故事</item>
+        <item quantity="other">删除 %1$d 个片段和小记</item>
     </plurals>
     <plurals name="deleted_with_story">
-        <item quantity="other">已删除 %1$d 个片段和故事。</item>
+        <item quantity="other">已删除 %1$d 个片段和小记。</item>
     </plurals>
-    <string name="cd_story_back">关闭故事并保留草稿</string>
-    <string name="cd_save_story">保存故事</string>
+    <string name="cd_story_back">关闭并保留草稿</string>
+    <string name="cd_save_story">保存小记</string>
     <plurals name="day_deleted_with_story">
-        <item quantity="other">已删除这一天的 %1$d 个片段和故事。</item>
+        <item quantity="other">已删除这一天的 %1$d 个片段和小记。</item>
     </plurals>
     <!-- Colour themes (native-spec v0.10 theme; names from proposals/themes.md). -->
     <string name="settings_theme">主题</string>

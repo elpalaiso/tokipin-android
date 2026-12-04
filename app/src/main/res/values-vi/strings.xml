@@ -195,27 +195,27 @@
     <string name="settings_export_short">Xuất</string>
     <string name="settings_import_short">Nhập</string>
     <!-- 이야기 (proposal day-story) -->
-    <string name="story_name">Câu chuyện</string>
-    <string name="story_write">Viết câu chuyện của ngày này</string>
-    <string name="story_placeholder">Câu chuyện của ngày này</string>
-    <string name="cd_story">Câu chuyện, %1$s</string>
+    <string name="story_name">Về ngày này</string>
+    <string name="story_write">Viết về ngày này</string>
+    <string name="story_placeholder">Về ngày này</string>
+    <string name="cd_story">Về ngày này, %1$s</string>
     <string name="story_count">%1$s / %2$s</string>
     <string name="cd_story_count">%1$s trên %2$s ký tự</string>
-    <string name="settings_import_stories">Câu chuyện: %1$d</string>
-    <string name="settings_import_done_stories">Số câu chuyện đã nhập: %1$d</string>
+    <string name="settings_import_stories">Đoạn viết: %1$d</string>
+    <string name="settings_import_done_stories">Số đoạn viết đã nhập: %1$d</string>
     <plurals name="delete_day_with_story">
-        <item quantity="other">Xóa %1$d khoảnh khắc của ngày này và câu chuyện</item>
+        <item quantity="other">Xóa %1$d khoảnh khắc của ngày này và đoạn viết</item>
     </plurals>
     <plurals name="delete_last_with_story">
-        <item quantity="other">Xóa %1$d khoảnh khắc và câu chuyện</item>
+        <item quantity="other">Xóa %1$d khoảnh khắc và đoạn viết</item>
     </plurals>
     <plurals name="deleted_with_story">
-        <item quantity="other">Đã xóa %1$d khoảnh khắc và câu chuyện.</item>
+        <item quantity="other">Đã xóa %1$d khoảnh khắc và đoạn viết.</item>
     </plurals>
-    <string name="cd_story_back">Đóng câu chuyện và giữ bản nháp</string>
-    <string name="cd_save_story">Lưu câu chuyện</string>
+    <string name="cd_story_back">Đóng và giữ bản nháp</string>
+    <string name="cd_save_story">Lưu đoạn viết</string>
     <plurals name="day_deleted_with_story">
-        <item quantity="other">Đã xóa %1$d khoảnh khắc của ngày này và câu chuyện.</item>
+        <item quantity="other">Đã xóa %1$d khoảnh khắc của ngày này và đoạn viết.</item>
     </plurals>
     <!-- Colour themes (native-spec v0.10 theme; names from proposals/themes.md). -->
     <string name="settings_theme">Giao diện</string>

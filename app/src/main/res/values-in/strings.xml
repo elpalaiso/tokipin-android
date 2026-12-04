@@ -195,27 +195,27 @@
     <string name="settings_export_short">Ekspor</string>
     <string name="settings_import_short">Impor</string>
     <!-- 이야기 (proposal day-story) -->
-    <string name="story_name">Cerita</string>
-    <string name="story_write">Tulis cerita hari itu</string>
-    <string name="story_placeholder">Cerita hari itu</string>
-    <string name="cd_story">Cerita, %1$s</string>
+    <string name="story_name">Tentang hari itu</string>
+    <string name="story_write">Tulis tentang hari itu</string>
+    <string name="story_placeholder">Tentang hari itu</string>
+    <string name="cd_story">Tentang hari itu, %1$s</string>
     <string name="story_count">%1$s / %2$s</string>
     <string name="cd_story_count">%1$s dari %2$s karakter</string>
-    <string name="settings_import_stories">Cerita: %1$d</string>
-    <string name="settings_import_done_stories">Cerita yang diimpor: %1$d</string>
+    <string name="settings_import_stories">Tulisan: %1$d</string>
+    <string name="settings_import_done_stories">Tulisan yang diimpor: %1$d</string>
     <plurals name="delete_day_with_story">
-        <item quantity="other">Hapus %1$d momen pada hari ini dan ceritanya</item>
+        <item quantity="other">Hapus %1$d momen pada tanggal yang dipilih dan tulisannya</item>
     </plurals>
     <plurals name="delete_last_with_story">
-        <item quantity="other">Hapus %1$d momen dan ceritanya</item>
+        <item quantity="other">Hapus %1$d momen dan tulisannya</item>
     </plurals>
     <plurals name="deleted_with_story">
-        <item quantity="other">%1$d momen dan ceritanya dihapus.</item>
+        <item quantity="other">%1$d momen dan tulisannya dihapus.</item>
     </plurals>
-    <string name="cd_story_back">Tutup cerita dan simpan draf</string>
-    <string name="cd_save_story">Simpan cerita</string>
+    <string name="cd_story_back">Tutup dan simpan draf</string>
+    <string name="cd_save_story">Simpan tulisan</string>
     <plurals name="day_deleted_with_story">
-        <item quantity="other">%1$d momen pada hari ini dan ceritanya dihapus.</item>
+        <item quantity="other">%1$d momen pada tanggal yang dipilih dan tulisannya dihapus.</item>
     </plurals>
     <!-- Colour themes (native-spec v0.10 theme; names from proposals/themes.md). -->
     <string name="settings_theme">Tema</string>

@@ -102,7 +102,7 @@ android {
 // web repo is not on the commit that has it); the SHA-256 pin below still applies.
 val uxSpecDir = providers.gradleProperty("tokipinSpecDir").orNull?.let(::file)
     ?: rootProject.file("../tokipin/native-spec/v0.12")
-val uxSpecSha256 = "382e07c4d71ccc56880782e36c4c2ab12e3fa3f5864fa3cb86397210e51c2c5d"
+val uxSpecSha256 = "6985e941aecc271ada66130992c4abb9a4146a1b800ff4c35d04644cf9678a41"
 
 val verifyUxSpec by tasks.registering {
     group = "verification"

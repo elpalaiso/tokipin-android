@@ -90,7 +90,7 @@
     <string name="onboarding_month_zoom">Zieh zwei Finger zusammen, um das ganze Jahr zu sehen.</string>
     <string name="onboarding_year_open">Tippe auf einen Monat oder spreize zwei Finger, um ihn zu öffnen.</string>
     <string name="onboarding_open_day">Tippe auf ein Datum, um die Notiz zu lesen.</string>
-    <string name="onboarding_story">Unter den Momenten kannst du auch die Geschichte des Tages schreiben.</string>
+    <string name="onboarding_story">Unter den Momenten kannst du auch eine Tagesnotiz schreiben.</string>
     <string name="onboarding_run_action">Geste zeigen</string>
     <string name="onboarding_dismiss_guide">Anleitung schließen</string>
     <string name="onboarding_replay_editor">Tipps zum Schreiben erneut anzeigen</string>
@@ -202,31 +202,31 @@
     <string name="settings_export_short">Exportieren</string>
     <string name="settings_import_short">Importieren</string>
     <!-- 이야기 (proposal day-story) -->
-    <string name="story_name">Geschichte</string>
-    <string name="story_write">Geschichte dieses Tages schreiben</string>
-    <string name="story_placeholder">Geschichte dieses Tages</string>
-    <string name="cd_story">Geschichte, %1$s</string>
+    <string name="story_name">Tagesnotiz</string>
+    <string name="story_write">Über diesen Tag schreiben</string>
+    <string name="story_placeholder">Über diesen Tag</string>
+    <string name="cd_story">Tagesnotiz, %1$s</string>
     <string name="story_count">%1$s / %2$s</string>
     <string name="cd_story_count">%1$s von %2$s Zeichen</string>
-    <string name="settings_import_stories">Geschichten: %1$d</string>
-    <string name="settings_import_done_stories">Importierte Geschichten: %1$d</string>
+    <string name="settings_import_stories">Tagesnotizen: %1$d</string>
+    <string name="settings_import_done_stories">Importierte Tagesnotizen: %1$d</string>
     <plurals name="delete_day_with_story">
-        <item quantity="one">%1$d Moment dieses Tages und die Geschichte löschen</item>
-        <item quantity="other">%1$d Momente dieses Tages und die Geschichte löschen</item>
+        <item quantity="one">%1$d Moment dieses Tages und die Tagesnotiz löschen</item>
+        <item quantity="other">%1$d Momente dieses Tages und die Tagesnotiz löschen</item>
     </plurals>
     <plurals name="delete_last_with_story">
-        <item quantity="one">%1$d Moment und die Geschichte löschen</item>
-        <item quantity="other">%1$d Momente und die Geschichte löschen</item>
+        <item quantity="one">%1$d Moment und die Tagesnotiz löschen</item>
+        <item quantity="other">%1$d Momente und die Tagesnotiz löschen</item>
     </plurals>
     <plurals name="deleted_with_story">
-        <item quantity="one">%1$d Moment und die Geschichte gelöscht.</item>
-        <item quantity="other">%1$d Momente und die Geschichte gelöscht.</item>
+        <item quantity="one">%1$d Moment und die Tagesnotiz gelöscht.</item>
+        <item quantity="other">%1$d Momente und die Tagesnotiz gelöscht.</item>
     </plurals>
-    <string name="cd_story_back">Geschichte schließen, Entwurf behalten</string>
-    <string name="cd_save_story">Geschichte speichern</string>
+    <string name="cd_story_back">Schließen, Entwurf behalten</string>
+    <string name="cd_save_story">Tagesnotiz speichern</string>
     <plurals name="day_deleted_with_story">
-        <item quantity="one">%1$d Moment dieses Tages und die Geschichte gelöscht.</item>
-        <item quantity="other">%1$d Momente dieses Tages und die Geschichte gelöscht.</item>
+        <item quantity="one">%1$d Moment dieses Tages und die Tagesnotiz gelöscht.</item>
+        <item quantity="other">%1$d Momente dieses Tages und die Tagesnotiz gelöscht.</item>
     </plurals>
     <!-- Colour themes (native-spec v0.10 theme; names from proposals/themes.md). -->
     <string name="settings_theme">Design</string>

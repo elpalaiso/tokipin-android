@@ -202,31 +202,31 @@
     <string name="settings_export_short">Export</string>
     <string name="settings_import_short">Import</string>
     <!-- 이야기 (proposal day-story) -->
-    <string name="story_name">Story</string>
-    <string name="story_write">Write this day\'s story</string>
-    <string name="story_placeholder">This day\'s story</string>
-    <string name="cd_story">Story, %1$s</string>
+    <string name="story_name">About this day</string>
+    <string name="story_write">Write about this day</string>
+    <string name="story_placeholder">About this day</string>
+    <string name="cd_story">About this day, %1$s</string>
     <string name="story_count">%1$s / %2$s</string>
     <string name="cd_story_count">%1$s of %2$s characters</string>
-    <string name="settings_import_stories">Stories: %1$d</string>
-    <string name="settings_import_done_stories">Stories imported: %1$d</string>
+    <string name="settings_import_stories">Day notes: %1$d</string>
+    <string name="settings_import_done_stories">Day notes imported: %1$d</string>
     <plurals name="delete_day_with_story">
-        <item quantity="one">Delete %1$d moment from this day and the story</item>
-        <item quantity="other">Delete %1$d moments from this day and the story</item>
+        <item quantity="one">Delete %1$d moment from this day and the day note</item>
+        <item quantity="other">Delete %1$d moments from this day and the day note</item>
     </plurals>
     <plurals name="delete_last_with_story">
-        <item quantity="one">Delete %1$d moment and the story</item>
-        <item quantity="other">Delete %1$d moments and the story</item>
+        <item quantity="one">Delete %1$d moment and the day note</item>
+        <item quantity="other">Delete %1$d moments and the day note</item>
     </plurals>
     <plurals name="deleted_with_story">
-        <item quantity="one">Deleted %1$d moment and the story.</item>
-        <item quantity="other">Deleted %1$d moments and the story.</item>
+        <item quantity="one">Deleted %1$d moment and the day note.</item>
+        <item quantity="other">Deleted %1$d moments and the day note.</item>
     </plurals>
-    <string name="cd_story_back">Close story, keep draft</string>
-    <string name="cd_save_story">Save story</string>
+    <string name="cd_story_back">Close, keep draft</string>
+    <string name="cd_save_story">Save day note</string>
     <plurals name="day_deleted_with_story">
-        <item quantity="one">Deleted %1$d moment from this day and the story.</item>
-        <item quantity="other">Deleted %1$d moments from this day and the story.</item>
+        <item quantity="one">Deleted %1$d moment from this day and the day note.</item>
+        <item quantity="other">Deleted %1$d moments from this day and the day note.</item>
     </plurals>
     <!-- Colour themes (native-spec v0.10 theme; names from proposals/themes.md). -->
     <string name="settings_theme">Theme</string>
