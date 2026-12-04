@@ -126,6 +126,8 @@ class DayDeleteDeviceTest {
         dir.resolve("records.json").writeText("""{"version":1,"days":[{"date":"2017-05-14","updatedAt":"2017-05-14T10:00:00Z","items":[${item("word", "봄", "z")}]}]}""")
         launch()
         scenario!!.onActivity { it.vm.changeLevel(Level.RECORDS) }
+        // 기록한 날 opens on this month (v0.7): go to May 2017 first.
+        scenario!!.onActivity { it.vm.recorded { tap(java.time.YearMonth.of(2017, 5)) } }
         compose.waitUntil(3_000) { exists("card_2017-05-14") }
         keyboardMode()
         compose.onNodeWithTag("card_2017-05-14").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnLongClick)

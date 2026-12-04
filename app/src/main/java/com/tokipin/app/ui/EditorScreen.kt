@@ -205,7 +205,8 @@ fun EditorScreen(vm: AppViewModel, showUsageHint: Boolean) {
 
     TkBackground {
         Column(Modifier.fillMaxSize().contentColumn().statusBarsPadding().navigationBarsPadding().imePadding()) {
-            if (!compactTour) SampleControls(vm, onNext = ::nextGuideAction)
+            // The editor header's back slot is the replay's × (not the selection header), so the rail leaves its own out.
+            if (!compactTour) SampleControls(vm, replayClose = selection != null, onNext = ::nextGuideAction)
             BarTextScale { if (selection != null) SelectionHeader(vm, selection) else EditorHeader(vm, draft.items.isNotEmpty(), compactTour, ::nextGuideAction) }
             // Hints under the header are prose and follow the system text size (responsive-layout stage 2).
             if (showUsageHint) FullTextScale { UsageLaterHint() }

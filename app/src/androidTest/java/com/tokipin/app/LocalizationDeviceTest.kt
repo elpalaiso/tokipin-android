@@ -69,24 +69,24 @@ class LocalizationDeviceTest {
 
     @Test fun pluralsFollowEachLanguage() {
         val en = resFor("en")
-        assertEquals("Delete 1 item from this day", en.getQuantityString(R.plurals.delete_day, 1, 1))
-        assertEquals("Delete all 5 items from this day", en.getQuantityString(R.plurals.delete_day, 5, 5))
+        assertEquals("Delete 1 moment from this day", en.getQuantityString(R.plurals.delete_day, 1, 1))
+        assertEquals("Delete 5 moments from this day", en.getQuantityString(R.plurals.delete_day, 5, 5))
         val ru = resFor("ru")
-        assertEquals("Удалить 1 элемент за этот день", ru.getQuantityString(R.plurals.delete_day, 1, 1))
-        assertEquals("Удалить 2 элемента за этот день", ru.getQuantityString(R.plurals.delete_day, 2, 2))
-        assertEquals("Удалить 5 элементов за этот день", ru.getQuantityString(R.plurals.delete_day, 5, 5))
-        assertEquals("Удалить 21 элемент за этот день", ru.getQuantityString(R.plurals.delete_day, 21, 21))
-        assertEquals("この日の項目2件を削除", resFor("ja").getQuantityString(R.plurals.delete_day, 2, 2))
+        assertEquals("Удалить 1 момент этого дня", ru.getQuantityString(R.plurals.delete_day, 1, 1))
+        assertEquals("Удалить 2 момента этого дня", ru.getQuantityString(R.plurals.delete_day, 2, 2))
+        assertEquals("Удалить 5 моментов этого дня", ru.getQuantityString(R.plurals.delete_day, 5, 5))
+        assertEquals("Удалить 21 момент этого дня", ru.getQuantityString(R.plurals.delete_day, 21, 21))
+        assertEquals("この日のひとこま2件を削除", resFor("ja").getQuantityString(R.plurals.delete_day, 2, 2))
         assertEquals("이날 기록 0개 삭제", resFor("ko").getQuantityString(R.plurals.delete_day, 0, 0))
     }
 
-    /** TP-0231/0232: the count on the day-delete button is items (fragments), not notes. */
+    /** TP-0231/0232: the count on the day-delete button is moments (fragments), not notes. */
     @Test fun deleteDayCountsItemsInEnglish() {
         val en = resFor("en-US")
-        assertEquals("Delete all 3 items from this day", en.getQuantityString(R.plurals.delete_day, 3, 3))
-        assertEquals("Deleted 3 items from this day.", en.getQuantityString(R.plurals.day_deleted, 3, 3))
-        assertEquals("Delete 1 item from this day", en.getQuantityString(R.plurals.delete_day, 1, 1))
-        assertEquals("ลบ 3 รายการของวันที่เลือก", resFor("th").getQuantityString(R.plurals.delete_day, 3, 3))
+        assertEquals("Delete 3 moments from this day", en.getQuantityString(R.plurals.delete_day, 3, 3))
+        assertEquals("Deleted 3 moments from this day.", en.getQuantityString(R.plurals.day_deleted, 3, 3))
+        assertEquals("Delete 1 moment from this day", en.getQuantityString(R.plurals.delete_day, 1, 1))
+        assertEquals("ลบ 3 โมเมนต์ของวันที่เลือก", resFor("th").getQuantityString(R.plurals.delete_day, 3, 3))
     }
 
     @Test fun britishEnglishKeepsItsOwnHourCycleAndDates() {

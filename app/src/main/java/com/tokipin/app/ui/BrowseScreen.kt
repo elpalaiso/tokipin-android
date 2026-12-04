@@ -67,6 +67,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -302,7 +303,16 @@ internal fun DeleteConfirmSheet(
     ) { FullTextScale {
         val cancelFocus = remember { FocusRequester() }
         val sheet = com.tokipin.app.rules.Chrome.deleteDaySheet(date, count)
-        LaunchedEffect(date) { if (sheet.initialFocusOnCancel) runCatching { cancelFocus.requestFocus() } }
+        var cancelFocused by remember { mutableStateOf(false) }
+        // The sheet's window may not take focus on the first frame (it is still opening): ask again
+        // for a moment until 취소 holds it.
+        LaunchedEffect(date) {
+            if (sheet.initialFocusOnCancel) repeat(20) {
+                if (cancelFocused) return@LaunchedEffect
+                runCatching { cancelFocus.requestFocus() }
+                kotlinx.coroutines.delay(50)
+            }
+        }
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 22.dp).padding(top = 18.dp, bottom = 24.dp)) {
             Text(sheet.title, style = TkType.title.copy(fontSize = 23.sp, lineHeight = 33.sp, fontWeight = FontWeight.Bold),
                 modifier = Modifier.semantics { heading(); contentDescription = DateWords.spoken(date) })
@@ -324,7 +334,7 @@ internal fun DeleteConfirmSheet(
             GlassCapsule(
                 stringResource(R.string.cancel), onDismiss,
                 Modifier.fillMaxWidth().heightIn(min = com.tokipin.app.rules.Chrome.CANCEL_BUTTON_HEIGHT.dp)
-                    .focusRequester(cancelFocus).testTag(cancelTag),
+                    .focusRequester(cancelFocus).onFocusChanged { cancelFocused = it.isFocused }.testTag(cancelTag),
                 color = GlassTokens.cancelText,
             )
         }
