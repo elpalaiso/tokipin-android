@@ -90,7 +90,7 @@
     <string name="onboarding_month_zoom">Rapprochez deux doigts pour voir toute l’année.</string>
     <string name="onboarding_year_open">Touchez un mois ou écartez deux doigts pour l’ouvrir.</string>
     <string name="onboarding_open_day">Touchez une date pour lire la note du jour.</string>
-    <string name="onboarding_story">Sous les moments, vous pouvez aussi écrire le récit de la journée.</string>
+    <string name="onboarding_story">Sous les moments, vous pouvez aussi écrire la note du jour.</string>
     <string name="onboarding_run_action">Montrer le geste</string>
     <string name="onboarding_dismiss_guide">Fermer le guide</string>
     <string name="onboarding_replay_editor">Revoir les conseils de saisie</string>
