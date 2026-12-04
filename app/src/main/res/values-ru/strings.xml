@@ -90,7 +90,7 @@
     <string name="onboarding_month_zoom">Сведите два пальца, чтобы увидеть весь год.</string>
     <string name="onboarding_year_open">Нажмите на месяц или разведите два пальца, чтобы открыть его.</string>
     <string name="onboarding_open_day">Нажмите на дату, чтобы открыть записи за этот день.</string>
-    <string name="onboarding_story">Под моментами можно написать и историю этого дня.</string>
+    <string name="onboarding_story">Под моментами можно написать и заметку об этом дне.</string>
     <string name="onboarding_run_action">Показать жест</string>
     <string name="onboarding_dismiss_guide">Закрыть подсказки</string>
     <string name="onboarding_replay_editor">Снова показать, как добавить запись</string>

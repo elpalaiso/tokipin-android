@@ -90,7 +90,7 @@
     <string name="onboarding_month_zoom">Zieh zwei Finger zusammen, um das ganze Jahr zu sehen.</string>
     <string name="onboarding_year_open">Tippe auf einen Monat oder spreize zwei Finger, um ihn zu öffnen.</string>
     <string name="onboarding_open_day">Tippe auf ein Datum, um die Notiz zu lesen.</string>
-    <string name="onboarding_story">Unter den Momenten kannst du auch die Geschichte des Tages schreiben.</string>
+    <string name="onboarding_story">Unter den Momenten kannst du auch eine Tagesnotiz schreiben.</string>
     <string name="onboarding_run_action">Geste zeigen</string>
     <string name="onboarding_dismiss_guide">Anleitung schließen</string>
     <string name="onboarding_replay_editor">Tipps zum Schreiben erneut anzeigen</string>
