@@ -105,12 +105,12 @@
     <string name="onboarding_replay_explore">Xem lại cách xem ghi chú</string>
     <string name="settings_import">Nhập ghi chú</string>
     <string name="settings_import_body">Chọn tệp JSON đã xuất từ Tokipin.</string>
-    <string name="settings_import_summary">Ghi chú hiện có được giữ nguyên. Chỉ những khoảnh khắc mới được thêm vào.</string>
-    <string name="settings_import_new">Số khoảnh khắc sẽ thêm: %1$d</string>
-    <string name="settings_import_existing">Số khoảnh khắc đã lưu: %1$d</string>
-    <string name="settings_import_drafts">Số khoảnh khắc bỏ qua ở những ngày có bản nháp: %1$d</string>
+    <string name="settings_import_summary">Ghi chú hiện có được giữ nguyên. Chỉ thêm khoảnh khắc mới.</string>
+    <string name="settings_import_new">Khoảnh khắc sẽ thêm: %1$d</string>
+    <string name="settings_import_existing">Khoảnh khắc đã lưu: %1$d</string>
+    <string name="settings_import_drafts">Khoảnh khắc bỏ qua vì có bản nháp: %1$d</string>
     <string name="settings_import_confirm">Nhập</string>
-    <string name="settings_import_done">Số khoảnh khắc đã nhập: %1$d</string>
+    <string name="settings_import_done">Khoảnh khắc đã nhập: %1$d</string>
     <string name="settings_import_none">Không có khoảnh khắc mới để nhập.</string>
     <string name="settings_import_invalid">Không thể nhập tệp này. Hãy chọn tệp JSON đã xuất từ Tokipin.</string>
     <string name="cd_tool_word">Nhập từ</string>
@@ -199,11 +199,10 @@
     <string name="cd_story">Câu chuyện, %1$s</string>
     <string name="story_count">%1$s / %2$s</string>
     <string name="cd_story_count">%1$s trên %2$s ký tự</string>
-    <string name="story_limit_reached">Bạn có thể viết tối đa %1$s ký tự.</string>
-    <string name="settings_import_stories">Số câu chuyện sẽ thêm: %1$d</string>
+    <string name="settings_import_stories">Câu chuyện: %1$d</string>
     <string name="settings_import_done_stories">Số câu chuyện đã nhập: %1$d</string>
     <plurals name="delete_day_with_story">
-        <item quantity="other">Xóa %1$d khoảnh khắc và câu chuyện của ngày này</item>
+        <item quantity="other">Xóa %1$d khoảnh khắc của ngày này và câu chuyện</item>
     </plurals>
     <plurals name="delete_last_with_story">
         <item quantity="other">Xóa %1$d khoảnh khắc và câu chuyện</item>
@@ -211,8 +210,9 @@
     <plurals name="deleted_with_story">
         <item quantity="other">Đã xóa %1$d khoảnh khắc và câu chuyện.</item>
     </plurals>
+    <string name="cd_story_back">Đóng câu chuyện và giữ bản nháp</string>
     <string name="cd_save_story">Lưu câu chuyện</string>
     <plurals name="day_deleted_with_story">
-        <item quantity="other">Đã xóa %1$d khoảnh khắc và câu chuyện của ngày này.</item>
+        <item quantity="other">Đã xóa %1$d khoảnh khắc của ngày này và câu chuyện.</item>
     </plurals>
 </resources>

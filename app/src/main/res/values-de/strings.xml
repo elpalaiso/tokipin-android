@@ -105,13 +105,13 @@
     <string name="onboarding_replay_explore">Tipps zum Blättern erneut anzeigen</string>
     <string name="settings_import">Notizen importieren</string>
     <string name="settings_import_body">Wähle eine aus Tokipin exportierte JSON-Datei.</string>
-    <string name="settings_import_summary">Deine vorhandenen Notizen bleiben erhalten. Nur neue Momente werden hinzugefügt.</string>
+    <string name="settings_import_summary">Deine Notizen bleiben erhalten. Nur neue Momente werden hinzugefügt.</string>
     <string name="settings_import_new">Neue Momente: %1$d</string>
     <string name="settings_import_existing">Bereits gespeicherte Momente: %1$d</string>
-    <string name="settings_import_drafts">Übersprungene Momente an Tagen mit Entwürfen: %1$d</string>
+    <string name="settings_import_drafts">Übersprungene Momente (Tage mit Entwurf): %1$d</string>
     <string name="settings_import_confirm">Importieren</string>
     <string name="settings_import_done">Importierte Momente: %1$d</string>
-    <string name="settings_import_none">Es gibt keine neuen Momente zu importieren.</string>
+    <string name="settings_import_none">Es gibt keine neuen Momente zum Importieren.</string>
     <string name="settings_import_invalid">Diese Datei lässt sich nicht importieren. Wähle eine aus Tokipin exportierte JSON-Datei.</string>
     <string name="cd_tool_word">Wort eingeben</string>
     <string name="cd_tool_emoji">Emoji eingeben</string>
@@ -152,7 +152,7 @@
     <string name="home_empty">Noch keine Notizen.</string>
     <plurals name="delete_day">
         <item quantity="one">%1$d Moment dieses Tages löschen</item>
-        <item quantity="other">Alle %1$d Momente dieses Tages löschen</item>
+        <item quantity="other">%1$d Momente dieses Tages löschen</item>
     </plurals>
     <plurals name="day_deleted">
         <item quantity="one">%1$d Moment dieses Tages gelöscht.</item>
@@ -206,12 +206,11 @@
     <string name="cd_story">Geschichte, %1$s</string>
     <string name="story_count">%1$s / %2$s</string>
     <string name="cd_story_count">%1$s von %2$s Zeichen</string>
-    <string name="story_limit_reached">Du kannst bis zu %1$s Zeichen schreiben.</string>
-    <string name="settings_import_stories">Neue Geschichten: %1$d</string>
+    <string name="settings_import_stories">Geschichten: %1$d</string>
     <string name="settings_import_done_stories">Importierte Geschichten: %1$d</string>
     <plurals name="delete_day_with_story">
-        <item quantity="one">%1$d Moment und die Geschichte dieses Tages löschen</item>
-        <item quantity="other">Alle %1$d Momente und die Geschichte dieses Tages löschen</item>
+        <item quantity="one">%1$d Moment dieses Tages und die Geschichte löschen</item>
+        <item quantity="other">%1$d Momente dieses Tages und die Geschichte löschen</item>
     </plurals>
     <plurals name="delete_last_with_story">
         <item quantity="one">%1$d Moment und die Geschichte löschen</item>
@@ -221,9 +220,10 @@
         <item quantity="one">%1$d Moment und die Geschichte gelöscht.</item>
         <item quantity="other">%1$d Momente und die Geschichte gelöscht.</item>
     </plurals>
+    <string name="cd_story_back">Geschichte schließen, Entwurf behalten</string>
     <string name="cd_save_story">Geschichte speichern</string>
     <plurals name="day_deleted_with_story">
-        <item quantity="one">%1$d Moment und die Geschichte dieses Tages gelöscht.</item>
-        <item quantity="other">%1$d Momente und die Geschichte dieses Tages gelöscht.</item>
+        <item quantity="one">%1$d Moment dieses Tages und die Geschichte gelöscht.</item>
+        <item quantity="other">%1$d Momente dieses Tages und die Geschichte gelöscht.</item>
     </plurals>
 </resources>

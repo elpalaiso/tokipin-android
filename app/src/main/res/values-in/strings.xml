@@ -105,10 +105,10 @@
     <string name="onboarding_replay_explore">Ulangi panduan melihat catatan</string>
     <string name="settings_import">Impor catatan</string>
     <string name="settings_import_body">Pilih file JSON yang diekspor dari Tokipin.</string>
-    <string name="settings_import_summary">Catatan yang sudah ada tetap tersimpan. Hanya momen baru yang ditambahkan.</string>
+    <string name="settings_import_summary">Catatan yang ada tetap disimpan. Hanya momen baru yang ditambahkan.</string>
     <string name="settings_import_new">Momen yang akan ditambahkan: %1$d</string>
     <string name="settings_import_existing">Momen yang sudah tersimpan: %1$d</string>
-    <string name="settings_import_drafts">Momen yang dilewati pada hari dengan draf: %1$d</string>
+    <string name="settings_import_drafts">Momen yang dilewati karena ada draf: %1$d</string>
     <string name="settings_import_confirm">Impor</string>
     <string name="settings_import_done">Momen yang diimpor: %1$d</string>
     <string name="settings_import_none">Tidak ada momen baru untuk diimpor.</string>
@@ -149,10 +149,10 @@
     <string name="cd_change_date">Ubah tanggal catatan</string>
     <string name="home_empty">Belum ada catatan.</string>
     <plurals name="delete_day">
-        <item quantity="other">Hapus %1$d momen dari tanggal ini</item>
+        <item quantity="other">Hapus %1$d momen pada hari ini</item>
     </plurals>
     <plurals name="day_deleted">
-        <item quantity="other">%1$d momen dari tanggal ini sudah dihapus.</item>
+        <item quantity="other">%1$d momen pada hari ini dihapus.</item>
     </plurals>
     <string name="home_first_record">Tulis catatan pertama</string>
     <string name="cd_edit_day">Edit catatan untuk tanggal ini</string>
@@ -199,20 +199,20 @@
     <string name="cd_story">Cerita, %1$s</string>
     <string name="story_count">%1$s / %2$s</string>
     <string name="cd_story_count">%1$s dari %2$s karakter</string>
-    <string name="story_limit_reached">Kamu bisa menulis hingga %1$s karakter.</string>
-    <string name="settings_import_stories">Cerita yang akan ditambahkan: %1$d</string>
+    <string name="settings_import_stories">Cerita: %1$d</string>
     <string name="settings_import_done_stories">Cerita yang diimpor: %1$d</string>
     <plurals name="delete_day_with_story">
-        <item quantity="other">Hapus %1$d momen dan cerita dari tanggal ini</item>
+        <item quantity="other">Hapus %1$d momen pada hari ini dan ceritanya</item>
     </plurals>
     <plurals name="delete_last_with_story">
-        <item quantity="other">Hapus %1$d momen dan cerita</item>
+        <item quantity="other">Hapus %1$d momen dan ceritanya</item>
     </plurals>
     <plurals name="deleted_with_story">
-        <item quantity="other">%1$d momen dan cerita sudah dihapus.</item>
+        <item quantity="other">%1$d momen dan ceritanya dihapus.</item>
     </plurals>
+    <string name="cd_story_back">Tutup cerita dan simpan draf</string>
     <string name="cd_save_story">Simpan cerita</string>
     <plurals name="day_deleted_with_story">
-        <item quantity="other">%1$d momen dan cerita dari tanggal ini sudah dihapus.</item>
+        <item quantity="other">%1$d momen pada hari ini dan ceritanya dihapus.</item>
     </plurals>
 </resources>

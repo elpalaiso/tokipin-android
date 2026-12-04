@@ -105,12 +105,12 @@
     <string name="onboarding_replay_explore">ดูวิธีเปิดดูบันทึกอีกครั้ง</string>
     <string name="settings_import">นำเข้าบันทึก</string>
     <string name="settings_import_body">เลือกไฟล์ JSON ที่ส่งออกจาก Tokipin</string>
-    <string name="settings_import_summary">บันทึกเดิมจะยังอยู่ ระบบจะเพิ่มเฉพาะช่วงเวลาใหม่</string>
-    <string name="settings_import_new">ช่วงเวลาที่จะเพิ่ม: %1$d ชิ้น</string>
-    <string name="settings_import_existing">ช่วงเวลาที่บันทึกไว้แล้ว: %1$d ชิ้น</string>
-    <string name="settings_import_drafts">ช่วงเวลาที่ข้ามเพราะวันนั้นมีฉบับร่าง: %1$d ชิ้น</string>
+    <string name="settings_import_summary">บันทึกเดิมยังอยู่ เพิ่มเฉพาะช่วงเวลาใหม่</string>
+    <string name="settings_import_new">ช่วงเวลาที่จะเพิ่ม: %1$d</string>
+    <string name="settings_import_existing">ช่วงเวลาที่บันทึกไว้แล้ว: %1$d</string>
+    <string name="settings_import_drafts">ช่วงเวลาที่ข้ามเพราะมีฉบับร่าง: %1$d</string>
     <string name="settings_import_confirm">นำเข้า</string>
-    <string name="settings_import_done">ช่วงเวลาที่นำเข้า: %1$d ชิ้น</string>
+    <string name="settings_import_done">ช่วงเวลาที่นำเข้า: %1$d</string>
     <string name="settings_import_none">ไม่มีช่วงเวลาใหม่ให้นำเข้า</string>
     <string name="settings_import_invalid">ไม่สามารถนำเข้าไฟล์นี้ได้ โปรดเลือกไฟล์ JSON ที่ส่งออกจาก Tokipin</string>
     <string name="cd_tool_word">ป้อนคำ</string>
@@ -149,10 +149,10 @@
     <string name="cd_change_date">เปลี่ยนวันที่บันทึก</string>
     <string name="home_empty">ยังไม่มีบันทึก</string>
     <plurals name="delete_day">
-        <item quantity="other">ลบ %1$d ชิ้นของวันที่เลือก</item>
+        <item quantity="other">ลบ %1$d ช่วงเวลาของวันนี้</item>
     </plurals>
     <plurals name="day_deleted">
-        <item quantity="other">ลบ %1$d ชิ้นของวันที่เลือกแล้ว</item>
+        <item quantity="other">ลบ %1$d ช่วงเวลาของวันนี้แล้ว</item>
     </plurals>
     <string name="home_first_record">เขียนบันทึกแรก</string>
     <string name="cd_edit_day">แก้ไขบันทึกของวันที่เลือก</string>
@@ -199,20 +199,20 @@
     <string name="cd_story">เรื่องราว, %1$s</string>
     <string name="story_count">%1$s / %2$s</string>
     <string name="cd_story_count">%1$s จาก %2$s ตัวอักษร</string>
-    <string name="story_limit_reached">เขียนได้สูงสุด %1$s ตัวอักษร</string>
-    <string name="settings_import_stories">เรื่องราวที่จะเพิ่ม: %1$d</string>
+    <string name="settings_import_stories">เรื่องราว: %1$d</string>
     <string name="settings_import_done_stories">เรื่องราวที่นำเข้า: %1$d</string>
     <plurals name="delete_day_with_story">
-        <item quantity="other">ลบ %1$d ชิ้นและเรื่องราวของวันที่เลือก</item>
+        <item quantity="other">ลบ %1$d ช่วงเวลาของวันนี้และเรื่องราว</item>
     </plurals>
     <plurals name="delete_last_with_story">
-        <item quantity="other">ลบ %1$d ชิ้นและเรื่องราว</item>
+        <item quantity="other">ลบ %1$d ช่วงเวลาและเรื่องราว</item>
     </plurals>
     <plurals name="deleted_with_story">
-        <item quantity="other">ลบ %1$d ชิ้นและเรื่องราวแล้ว</item>
+        <item quantity="other">ลบ %1$d ช่วงเวลาและเรื่องราวแล้ว</item>
     </plurals>
+    <string name="cd_story_back">ปิดเรื่องราวและเก็บฉบับร่างไว้</string>
     <string name="cd_save_story">บันทึกเรื่องราว</string>
     <plurals name="day_deleted_with_story">
-        <item quantity="other">ลบ %1$d ชิ้นและเรื่องราวของวันที่เลือกแล้ว</item>
+        <item quantity="other">ลบ %1$d ช่วงเวลาของวันนี้และเรื่องราวแล้ว</item>
     </plurals>
 </resources>

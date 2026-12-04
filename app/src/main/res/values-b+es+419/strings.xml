@@ -105,10 +105,10 @@
     <string name="onboarding_replay_explore">Volver a ver cómo recorrer el calendario</string>
     <string name="settings_import">Importar notas</string>
     <string name="settings_import_body">Elige un archivo JSON exportado desde Tokipin.</string>
-    <string name="settings_import_summary">Se conservan tus notas. Solo se agregan los momentos nuevos.</string>
+    <string name="settings_import_summary">Tus notas se conservan. Solo se agregan momentos nuevos.</string>
     <string name="settings_import_new">Momentos que se agregarán: %1$d</string>
     <string name="settings_import_existing">Momentos ya guardados: %1$d</string>
-    <string name="settings_import_drafts">Momentos omitidos en días con borradores: %1$d</string>
+    <string name="settings_import_drafts">Momentos omitidos en días con borrador: %1$d</string>
     <string name="settings_import_confirm">Importar</string>
     <string name="settings_import_done">Momentos importados: %1$d</string>
     <string name="settings_import_none">No hay momentos nuevos para importar.</string>
@@ -154,8 +154,8 @@
     <string name="home_empty">Aún no hay notas.</string>
     <plurals name="delete_day">
         <item quantity="one">Eliminar %1$d momento de este día</item>
-        <item quantity="many">Eliminar los %1$d momentos de este día</item>
-        <item quantity="other">Eliminar los %1$d momentos de este día</item>
+        <item quantity="many">Eliminar %1$d momentos de este día</item>
+        <item quantity="other">Eliminar %1$d momentos de este día</item>
     </plurals>
     <plurals name="day_deleted">
         <item quantity="one">Se eliminó %1$d momento de este día.</item>
@@ -209,17 +209,16 @@
     <!-- 이야기 (proposal day-story) -->
     <string name="story_name">Historia</string>
     <string name="story_write">Escribir la historia de este día</string>
-    <string name="story_placeholder">La historia de este día</string>
+    <string name="story_placeholder">Historia de este día</string>
     <string name="cd_story">Historia, %1$s</string>
     <string name="story_count">%1$s / %2$s</string>
     <string name="cd_story_count">%1$s de %2$s caracteres</string>
-    <string name="story_limit_reached">Puedes escribir hasta %1$s caracteres.</string>
-    <string name="settings_import_stories">Historias que se agregarán: %1$d</string>
+    <string name="settings_import_stories">Historias: %1$d</string>
     <string name="settings_import_done_stories">Historias importadas: %1$d</string>
     <plurals name="delete_day_with_story">
-        <item quantity="one">Eliminar %1$d momento y la historia de este día</item>
-        <item quantity="many">Eliminar los %1$d momentos y la historia de este día</item>
-        <item quantity="other">Eliminar los %1$d momentos y la historia de este día</item>
+        <item quantity="one">Eliminar %1$d momento de este día y la historia</item>
+        <item quantity="many">Eliminar %1$d momentos de este día y la historia</item>
+        <item quantity="other">Eliminar %1$d momentos de este día y la historia</item>
     </plurals>
     <plurals name="delete_last_with_story">
         <item quantity="one">Eliminar %1$d momento y la historia</item>
@@ -231,10 +230,11 @@
         <item quantity="many">Se eliminaron %1$d momentos y la historia.</item>
         <item quantity="other">Se eliminaron %1$d momentos y la historia.</item>
     </plurals>
+    <string name="cd_story_back">Cerrar la historia y conservar el borrador</string>
     <string name="cd_save_story">Guardar historia</string>
     <plurals name="day_deleted_with_story">
-        <item quantity="one">Se eliminaron %1$d momento y la historia de este día.</item>
-        <item quantity="many">Se eliminaron %1$d momentos y la historia de este día.</item>
-        <item quantity="other">Se eliminaron %1$d momentos y la historia de este día.</item>
+        <item quantity="one">Se eliminaron %1$d momento de este día y la historia.</item>
+        <item quantity="many">Se eliminaron %1$d momentos de este día y la historia.</item>
+        <item quantity="other">Se eliminaron %1$d momentos de este día y la historia.</item>
     </plurals>
 </resources>

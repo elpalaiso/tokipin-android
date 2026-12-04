@@ -62,7 +62,6 @@ fun StoryScreen(vm: AppViewModel) {
     val length = DayStory.length(field.text)
     val format = remember(com.tokipin.app.AppLocale.format) { java.text.NumberFormat.getIntegerInstance(com.tokipin.app.AppLocale.format) }
     val limitText = format.format(DayStory.LIMIT)
-    val limitReached = stringResource(R.string.story_limit_reached, limitText)
     val spokenCount = stringResource(R.string.cd_story_count, format.format(length), limitText)
 
     BackHandler { vm.leaveStory() }
@@ -72,12 +71,12 @@ fun StoryScreen(vm: AppViewModel) {
         androidx.compose.runtime.withFrameNanos { }
         if (!keyboardWasDown) { runCatching { focus.requestFocus() }; keyboard?.show() }
     }
-    // TalkBack hears the count once when it appears and once at the limit.
+    // TalkBack hears the count ("1,000자, 최대 1,000자") once when it appears and once at the limit.
     var announcedCount by remember { mutableStateOf(length >= DayStory.COUNTER_FROM) }
     var announcedLimit by remember { mutableStateOf(length >= DayStory.LIMIT) }
     LaunchedEffect(length >= DayStory.COUNTER_FROM, length >= DayStory.LIMIT) {
         if (length >= DayStory.LIMIT) {
-            if (!announcedLimit) { announcedLimit = true; @Suppress("DEPRECATION") view.announceForAccessibility(limitReached) }
+            if (!announcedLimit) { announcedLimit = true; @Suppress("DEPRECATION") view.announceForAccessibility(spokenCount) }
         } else announcedLimit = false
         if (length >= DayStory.COUNTER_FROM) {
             if (!announcedCount && length < DayStory.LIMIT) { announcedCount = true; @Suppress("DEPRECATION") view.announceForAccessibility(spokenCount) }
@@ -139,7 +138,7 @@ private fun StoryHeader(vm: AppViewModel, date: java.time.LocalDate) {
     val label = com.tokipin.app.rules.DateHeaders.editor(date)
     EditorTopBar(
         hasMore = false,
-        back = { GlassIconButton(R.drawable.ic_back, stringResource(R.string.cd_back_keep_draft), vm::leaveStory, Modifier.testTag("storyBack")) },
+        back = { GlassIconButton(R.drawable.ic_back, stringResource(R.string.cd_story_back), vm::leaveStory, Modifier.testTag("storyBack")) },
         date = {
             // Shown only: the date of the story cannot be changed here, so no ⌄ and no action.
             Box(
