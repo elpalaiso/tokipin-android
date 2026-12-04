@@ -152,7 +152,7 @@
     <string name="home_empty">No notes yet.</string>
     <plurals name="delete_day">
         <item quantity="one">Delete %1$d moment from this day</item>
-        <item quantity="other">Delete all %1$d moments from this day</item>
+        <item quantity="other">Delete %1$d moments from this day</item>
     </plurals>
     <plurals name="day_deleted">
         <item quantity="one">Deleted %1$d moment from this day.</item>
@@ -201,12 +201,11 @@
     <string name="settings_import_short">Import</string>
     <!-- 이야기 (proposal day-story) -->
     <string name="story_name">Story</string>
-    <string name="story_write">Write this day’s story</string>
-    <string name="story_placeholder">This day’s story</string>
+    <string name="story_write">Write this day\'s story</string>
+    <string name="story_placeholder">This day\'s story</string>
     <string name="cd_story">Story, %1$s</string>
     <string name="story_count">%1$s / %2$s</string>
     <string name="cd_story_count">%1$s of %2$s characters</string>
-    <string name="story_limit_reached">You can write up to %1$s characters.</string>
     <string name="settings_import_stories">Stories: %1$d</string>
     <string name="settings_import_done_stories">Stories imported: %1$d</string>
     <plurals name="delete_day_with_story">
@@ -221,6 +220,7 @@
         <item quantity="one">Deleted %1$d moment and the story.</item>
         <item quantity="other">Deleted %1$d moments and the story.</item>
     </plurals>
+    <string name="cd_story_back">Close story, keep draft</string>
     <string name="cd_save_story">Save story</string>
     <plurals name="day_deleted_with_story">
         <item quantity="one">Deleted %1$d moment from this day and the story.</item>

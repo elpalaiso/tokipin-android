@@ -194,7 +194,6 @@
     <string name="cd_story">이야기, %1$s</string>
     <string name="story_count">%1$s / %2$s</string>
     <string name="cd_story_count">%1$s자, 최대 %2$s자</string>
-    <string name="story_limit_reached">%1$s자까지 쓸 수 있어요.</string>
     <string name="settings_import_stories">이야기 %1$d개</string>
     <string name="settings_import_done_stories">가져온 이야기: %1$d</string>
     <plurals name="delete_day_with_story">
@@ -206,6 +205,7 @@
     <plurals name="deleted_with_story">
         <item quantity="other">조각 %1$d개와 이야기를 삭제했어요.</item>
     </plurals>
+    <string name="cd_story_back">이야기 닫기, 초안 보관</string>
     <string name="cd_save_story">이야기 저장</string>
     <plurals name="day_deleted_with_story">
         <item quantity="other">이날 기록 %1$d개와 이야기를 삭제했어요.</item>

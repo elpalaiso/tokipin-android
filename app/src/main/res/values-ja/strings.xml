@@ -105,13 +105,13 @@
     <string name="onboarding_replay_explore">閲覧ガイドをもう一度見る</string>
     <string name="settings_import">記録を読み込む</string>
     <string name="settings_import_body">Tokipinから書き出したJSONファイルを選びます。</string>
-    <string name="settings_import_summary">今ある記録を残し、新しいひとこまだけを追加します。</string>
-    <string name="settings_import_new">追加するひとこま：%1$d件</string>
-    <string name="settings_import_existing">保存済みのひとこま：%1$d件</string>
-    <string name="settings_import_drafts">下書きのある日でスキップしたひとこま：%1$d件</string>
+    <string name="settings_import_summary">既存の記録はそのままに、新しいひとこまだけを追加します。</string>
+    <string name="settings_import_new">追加するひとこま: %1$d</string>
+    <string name="settings_import_existing">保存済みのひとこま: %1$d</string>
+    <string name="settings_import_drafts">下書きがある日のため飛ばしたひとこま: %1$d</string>
     <string name="settings_import_confirm">読み込む</string>
-    <string name="settings_import_done">読み込んだひとこま：%1$d件</string>
-    <string name="settings_import_none">新しく読み込めるひとこまはありません。</string>
+    <string name="settings_import_done">取り込んだひとこま: %1$d</string>
+    <string name="settings_import_none">新しく取り込むひとこまはありません。</string>
     <string name="settings_import_invalid">このファイルを読み込めません。Tokipinから書き出したJSONファイルを選んでください。</string>
     <string name="cd_tool_word">ことばを入力</string>
     <string name="cd_tool_emoji">絵文字を入力</string>
@@ -198,21 +198,21 @@
     <string name="story_placeholder">この日のこと</string>
     <string name="cd_story">この日のこと、%1$s</string>
     <string name="story_count">%1$s / %2$s</string>
-    <string name="cd_story_count">%2$s文字中%1$s文字</string>
-    <string name="story_limit_reached">%1$s文字まで書けます。</string>
-    <string name="settings_import_stories">追加する「この日のこと」：%1$d件</string>
+    <string name="cd_story_count">%1$s文字（最大%2$s文字）</string>
+    <string name="settings_import_stories">この日のこと: %1$d件</string>
     <string name="settings_import_done_stories">読み込んだ「この日のこと」：%1$d件</string>
     <plurals name="delete_day_with_story">
-        <item quantity="other">この日のひとこま%1$d件と「この日のこと」を削除</item>
+        <item quantity="other">この日のひとこま%1$d件とこの日のことを削除</item>
     </plurals>
     <plurals name="delete_last_with_story">
-        <item quantity="other">ひとこま%1$d件と「この日のこと」を削除</item>
+        <item quantity="other">ひとこま%1$d件とこの日のことを削除</item>
     </plurals>
     <plurals name="deleted_with_story">
-        <item quantity="other">ひとこま%1$d件と「この日のこと」を削除しました。</item>
+        <item quantity="other">ひとこま%1$d件とこの日のことを削除しました。</item>
     </plurals>
+    <string name="cd_story_back">下書きを残して閉じる</string>
     <string name="cd_save_story">この日のことを保存</string>
     <plurals name="day_deleted_with_story">
-        <item quantity="other">この日のひとこま%1$d件と「この日のこと」を削除しました。</item>
+        <item quantity="other">この日のひとこま%1$d件とこの日のことを削除しました。</item>
     </plurals>
 </resources>

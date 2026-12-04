@@ -105,10 +105,10 @@
     <string name="onboarding_replay_explore">Rever como explorar o calendário</string>
     <string name="settings_import">Importar anotações</string>
     <string name="settings_import_body">Escolha um arquivo JSON exportado pelo Tokipin.</string>
-    <string name="settings_import_summary">Suas anotações serão mantidas. Só os momentos novos serão adicionados.</string>
+    <string name="settings_import_summary">Suas anotações atuais são mantidas. Só momentos novos são adicionados.</string>
     <string name="settings_import_new">Momentos a adicionar: %1$d</string>
     <string name="settings_import_existing">Momentos já salvos: %1$d</string>
-    <string name="settings_import_drafts">Momentos ignorados em dias com rascunhos: %1$d</string>
+    <string name="settings_import_drafts">Momentos ignorados em dias com rascunho: %1$d</string>
     <string name="settings_import_confirm">Importar</string>
     <string name="settings_import_done">Momentos importados: %1$d</string>
     <string name="settings_import_none">Não há momentos novos para importar.</string>
@@ -154,8 +154,8 @@
     <string name="home_empty">Ainda não há anotações.</string>
     <plurals name="delete_day">
         <item quantity="one">Excluir %1$d momento deste dia</item>
-        <item quantity="many">Excluir os %1$d momentos deste dia</item>
-        <item quantity="other">Excluir os %1$d momentos deste dia</item>
+        <item quantity="many">Excluir %1$d momentos deste dia</item>
+        <item quantity="other">Excluir %1$d momentos deste dia</item>
     </plurals>
     <plurals name="day_deleted">
         <item quantity="one">%1$d momento deste dia foi excluído.</item>
@@ -209,17 +209,16 @@
     <!-- 이야기 (proposal day-story) -->
     <string name="story_name">História</string>
     <string name="story_write">Escrever a história deste dia</string>
-    <string name="story_placeholder">A história deste dia</string>
+    <string name="story_placeholder">História deste dia</string>
     <string name="cd_story">História, %1$s</string>
     <string name="story_count">%1$s / %2$s</string>
     <string name="cd_story_count">%1$s de %2$s caracteres</string>
-    <string name="story_limit_reached">Você pode escrever até %1$s caracteres.</string>
-    <string name="settings_import_stories">Histórias a adicionar: %1$d</string>
+    <string name="settings_import_stories">Histórias: %1$d</string>
     <string name="settings_import_done_stories">Histórias importadas: %1$d</string>
     <plurals name="delete_day_with_story">
-        <item quantity="one">Excluir %1$d momento e a história deste dia</item>
-        <item quantity="many">Excluir os %1$d momentos e a história deste dia</item>
-        <item quantity="other">Excluir os %1$d momentos e a história deste dia</item>
+        <item quantity="one">Excluir %1$d momento deste dia e a história</item>
+        <item quantity="many">Excluir %1$d momentos deste dia e a história</item>
+        <item quantity="other">Excluir %1$d momentos deste dia e a história</item>
     </plurals>
     <plurals name="delete_last_with_story">
         <item quantity="one">Excluir %1$d momento e a história</item>
@@ -231,10 +230,11 @@
         <item quantity="many">%1$d momentos e a história foram excluídos.</item>
         <item quantity="other">%1$d momentos e a história foram excluídos.</item>
     </plurals>
+    <string name="cd_story_back">Fechar a história e manter o rascunho</string>
     <string name="cd_save_story">Salvar história</string>
     <plurals name="day_deleted_with_story">
-        <item quantity="one">%1$d momento e a história deste dia foram excluídos.</item>
-        <item quantity="many">%1$d momentos e a história deste dia foram excluídos.</item>
-        <item quantity="other">%1$d momentos e a história deste dia foram excluídos.</item>
+        <item quantity="one">%1$d momento deste dia e a história foram excluídos.</item>
+        <item quantity="many">%1$d momentos deste dia e a história foram excluídos.</item>
+        <item quantity="other">%1$d momentos deste dia e a história foram excluídos.</item>
     </plurals>
 </resources>

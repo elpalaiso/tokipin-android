@@ -108,7 +108,7 @@
     <string name="settings_import_summary">Vos notes sont conservées. Seuls les nouveaux moments sont ajoutés.</string>
     <string name="settings_import_new">Moments à ajouter : %1$d</string>
     <string name="settings_import_existing">Moments déjà enregistrés : %1$d</string>
-    <string name="settings_import_drafts">Moments ignorés aux dates avec un brouillon : %1$d</string>
+    <string name="settings_import_drafts">Moments ignorés (jours avec brouillon) : %1$d</string>
     <string name="settings_import_confirm">Importer</string>
     <string name="settings_import_done">Moments importés : %1$d</string>
     <string name="settings_import_none">Aucun nouveau moment à importer.</string>
@@ -153,14 +153,12 @@
     <string name="cd_change_date">Changer la date de la note</string>
     <string name="home_empty">Aucune note pour l’instant.</string>
     <plurals name="delete_day">
-        <item quantity="one">Supprimer %1$d moment de ce jour</item>
-        <item quantity="many">Supprimer les %1$d moments de ce jour</item>
-        <item quantity="other">Supprimer les %1$d moments de ce jour</item>
+        <item quantity="one">Supprimer %1$d moment de cette journée</item>
+        <item quantity="other">Supprimer %1$d moments de cette journée</item>
     </plurals>
     <plurals name="day_deleted">
-        <item quantity="one">%1$d moment de ce jour supprimé.</item>
-        <item quantity="many">%1$d moments de ce jour supprimés.</item>
-        <item quantity="other">%1$d moments de ce jour supprimés.</item>
+        <item quantity="one">%1$d moment de cette journée supprimé.</item>
+        <item quantity="other">%1$d moments de cette journée supprimés.</item>
     </plurals>
     <string name="home_first_record">Écrire votre première note</string>
     <string name="cd_edit_day">Modifier les notes du jour</string>
@@ -209,32 +207,28 @@
     <!-- 이야기 (proposal day-story) -->
     <string name="story_name">Récit</string>
     <string name="story_write">Écrire le récit de cette journée</string>
-    <string name="story_placeholder">Le récit de cette journée</string>
+    <string name="story_placeholder">Récit de cette journée</string>
     <string name="cd_story">Récit, %1$s</string>
     <string name="story_count">%1$s / %2$s</string>
     <string name="cd_story_count">%1$s caractères sur %2$s</string>
-    <string name="story_limit_reached">Vous pouvez écrire jusqu’à %1$s caractères.</string>
-    <string name="settings_import_stories">Récits à ajouter : %1$d</string>
+    <string name="settings_import_stories">Récits : %1$d</string>
     <string name="settings_import_done_stories">Récits importés : %1$d</string>
     <plurals name="delete_day_with_story">
-        <item quantity="one">Supprimer %1$d moment et le récit de ce jour</item>
-        <item quantity="many">Supprimer les %1$d moments et le récit de ce jour</item>
-        <item quantity="other">Supprimer les %1$d moments et le récit de ce jour</item>
+        <item quantity="one">Supprimer %1$d moment de cette journée et le récit</item>
+        <item quantity="other">Supprimer %1$d moments de cette journée et le récit</item>
     </plurals>
     <plurals name="delete_last_with_story">
         <item quantity="one">Supprimer %1$d moment et le récit</item>
-        <item quantity="many">Supprimer %1$d moments et le récit</item>
         <item quantity="other">Supprimer %1$d moments et le récit</item>
     </plurals>
     <plurals name="deleted_with_story">
         <item quantity="one">%1$d moment et le récit supprimés.</item>
-        <item quantity="many">%1$d moments et le récit supprimés.</item>
         <item quantity="other">%1$d moments et le récit supprimés.</item>
     </plurals>
+    <string name="cd_story_back">Fermer le récit, garder le brouillon</string>
     <string name="cd_save_story">Enregistrer le récit</string>
     <plurals name="day_deleted_with_story">
-        <item quantity="one">%1$d moment et le récit de ce jour supprimés.</item>
-        <item quantity="many">%1$d moments et le récit de ce jour supprimés.</item>
-        <item quantity="other">%1$d moments et le récit de ce jour supprimés.</item>
+        <item quantity="one">%1$d moment de cette journée et le récit supprimés.</item>
+        <item quantity="other">%1$d moments de cette journée et le récit supprimés.</item>
     </plurals>
 </resources>
