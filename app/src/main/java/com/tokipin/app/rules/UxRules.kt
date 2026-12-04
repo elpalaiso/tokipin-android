@@ -458,9 +458,20 @@ class RecordedMonths(
     }
 
     companion object {
-        /** Months shown either side of the centre for a rail [widthDp] wide at [fontScale]. */
-        fun sideSlots(widthDp: Float, fontScale: Float): Int {
-            val slot = 64f * fontScale.coerceAtLeast(1f)
+        /** Narrowest slot of the rail: the default layout (a 48dp capsule, 2 months each side on phones). */
+        const val SLOT_MIN = 64f
+
+        /** Room a slot keeps beside the measured capsule of its month (large-text R-A). */
+        const val SLOT_GAP = 12f
+
+        /**
+         * Months shown either side of the centre for a rail [widthDp] wide whose capsule measures
+         * [capsuleWidthDp] at the current text size (large-text proposal R-A): a slot is the capsule
+         * + 12, never under 64, and never wider than a third of the rail, so one month on each side
+         * stays in view at any text size.
+         */
+        fun sideSlots(widthDp: Float, capsuleWidthDp: Float): Int {
+            val slot = maxOf(SLOT_MIN, capsuleWidthDp + SLOT_GAP).coerceAtMost(widthDp / 3f)
             return (((widthDp / slot) - 1) / 2).toInt().coerceIn(1, 5)
         }
 
