@@ -210,4 +210,10 @@
     <plurals name="day_deleted_with_story">
         <item quantity="other">이날 기록 %1$d개와 이야기를 삭제했어요.</item>
     </plurals>
+    <!-- Colour themes (native-spec v0.10 theme; names from proposals/themes.md). -->
+    <string name="settings_theme">테마</string>
+    <string name="theme_cocoa">코코아</string>
+    <string name="theme_moon">달밤</string>
+    <string name="theme_sage">세이지</string>
+    <string name="theme_ink">먹</string>
 </resources>

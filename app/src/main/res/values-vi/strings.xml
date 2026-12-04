@@ -215,4 +215,10 @@
     <plurals name="day_deleted_with_story">
         <item quantity="other">Đã xóa %1$d khoảnh khắc của ngày này và câu chuyện.</item>
     </plurals>
+    <!-- Colour themes (native-spec v0.10 theme; names from proposals/themes.md). -->
+    <string name="settings_theme">Giao diện</string>
+    <string name="theme_cocoa">Ca cao</string>
+    <string name="theme_moon">Đêm trăng</string>
+    <string name="theme_sage">Xô thơm</string>
+    <string name="theme_ink">Mực</string>
 </resources>

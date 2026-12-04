@@ -248,4 +248,10 @@
         <item quantity="many">Удалены %1$d моментов этого дня и история.</item>
         <item quantity="other">Удалены %1$d момента этого дня и история.</item>
     </plurals>
+    <!-- Colour themes (native-spec v0.10 theme; names from proposals/themes.md). -->
+    <string name="settings_theme">Тема</string>
+    <string name="theme_cocoa">Какао</string>
+    <string name="theme_moon">Лунная ночь</string>
+    <string name="theme_sage">Шалфей</string>
+    <string name="theme_ink">Тушь</string>
 </resources>

@@ -215,4 +215,10 @@
     <plurals name="day_deleted_with_story">
         <item quantity="other">この日のひとこま%1$d件とこの日のことを削除しました。</item>
     </plurals>
+    <!-- Colour themes (native-spec v0.10 theme; names from proposals/themes.md). -->
+    <string name="settings_theme">テーマ</string>
+    <string name="theme_cocoa">ココア</string>
+    <string name="theme_moon">月夜</string>
+    <string name="theme_sage">セージ</string>
+    <string name="theme_ink">墨</string>
 </resources>

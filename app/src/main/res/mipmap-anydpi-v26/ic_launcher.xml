@@ -1,11 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- GUESS: Figma "Android 표시 영역과 안전원" was not exported; the 1024 artwork is inset so both ears stay inside the safe circle. -->
+<!-- Cocoa only, no alternates (native-spec v0.10 theme.appIcon). Figma 722:512: the 256 icon is the
+     72dp visible part of the 108dp layers (384 units), so the folded ear stays inside both the
+     rounded-square and the circle masks. Layers rendered from the Figma vectors. -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@color/icon_background" />
-    <foreground>
-        <inset android:drawable="@drawable/ic_launcher_art" android:inset="9%" />
-    </foreground>
-    <monochrome>
-        <inset android:drawable="@drawable/ic_peek_rabbit" android:inset="22%" />
-    </monochrome>
+    <background android:drawable="@mipmap/ic_launcher_background" />
+    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+    <monochrome android:drawable="@drawable/ic_launcher_monochrome" />
 </adaptive-icon>

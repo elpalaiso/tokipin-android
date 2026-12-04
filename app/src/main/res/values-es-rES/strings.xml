@@ -237,4 +237,10 @@
         <item quantity="many">Se eliminaron %1$d momentos de este día y la historia.</item>
         <item quantity="other">Se eliminaron %1$d momentos de este día y la historia.</item>
     </plurals>
+    <!-- Colour themes (native-spec v0.10 theme; names from proposals/themes.md). -->
+    <string name="settings_theme">Tema</string>
+    <string name="theme_cocoa">Cacao</string>
+    <string name="theme_moon">Noche de luna</string>
+    <string name="theme_sage">Salvia</string>
+    <string name="theme_ink">Tinta</string>
 </resources>

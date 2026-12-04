@@ -226,4 +226,10 @@
         <item quantity="one">%1$d Moment dieses Tages und die Geschichte gelöscht.</item>
         <item quantity="other">%1$d Momente dieses Tages und die Geschichte gelöscht.</item>
     </plurals>
+    <!-- Colour themes (native-spec v0.10 theme; names from proposals/themes.md). -->
+    <string name="settings_theme">Design</string>
+    <string name="theme_cocoa">Kakao</string>
+    <string name="theme_moon">Mondnacht</string>
+    <string name="theme_sage">Salbei</string>
+    <string name="theme_ink">Tusche</string>
 </resources>

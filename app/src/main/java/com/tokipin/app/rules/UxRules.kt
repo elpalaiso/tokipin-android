@@ -14,7 +14,7 @@ import kotlin.math.abs
  * vibration) only converts its events into these calls.
  */
 object UxSpec {
-    const val VERSION = "0.9"
+    const val VERSION = "0.10"
 
     // Swipe (W = usable width of the gesture area, in dp)
     const val AXIS_LOCK_RATIO = 1.3f
@@ -193,7 +193,9 @@ enum class NavEvent(val specName: String, val commits: Boolean) {
     RECORDED_RAIL_COAST("recordedDaysRailCoast", false),
     /** v0.3: the visible-month list was recalculated (data, month boundary); silent. */
     RECORDED_DATA_RECONCILIATION("recordedDaysDataReconciliation", false),
-    RECORDED_HINT_CHANGE("recordedDaysHintChange", false);
+    RECORDED_HINT_CHANGE("recordedDaysHintChange", false),
+    /** v0.10 themePick: a different theme chosen in the picker (one selection tick). */
+    THEME_PICK("themePick", true);
 
     companion object {
         fun fromSpec(name: String) = entries.first { it.specName == name }

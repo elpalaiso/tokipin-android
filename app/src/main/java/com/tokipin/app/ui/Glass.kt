@@ -62,31 +62,38 @@ object GlassTokens {
     /** The CSS 152° direction of both gradients in the design. */
     private const val ANGLE = 152.0
 
-    val fill = listOf(
-        0.0968f to Color(0x90919D98), 0.29f to Color(0xA2687570),
-        0.726f to Color(0xA53B4542), 0.903f to Color(0x88727B77),
-    )
-    val edge = listOf(
-        0f to Color(0xA0D2DAD1), 0.38f to Color(0x95839187),
-        0.75f to Color(0x886B776E), 1f to Color(0xA0B6C1B8),
-    )
-    val accent = Color(0xFFCFDFC9)
-    val opaque = Color(0xFF414E46)
-    val pressed = Color(0xFF536259)
+    private val p get() = TkTheme.palette
 
-    /** Text on the sage 강조 surface, and the sage used for a confirming word on glass. */
-    val onAccent = Color(0xFF223328)
-    val sageText = Color(0xFFCFE3C4)
+    /** The glass gradient, shaded from the theme's glass.fill (sage gives the design's values). */
+    val fill: List<Pair<Float, Color>>
+        get() {
+            val base = p.glassFill.copy(alpha = 1f)
+            return GlassShades.fill.map { (at, shade, alpha) -> at to GlassShades.shade(base, shade).copy(alpha = alpha) }
+        }
+    /** The directional edge light: glass.border fading towards the glass colour. */
+    val edge: List<Pair<Float, Color>>
+        get() {
+            val border = p.glassBorder.copy(alpha = 1f)
+            val base = p.glassFill.copy(alpha = 1f)
+            return GlassShades.edge.map { (at, mix, alpha) -> at to androidx.compose.ui.graphics.lerp(border, base, mix).copy(alpha = alpha) }
+        }
+    val accent get() = p.accentFill
+    val opaque get() = p.surfaceSheetRow
+    val pressed get() = androidx.compose.ui.graphics.lerp(p.surfaceSheetRow, p.textPrimary, 0.13f)
+
+    /** Text on the 강조 surface, and the accent used for a confirming word on glass. */
+    val onAccent get() = p.accentOn
+    val sageText get() = p.accentFill
 
     /** A destructive word on glass (이날 기록 삭제), and 취소 on a dark sheet. */
-    val dangerText = Color(0xFFFFD0C5)
-    val cancelText = Color(0xFFDCE2E7)
+    val dangerText get() = p.dangerText
+    val cancelText get() = p.textPrimary
 
-    /** A confirming word on glass (함께하기): Tokipin / 선택 글자 / 확정 / 어두운 바탕. */
-    val confirmText = Color(0xFFDDF6CC)
+    /** A confirming word on glass (함께하기). */
+    val confirmText get() = p.accentFill
 
     /** Labels of the onboarding controls (다음 · 시작). */
-    val onboardingText = Color(0xFFF2F5EC)
+    val onboardingText get() = p.textPrimary
 
     /** Start and end of a CSS-angle gradient across a box of [size]. */
     fun line(size: Size): Pair<Offset, Offset> {

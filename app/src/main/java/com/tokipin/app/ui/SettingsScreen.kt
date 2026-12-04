@@ -68,6 +68,8 @@ fun SettingsSheet(vm: AppViewModel) {
     var confirmLargeSamples by rememberSaveable { mutableStateOf(false) }
     // Tokipin에 한마디 opens inside the same sheet; back returns to the settings as they were.
     var feedbackOpen by rememberSaveable { mutableStateOf(false) }
+    // 테마 opens inside the same sheet too (v0.10 theme · settingsRow).
+    var themeOpen by rememberSaveable { mutableStateOf(false) }
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) vm.export(uri)
     }
@@ -91,6 +93,11 @@ fun SettingsSheet(vm: AppViewModel) {
             FeedbackPage(onBack = { feedbackOpen = false })
             return@ModalBottomSheet
         }
+        if (themeOpen) {
+            BackHandler { themeOpen = false }
+            ThemePage(onBack = { themeOpen = false })
+            return@ModalBottomSheet
+        }
         // Figma 561:7447: 설정 with a glass ×, then three sections of plain 52dp rows
         // (사용 환경 · 기록 · 도움말 및 정보). What each row does is read by TalkBack instead of
         // being printed under it (the same as iOS).
@@ -100,6 +107,9 @@ fun SettingsSheet(vm: AppViewModel) {
                 modifier = Modifier.padding(top = 6.dp, bottom = 6.dp).semantics { heading() })
             Column(Modifier.padding(end = 3.dp)) {
                 SectionTitle(stringResource(R.string.settings_section_general), top = 10.dp)
+                // First in 사용 환경: the theme's name and ›; opens the picker in this sheet.
+                SettingsRow(stringResource(R.string.settings_theme), tag = "themeRow",
+                    value = stringResource(TkTheme.key.nameRes)) { themeOpen = true }
                 SettingsSwitch(stringResource(R.string.settings_haptics), stringResource(R.string.settings_haptics_body),
                     vm.hapticsEnabled, "hapticsRow", vm::setHaptics)
                 if (vm.usageAvailable) {
@@ -284,7 +294,7 @@ private fun FeedbackPage(onBack: () -> Unit) {
                 exit = androidx.compose.animation.fadeOut(fade),
             ) {
                 Column(Modifier.fillMaxWidth().padding(top = 34.dp)) {
-                    Text(stringResource(R.string.feedback_fallback), style = TkType.small.copy(fontSize = 14.sp, lineHeight = 20.sp, color = Color(0xFFC5D0C7)))
+                    Text(stringResource(R.string.feedback_fallback), style = TkType.small.copy(fontSize = 14.sp, lineHeight = 20.sp, color = Tk.Secondary))
                     Spacer(Modifier.height(19.dp))
                     androidx.compose.foundation.text.selection.SelectionContainer {
                         Text(address, style = boldTitle(18.sp, 26.sp), modifier = Modifier.testTag("feedbackAddress"))
@@ -298,19 +308,19 @@ private fun FeedbackPage(onBack: () -> Unit) {
 /** 42 × 4dp handle of the settings sheets (Figma 561:7490). */
 @Composable
 internal fun SheetHandle(width: androidx.compose.ui.unit.Dp = 42.dp) {
-    Box(Modifier.padding(top = 10.dp).size(width, 4.dp).background(Color(0xFFAEBAB2), RoundedCornerShape(2.dp)))
+    Box(Modifier.padding(top = 10.dp).size(width, 4.dp).background(Tk.Handle, RoundedCornerShape(2.dp)))
 }
 
 /** A section title (13sp bold sage) over its rows. */
 @Composable
 private fun SectionTitle(text: String, top: androidx.compose.ui.unit.Dp = 18.dp) {
     Text(
-        text, style = boldTitle(13.sp, 19.sp, Color(0xFFB9CDBD)),
+        text, style = boldTitle(13.sp, 19.sp, Tk.Secondary),
         modifier = Modifier.padding(top = top, bottom = 6.dp).semantics { heading() },
     )
 }
 
-private val RowLine = Color(0x26C3CDC5)
+private val RowLine get() = Tk.Divider
 
 /** A 52dp row that opens something: label, chevron (or a spinner while busy), the line under it. */
 @Composable
@@ -320,6 +330,7 @@ private fun SettingsRow(
     enabled: Boolean = true,
     busy: Boolean = false,
     tag: String? = null,
+    value: String? = null,
     onClick: () -> Unit,
 ) {
     Row(
@@ -333,6 +344,10 @@ private fun SettingsRow(
     ) {
         Text(label, style = TkType.body.copy(fontSize = 16.sp, fontWeight = FontWeight.Normal, color = if (enabled) Tk.Primary else Tk.Muted),
             modifier = Modifier.weight(1f).padding(vertical = 12.dp))
+        if (value != null) {
+            Text(value, style = TkType.body.copy(fontSize = 15.sp, fontWeight = FontWeight.Normal, color = Tk.Secondary),
+                modifier = Modifier.padding(start = 12.dp, end = 6.dp))
+        }
         if (busy) CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
         else TkIcon(R.drawable.ic_chevron_right, size = 18.dp, tint = if (enabled) Tk.Primary else Tk.Muted)
     }
@@ -353,8 +368,8 @@ private fun SettingsSwitch(label: String, description: String, checked: Boolean,
         Switch(
             checked = checked, onCheckedChange = null,
             colors = SwitchDefaults.colors(
-                checkedTrackColor = Color(0xFFAACADB), checkedThumbColor = Color(0xFF24392F), checkedBorderColor = Color(0xFFAACADB),
-                uncheckedTrackColor = Color(0xFF526159), uncheckedThumbColor = Color(0xFFD0D9D1), uncheckedBorderColor = Color(0xFF526159),
+                checkedTrackColor = Tk.Focus, checkedThumbColor = Tk.Primary, checkedBorderColor = Tk.Focus,
+                uncheckedTrackColor = Tk.SheetRow, uncheckedThumbColor = Tk.Primary, uncheckedBorderColor = Tk.SheetRow,
             ),
         )
     }

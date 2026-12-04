@@ -215,4 +215,10 @@
     <plurals name="day_deleted_with_story">
         <item quantity="other">%1$d momen pada hari ini dan ceritanya dihapus.</item>
     </plurals>
+    <!-- Colour themes (native-spec v0.10 theme; names from proposals/themes.md). -->
+    <string name="settings_theme">Tema</string>
+    <string name="theme_cocoa">Kakao</string>
+    <string name="theme_moon">Malam Bulan</string>
+    <string name="theme_sage">Sage</string>
+    <string name="theme_ink">Tinta</string>
 </resources>

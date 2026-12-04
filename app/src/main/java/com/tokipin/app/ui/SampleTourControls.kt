@@ -36,13 +36,13 @@ import kotlinx.coroutines.delay
 
 internal val LocalCloseDeveloperReplay = androidx.compose.runtime.staticCompositionLocalOf<(() -> Unit)?> { null }
 
-private val accent = Color(0xFFD8E6CD)
-private val ink = Color(0xFF203127)
+private val accent get() = Tk.Focus
+private val ink get() = Tk.OnFocus
 private val shape = RoundedCornerShape(14.dp)
 
 /** The sage ring on the control a hint points at (Figma 561:7745: 2dp, 85 %, radius 15). */
 internal fun Modifier.tourTarget(active: Boolean, ring: androidx.compose.ui.graphics.Shape = RoundedCornerShape(15.dp)) =
-    if (active) border(2.dp, Color(0xD9D7E6C9), ring) else this
+    if (active) border(2.dp, Tk.Focus.copy(alpha = 0.85f), ring) else this
 
 @Composable
 internal fun SampleControls(vm: AppViewModel, inline: Boolean = false, onNext: () -> Unit = { vm.tour?.next(vm) }) {
