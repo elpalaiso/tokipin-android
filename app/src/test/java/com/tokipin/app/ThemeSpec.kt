@@ -16,9 +16,10 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import kotlin.math.roundToInt
 
-/** The v0.10 `theme` groups (theme.cjs) and values (themes.json); called from [UxSpecCasesTest]. */
+/** The v0.10 `theme` groups and the v0.11 start-sheet groups (theme.cjs) and values (themes.json); called from [UxSpecCasesTest]. */
 object ThemeSpec {
-    val GROUPS = setOf("themeStored", "themePick", "themeContrast", "themePicker", "rabbitStyle")
+    val GROUPS = setOf("themeStored", "themePick", "themeContrast", "themePicker", "rabbitStyle",
+        "startThemeDots", "startThemePick", "startThemeStart")
 
     private fun JsonObject.f(key: String) = this[key]!!.jsonPrimitive.float
     private fun JsonObject.s(key: String) = this[key]!!.jsonPrimitive.content
@@ -44,6 +45,17 @@ object ThemeSpec {
         assertEquals(ThemeRules.NAME_INSET, p.f("nameInset"))
         assertEquals(ThemeRules.CHECK_SIZE, p.f("checkSize"))
         assertEquals(ThemeRules.CHECK_GAP, p.f("checkGap"))
+        val s = t["startSheet"]!!.jsonObject
+        assertEquals(ThemeRules.START_DOT, s.f("dotSize"))
+        assertEquals(ThemeRules.START_DOT_GAP, s.f("dotGap"))
+        assertEquals(ThemeRules.START_ACCENT_DOT, s.f("accentDot"))
+        assertEquals(ThemeRules.START_DOT_BORDER, s.f("dotBorder"))
+        assertEquals(ThemeRules.START_RING, s.f("ringSize"))
+        assertEquals(ThemeRules.START_RING_WIDTH, s.f("ringWidth"))
+        assertEquals(ThemeRules.START_TITLE_TO_DOTS, s.f("titleToDots"))
+        assertEquals(ThemeRules.START_DOTS_TO_HINT, s.f("dotsToHint"))
+        assertEquals(ThemeRules.START_HINT_TO_START, s.f("hintToStart"))
+        assertEquals("text.secondary", s.s("hintRole"))
         val rabbit = t["rabbit"]!!.jsonObject
         assertEquals(ThemeRules.RABBIT_SILHOUETTE_MAX, rabbit.f("silhouetteMax"))
         assertEquals(ThemeRules.RABBIT_BODY_OPACITY, rabbit.f("bodyOpacity"))
@@ -104,6 +116,27 @@ object ThemeSpec {
                 val r = ThemeRules.picker(g.f("sheetWidth"), g.f("widestName"))
                 assertEquals(id, e["columns"]!!.jsonPrimitive.int, r.columns)
                 assertEquals(id, e.f("tileWidth"), r.tileWidth, 1e-3f)
+            }
+            "startThemeDots" -> {
+                val stored = g["stored"]
+                val r = ThemeRules.startThemeDots(if (stored is JsonPrimitive && stored.isString) stored.content else null)
+                assertEquals(id, e["dots"]!!.jsonArray.map { it.jsonPrimitive.content }, r.dots)
+                assertEquals(id, ThemeKey.entries.map { it.key }, r.dots)
+                assertEquals(id, e.s("ringed"), r.ringed)
+            }
+            "startThemePick" -> {
+                val r = ThemeRules.startThemePick(g.s("current"), g.s("tapped"), g["haptics"]!!.jsonPrimitive.boolean, g["reduceMotion"]!!.jsonPrimitive.boolean)
+                assertEquals(id, e.s("theme"), r.pick.theme)
+                assertEquals(id, e["changed"]!!.jsonPrimitive.boolean, r.pick.changed)
+                assertEquals(id, (e["haptic"] as? JsonPrimitive)?.takeIf { it !is JsonNull }?.content, r.pick.haptic)
+                assertEquals(id, e["crossfadeMs"]!!.jsonPrimitive.int, r.pick.crossfadeMs)
+                assertEquals(id, (e["saved"] as? JsonPrimitive)?.takeIf { it !is JsonNull }?.content, r.saved)
+                assertEquals(id, e["sheetOpen"]!!.jsonPrimitive.boolean, r.sheetOpen)
+            }
+            "startThemeStart" -> {
+                val (theme, open) = ThemeRules.startThemeStart(g.s("current"))
+                assertEquals(id, e.s("theme"), theme)
+                assertEquals(id, e["sheetOpen"]!!.jsonPrimitive.boolean, open)
             }
             "rabbitStyle" -> assertEquals(id, e.s("style"), if (ThemeRules.rabbitIsSilhouette(g.f("height"))) "silhouette" else "glass")
         }

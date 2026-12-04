@@ -43,13 +43,13 @@ import java.time.YearMonth
 import java.util.Locale
 
 /**
- * Runs every case of the shared Tokipin-Native-UX-v0.10.json (the same file the iOS tests read)
+ * Runs every case of the shared Tokipin-Native-UX-v0.11.json (the same file the iOS tests read)
  * against the Android rules. Cases that need a running UI are listed in [ON_DEVICE] and run in
  * androidTest (UxSpecDeviceTest); a case missing from both fails this test.
  */
 class UxSpecCasesTest {
     private val spec: JsonObject = Json.parseToJsonElement(
-        javaClass.classLoader!!.getResource("Tokipin-Native-UX-v0.10.json")!!.readText(),
+        javaClass.classLoader!!.getResource("Tokipin-Native-UX-v0.11.json")!!.readText(),
     ).jsonObject
 
     private val cases: List<JsonObject> = spec["tests"]!!.jsonArray.map { it.jsonObject }
@@ -501,6 +501,8 @@ class UxSpecCasesTest {
         val names = mapOf(Chrome.Dismiss.HANDLE to "handle", Chrome.Dismiss.SCRIM_TAP to "scrimTap",
             Chrome.Dismiss.SWIPE_DOWN to "swipeDown", Chrome.Dismiss.SYSTEM_BACK to "systemBack")
         assertEquals(id, e["dismiss"]!!.strings().toSet(), c.dismiss.map { names.getValue(it) }.toSet())
+        val actions = mapOf(Chrome.Action.THEME_DOTS to "themeDots", Chrome.Action.START to "start")
+        assertEquals(id, e["actions"]?.strings() ?: emptyList<String>(), c.actions.map { actions.getValue(it) })
     }
 
     private fun deleteDaySheet(id: String, g: JsonObject, e: JsonObject) {

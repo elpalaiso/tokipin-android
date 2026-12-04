@@ -29,13 +29,20 @@ object ThemeRules {
     const val CHECK_SIZE = 22f
     const val CHECK_GAP = 8f
 
-    // Colour dots on the tour's '내 기록 시작' sheet (proposal "처음 시작할 때"; Figma 740:685).
+    // v0.11 `theme.startSheet`: the colour dots on the tour's '내 기록 시작' sheet (Figma 740:685).
     // Same keys, order and storage as the picker; text grows with large text, the dots do not.
+    /** Dot diameter, also its touch target. */
     const val START_DOT = 48f
-    const val START_DOT_CENTRE_GAP = 64f
-    const val START_DOT_ACCENT = 16f
+    const val START_DOT_GAP = 16f
+    const val START_ACCENT_DOT = 16f
+    /** Hairline in the dot's own theme line.cardBorder. */
+    const val START_DOT_BORDER = 1f
+    /** Ring around the current theme's dot, in the current accent.fill; drawn outside the dot. */
     const val START_RING = 58f
     const val START_RING_WIDTH = 2f
+    const val START_TITLE_TO_DOTS = 31f
+    const val START_DOTS_TO_HINT = 20f
+    const val START_HINT_TO_START = 24f
 
     /** At this height and below the rabbit is the flat folded-ear silhouette. */
     const val RABBIT_SILHOUETTE_MAX = 24f
@@ -49,6 +56,21 @@ object ThemeRules {
     fun pick(current: String, tapped: String, haptics: Boolean, reduceMotion: Boolean): Pick =
         if (tapped == current) Pick(current, false, null, 0)
         else Pick(tapped, true, if (haptics) "selection" else null, if (reduceMotion) 0 else CROSSFADE_MS)
+
+    data class StartDots(val dots: List<String>, val ringed: String)
+    data class StartPick(val pick: Pick, val saved: String?, val sheetOpen: Boolean)
+
+    /** v0.11 `startThemeDots`: the dots in picker order, the ring on what [stored] reads as. */
+    fun startThemeDots(stored: Any?) = StartDots(ORDER, stored(stored))
+
+    /** v0.11 `startThemePick`: like [pick], saved at once when it changed; the sheet stays. */
+    fun startThemePick(current: String, tapped: String, haptics: Boolean, reduceMotion: Boolean): StartPick {
+        val p = pick(current, tapped, haptics, reduceMotion)
+        return StartPick(p, if (p.changed) p.theme else null, sheetOpen = true)
+    }
+
+    /** v0.11 `startThemeStart`: 시작 keeps [current] and closes the sheet. Returns (theme, sheetOpen). */
+    fun startThemeStart(current: String) = current to false
 
     data class Picker(val columns: Int, val tileWidth: Float)
 

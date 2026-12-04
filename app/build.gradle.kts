@@ -94,19 +94,19 @@ android {
 }
 
 /**
- * Native UX v0.10 shared with iOS: one copy lives in the web repo (../tokipin/native-spec/v0.10), not
+ * Native UX v0.11 shared with iOS: one copy lives in the web repo (../tokipin/native-spec/v0.11), not
  * in this repository. Tests read it from there; the SHA-256 pin makes a changed or missing spec fail
  * the build instead of silently testing against another version.
  */
 // -PtokipinSpecDir=<dir> points at another checkout of the same folder (e.g. while the sibling
 // web repo is not on the commit that has it); the SHA-256 pin below still applies.
 val uxSpecDir = providers.gradleProperty("tokipinSpecDir").orNull?.let(::file)
-    ?: rootProject.file("../tokipin/native-spec/v0.10")
-val uxSpecSha256 = "8028ffae8bd8f3460a210de9541860870791bf4bceabe8c4c5f994f7d18f6476"
+    ?: rootProject.file("../tokipin/native-spec/v0.11")
+val uxSpecSha256 = "9e0bb6455ecf5359f95a2f94b850f3f78729dfc683aca0b92a0c1d10f7a5234f"
 
 val verifyUxSpec by tasks.registering {
     group = "verification"
-    val spec = uxSpecDir.resolve("Tokipin-Native-UX-v0.10.json")
+    val spec = uxSpecDir.resolve("Tokipin-Native-UX-v0.11.json")
     inputs.file(spec)
     doLast {
         if (!spec.isFile) throw GradleException("UX spec not found at $spec (clone elpalaiso/tokipin next to this repo)")

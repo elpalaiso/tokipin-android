@@ -14,7 +14,7 @@ import kotlin.math.abs
  * vibration) only converts its events into these calls.
  */
 object UxSpec {
-    const val VERSION = "0.10"
+    const val VERSION = "0.11"
 
     // Swipe (W = usable width of the gesture area, in dp)
     const val AXIS_LOCK_RATIO = 1.3f
@@ -725,7 +725,9 @@ object Chrome {
 
     enum class Dismiss { HANDLE, SCRIM_TAP, SWIPE_DOWN, SYSTEM_BACK }
     enum class Sheet { SETTINGS, TOUR_GUIDE_CLOSE, START_OWN_RECORDS }
-    data class SheetChrome(val closeButton: Boolean, val handle: Boolean, val dismiss: Set<Dismiss>)
+    /** What the sheet offers; only '내 기록 시작' lists them in the spec (v0.11: theme dots, then 시작). */
+    enum class Action { THEME_DOTS, START }
+    data class SheetChrome(val closeButton: Boolean, val handle: Boolean, val dismiss: Set<Dismiss>, val actions: List<Action> = emptyList())
 
     /** 이날 기록 삭제: yyyy.MM.dd, the destructive button first, focus on 취소, no ×. */
     data class DeleteDaySheet(val title: String, val count: Int, val initialFocusOnCancel: Boolean = true)
@@ -735,6 +737,6 @@ object Chrome {
     /** No sheet has a ×. '내 기록 시작' has the colour dots and 시작, and nothing else closes it. */
     fun sheet(kind: Sheet): SheetChrome = when (kind) {
         Sheet.SETTINGS, Sheet.TOUR_GUIDE_CLOSE -> SheetChrome(false, true, Dismiss.entries.toSet())
-        Sheet.START_OWN_RECORDS -> SheetChrome(false, false, emptySet())
+        Sheet.START_OWN_RECORDS -> SheetChrome(false, false, emptySet(), listOf(Action.THEME_DOTS, Action.START))
     }
 }

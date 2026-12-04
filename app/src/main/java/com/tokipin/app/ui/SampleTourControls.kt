@@ -37,6 +37,8 @@ import com.tokipin.app.rules.ThemeRules
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import kotlinx.coroutines.delay
 
@@ -146,11 +148,12 @@ internal fun SampleExitSheet(vm: AppViewModel, onStart: () -> Unit) {
             val title = if (finish) R.string.onboarding_invitation else if (vm.screen == Screen.Editor) R.string.onboarding_dismiss_editor else R.string.onboarding_dismiss_guide
             Text(stringResource(title), style = TkType.title, modifier = Modifier.padding(top = 6.dp, bottom = 4.dp).semantics { heading() })
             if (finish) {
-                // Themes proposal "처음 시작할 때" (Figma 740:685): four colour dots and one line
-                // above 시작. Choosing is optional; 시작 alone keeps the current theme.
-                StartThemeDots(Modifier.padding(top = 10.dp))
+                // v0.11 sheetChrome.startOwnRecords actions: theme dots, then 시작. The column's 12dp
+                // spacing plus these paddings give theme.startSheet's 31 · 20 · 24 (title bottom pad 4).
+                StartThemeDots(Modifier.padding(top = (ThemeRules.START_TITLE_TO_DOTS - 4 - 12).dp))
                 Text(stringResource(R.string.onboarding_theme_hint), style = TkType.label.copy(color = Tk.Secondary, fontSize = 13.sp, lineHeight = 18.sp),
-                    modifier = Modifier.padding(top = 3.dp, bottom = 12.dp).testTag("startThemeHint"))
+                    modifier = Modifier.padding(top = (ThemeRules.START_DOTS_TO_HINT - 12).dp, bottom = (ThemeRules.START_HINT_TO_START - 12).dp)
+                        .testTag("startThemeHint"))
             }
             if (!finish) SampleAction(stringResource(R.string.onboarding_keep_exploring), tour::explore, Modifier.fillMaxWidth().testTag("sampleExplore"), primary = false)
             SampleAction(stringResource(R.string.onboarding_start), if (finish) onStart else tour::invite,
@@ -160,33 +163,38 @@ internal fun SampleExitSheet(vm: AppViewModel, onStart: () -> Unit) {
 }
 
 /**
- * The colour dots on '내 기록 시작': cocoa, moon, sage, ink, each the theme's backdrop with its accent
- * in the middle. The current theme carries an `accent.fill` ring; a tap applies and stores the theme
- * at once (the same key as Settings › 테마) and the sheet stays. One single-choice group, read by name.
+ * Native UX v0.11 `theme.startSheet`: the colour dots on '내 기록 시작' — cocoa, moon, sage, ink, each
+ * its theme's backdrop with a 1dp `line.cardBorder` and its accent in the middle. The current theme
+ * carries a ring in the current `accent.fill`, drawn outside the dot. A tap applies and stores the
+ * theme at once (the same key as Settings › 테마); the sheet stays. One single-choice group, read by
+ * theme name. Dot size and gaps are dp, so they do not grow with the text.
  */
 @Composable
 private fun StartThemeDots(modifier: Modifier = Modifier) {
     val haptics = LocalHaptics.current
     val current = TkTheme.key
-    val ring = ThemeRules.START_RING.dp
-    // Each slot is the ring's size, so the ring never overlaps a neighbour and the touch target is ≥ 48.
-    Row(modifier.offset(x = (-(ThemeRules.START_RING - ThemeRules.START_DOT) / 2).dp).selectableGroup().testTag("startThemeDots"),
-        horizontalArrangement = Arrangement.spacedBy((ThemeRules.START_DOT_CENTRE_GAP - ThemeRules.START_RING).dp)) {
+    val ringColour = Tk.Focus
+    Row(modifier.selectableGroup().testTag("startThemeDots"),
+        horizontalArrangement = Arrangement.spacedBy(ThemeRules.START_DOT_GAP.dp)) {
         ThemeKey.entries.forEach { key ->
             val p = key.palette
             val selected = key == current
             val name = stringResource(key.nameRes)
-            Box(Modifier.size(ring).clip(CircleShape)
+            Box(Modifier.size(ThemeRules.START_DOT.dp)
+                .drawBehind {
+                    if (selected) {
+                        val w = ThemeRules.START_RING_WIDTH.dp.toPx()
+                        drawCircle(ringColour, radius = (ThemeRules.START_RING.dp.toPx() - w) / 2, style = Stroke(w))
+                    }
+                }
+                .clip(CircleShape)
                 .selectable(selected, role = Role.RadioButton) { if (TkTheme.choose(key)) haptics.report(NavEvent.THEME_PICK) }
                 .semantics { contentDescription = name }
+                .background(backgroundBrush(p))
+                .border(ThemeRules.START_DOT_BORDER.dp, p.lineCardBorder, CircleShape)
                 .testTag("startTheme_${key.key}"),
                 contentAlignment = Alignment.Center) {
-                if (selected) Box(Modifier.matchParentSize().border(ThemeRules.START_RING_WIDTH.dp, Tk.Focus, CircleShape))
-                Box(Modifier.size(ThemeRules.START_DOT.dp).clip(CircleShape).background(backgroundBrush(p))
-                    .then(if (selected) Modifier else Modifier.border(1.dp, p.lineCardBorder, CircleShape)),
-                    contentAlignment = Alignment.Center) {
-                    Box(Modifier.size(ThemeRules.START_DOT_ACCENT.dp).background(p.accentFill, CircleShape))
-                }
+                Box(Modifier.size(ThemeRules.START_ACCENT_DOT.dp).background(p.accentFill, CircleShape))
             }
         }
     }

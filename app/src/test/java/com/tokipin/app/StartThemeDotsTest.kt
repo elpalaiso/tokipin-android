@@ -9,13 +9,12 @@ import org.junit.Test
 
 /** Themes proposal "처음 시작할 때": the colour dots on '내 기록 시작' (Figma 740:685). */
 class StartThemeDotsTest {
-    @Test fun dotsAreAtLeastATouchTargetAndTheRingClearsItsNeighbours() {
-        assertEquals(48f, ThemeRules.START_DOT)
-        assertTrue(ThemeRules.START_RING >= 48f)
-        // The ring is drawn outside the dot and still leaves a gap before the next dot's ring.
-        assertTrue(ThemeRules.START_RING > ThemeRules.START_DOT + 2 * ThemeRules.START_RING_WIDTH)
-        assertTrue(ThemeRules.START_DOT_CENTRE_GAP > ThemeRules.START_RING)
-        assertTrue(ThemeRules.START_DOT_ACCENT < ThemeRules.START_DOT)
+    @Test fun fourDotsAndTheirRingsFitA300Pane() {
+        // Sheet side padding 20 on each side; the outer rings reach 5 beyond the first and last dot.
+        val row = 4 * ThemeRules.START_DOT + 3 * ThemeRules.START_DOT_GAP + (ThemeRules.START_RING - ThemeRules.START_DOT)
+        assertTrue(row <= 300f - 2 * 20f + (ThemeRules.START_RING - ThemeRules.START_DOT))
+        // Neighbouring rings never touch: the ring sits 5 outside a dot and the gap is 16.
+        assertTrue(ThemeRules.START_RING - ThemeRules.START_DOT < ThemeRules.START_DOT_GAP)
     }
 
     @Test fun theSheetStillHasNoCloseAndNothingDismissesIt() {
@@ -23,5 +22,6 @@ class StartThemeDotsTest {
         assertFalse(chrome.closeButton)
         assertFalse(chrome.handle)
         assertTrue(chrome.dismiss.isEmpty())
+        assertEquals(listOf(Chrome.Action.THEME_DOTS, Chrome.Action.START), chrome.actions)
     }
 }
