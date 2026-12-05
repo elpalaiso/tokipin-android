@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The system splash shows the cocoa app icon (its two adaptive layers); the splash background is
-     always cocoa background.middle because the chosen theme is not known yet (v0.10 theme.launch). -->
+<!-- The system splash shows the moon app icon (its two adaptive layers); the splash background is
+     always moon background.middle because the chosen theme is not known yet (v0.13 theme.launch). -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@mipmap/ic_launcher_background" />
     <item android:drawable="@mipmap/ic_launcher_foreground" />

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The launch screen cannot know the chosen theme, so it is always cocoa background.middle
-         (native-spec v0.10 theme.launch). -->
-    <color name="canvas">#2B2221</color>
-    <color name="splash_background">#2B2221</color>
-    <!-- Adaptive icon background (cocoa); the gradient itself is drawable/ic_launcher_background. -->
-    <color name="icon_background">#45352F</color>
+    <!-- The launch screen cannot know the chosen theme, so it is always the default theme's
+         background.middle: 달밤 since native-spec v0.13 theme.launch (was cocoa). -->
+    <color name="canvas">#181E30</color>
+    <color name="splash_background">#181E30</color>
+    <!-- Adaptive icon background (moon); the gradient itself is mipmap/ic_launcher_background. -->
+    <color name="icon_background">#262F4A</color>
 </resources>

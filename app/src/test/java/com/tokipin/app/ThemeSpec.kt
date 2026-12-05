@@ -59,8 +59,8 @@ object ThemeSpec {
         val rabbit = t["rabbit"]!!.jsonObject
         assertEquals(ThemeRules.RABBIT_SILHOUETTE_MAX, rabbit.f("silhouetteMax"))
         assertEquals(ThemeRules.RABBIT_BODY_OPACITY, rabbit.f("bodyOpacity"))
-        assertEquals("cocoa", t["launch"]!!.jsonObject.s("theme"))
-        assertEquals("cocoa", t["appIcon"]!!.jsonObject.s("theme"))
+        assertEquals("moon", t["launch"]!!.jsonObject.s("theme"))
+        assertEquals("moon", t["appIcon"]!!.jsonObject.s("theme"))
 
         // themes.json sits next to the spec JSON and holds the same values as the `theme` section.
         val values = Json.parseToJsonElement(

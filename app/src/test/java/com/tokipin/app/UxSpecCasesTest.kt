@@ -43,13 +43,13 @@ import java.time.YearMonth
 import java.util.Locale
 
 /**
- * Runs every case of the shared Tokipin-Native-UX-v0.12.json (the same file the iOS tests read)
+ * Runs every case of the shared Tokipin-Native-UX-v0.13.json (the same file the iOS tests read)
  * against the Android rules. Cases that need a running UI are listed in [ON_DEVICE] and run in
  * androidTest (UxSpecDeviceTest); a case missing from both fails this test.
  */
 class UxSpecCasesTest {
     private val spec: JsonObject = Json.parseToJsonElement(
-        javaClass.classLoader!!.getResource("Tokipin-Native-UX-v0.12.json")!!.readText(),
+        javaClass.classLoader!!.getResource("Tokipin-Native-UX-v0.13.json")!!.readText(),
     ).jsonObject
 
     private val cases: List<JsonObject> = spec["tests"]!!.jsonArray.map { it.jsonObject }

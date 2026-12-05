@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Cocoa only, no alternates (native-spec v0.10 theme.appIcon). Figma 722:512: the 256 icon is the
+<!-- Moon only, no alternates (native-spec v0.13 theme.appIcon). Figma 722:512: the 256 icon is the
      72dp visible part of the 108dp layers (384 units), so the folded ear stays inside both the
      rounded-square and the circle masks. Layers rendered from the Figma vectors. -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
