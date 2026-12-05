@@ -47,8 +47,8 @@ android {
         buildConfigField("boolean", "USAGE_SHARING_AVAILABLE", hasUsageConfig.toString())
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.1.1"
+        versionCode = 4
+        versionName = "0.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Each device test runs in its own process with fresh app data (no state carried over).
         testInstrumentationRunnerArguments["clearPackageData"] = "true"
