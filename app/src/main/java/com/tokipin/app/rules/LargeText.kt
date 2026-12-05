@@ -30,6 +30,9 @@ object LargeText {
     private fun round3(v: Float) = Math.round(v * 1000.0) / 1000f
 
     /** min(1, room / needed), to three decimals. */
+    /** From this system text size the tour's story step hides the day's floating buttons. */
+    const val STORY_STEP_CLEAR_SCALE = 1.3f
+
     fun fit(room: Float, needed: Float): Float = if (needed <= room) 1f else round3(room / needed)
 
     /**
