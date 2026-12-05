@@ -142,7 +142,7 @@ object TkPalettes {
  * The chosen theme, app-wide (the sample tour and the personal journal share it). [palette] is what
  * screens draw with: it follows [key], blended over 0.2 s by [ThemeCrossfade] unless motion is
  * reduced. Kept in a device-only preferences file that backup and device transfer leave out, so a
- * new device starts from cocoa; never in the records export.
+ * new device starts from the default theme (moon); never in the records export.
  */
 object TkTheme {
     var key by mutableStateOf(ThemeKey.DEFAULT)
