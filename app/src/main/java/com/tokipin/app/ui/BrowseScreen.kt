@@ -122,6 +122,8 @@ private fun DayOfWeek.short(): String = getDisplayName(DateTextStyle.NARROW, App
 
 /** Month cells keep a 96dp minimum (same as iOS 96pt) and grow with larger text. */
 private val MONTH_CELL_MIN = 96.dp
+/** Room under the day's content for the floating 오늘 / + buttons. */
+private val DAY_BOTTOM_CONTROLS = 96.dp
 private val MONTH_TITLE = 38.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -540,7 +542,8 @@ private fun BoxScope.BottomActions(vm: AppViewModel, role: PaneRole, shown: Leve
     ) {
         // The undo notice sits under the day pane in two panes (v0.4 §3).
         if (role != PaneRole.CALENDAR) vm.undo?.let { UndoBar(it) }
-        if (!vm.journal.isEmpty || shown == Level.DAILY || shown == Level.MONTH) {
+        val clearForStory = role != PaneRole.CALENDAR && storyStepClearsBottom(vm)
+        if (!clearForStory && (!vm.journal.isEmpty || shown == Level.DAILY || shown == Level.MONTH)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 // Today keeps the view and is silent (UX v0.1 §3). Two panes: in the calendar pane.
                 if (role != PaneRole.DAY) GlassCapsule(stringResource(R.string.today), onClick = { vm.goToday(); haptics.report(NavEvent.TODAY) }, modifier = Modifier.testTag("todayButton"))
@@ -558,6 +561,15 @@ private fun BoxScope.BottomActions(vm: AppViewModel, role: PaneRole, shown: Leve
         }
     } }
 }
+
+/**
+ * At large text the guide and the week rail leave the day little room, and the floating 오늘 / ✎
+ * buttons would cover the story the tour's story step points at: they step aside for that step.
+ */
+@Composable
+private fun storyStepClearsBottom(vm: AppViewModel): Boolean =
+    vm.tour?.pointsAtStory(vm, vm.selectedDate) == true &&
+        androidx.compose.ui.platform.LocalConfiguration.current.fontScale >= com.tokipin.app.rules.LargeText.STORY_STEP_CLEAR_SCALE
 
 @Composable
 private fun EmptyHome(vm: AppViewModel) {
@@ -696,14 +708,18 @@ private fun DayBody(vm: AppViewModel, shown: LocalDate) {
     var blockTop by remember { mutableStateOf(0f) }
     val reduceMotion = LocalReduceMotion.current
     val density = LocalDensity.current
+    val clearBottom = storyStepClearsBottom(vm)
     // Entering the story step scrolls once so the highlight shows whole (reduced motion: at once).
-    LaunchedEffect(pointed, ringSpan != null) {
+    // Again when the viewport changes: the guide bubble above the day appears a frame later and,
+    // at large text, takes much of the screen.
+    LaunchedEffect(pointed, ringSpan != null, scroll.viewportSize) {
         val (top, bottom) = ringSpan ?: return@LaunchedEffect
         if (!pointed) return@LaunchedEffect
         val px = density.density
         val reveal = com.tokipin.app.rules.TourStory.reveal(
             (blockTop + top) / px, (blockTop + bottom) / px,
-            scroll.value / px, (scroll.value + scroll.viewportSize) / px, reduceMotion,
+            // The view ends above the floating 오늘 / + buttons, not behind them.
+            scroll.value / px, (scroll.value + scroll.viewportSize) / px - (if (clearBottom) 0f else DAY_BOTTOM_CONTROLS.value), reduceMotion,
         )
         if (reveal.scrollBy <= 0f) return@LaunchedEffect
         val to = (scroll.value + reveal.scrollBy * px).toInt().coerceIn(0, scroll.maxValue)
@@ -714,7 +730,7 @@ private fun DayBody(vm: AppViewModel, shown: LocalDate) {
             .fillMaxSize()
             .verticalScroll(scroll)
             .padding(horizontal = 20.dp, vertical = 20.dp)
-            .padding(bottom = 96.dp),
+            .padding(bottom = DAY_BOTTOM_CONTROLS),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         items.forEach { entry ->
