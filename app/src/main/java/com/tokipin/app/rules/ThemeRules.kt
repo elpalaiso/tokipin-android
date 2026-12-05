@@ -11,8 +11,8 @@ import kotlin.math.roundToInt
  * themselves live in `ui/ThemeColors.kt`.
  */
 object ThemeRules {
-    /** Keys in the picker's order. */
-    val ORDER = listOf("cocoa", "moon", "sage", "ink")
+    /** Keys in the picker's order: the default, 달밤, first (UX v0.13). */
+    val ORDER = listOf("moon", "cocoa", "sage", "ink")
     /** UX v0.13: 달밤 is the default (was 코코아 up to v0.12). */
     const val DEFAULT = "moon"
     const val CROSSFADE_MS = 200

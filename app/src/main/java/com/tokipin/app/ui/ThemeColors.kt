@@ -14,7 +14,7 @@ import androidx.compose.ui.graphics.lerp
  * colours only, never layout, text size or the glass shapes. Order is the order of the picker.
  */
 enum class ThemeKey(val key: String) {
-    COCOA("cocoa"), MOON("moon"), SAGE("sage"), INK("ink");
+    MOON("moon"), COCOA("cocoa"), SAGE("sage"), INK("ink");
 
     val palette: TkPalette get() = TkPalettes.of(this)
 
