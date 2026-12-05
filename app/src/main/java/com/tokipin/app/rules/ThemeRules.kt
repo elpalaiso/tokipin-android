@@ -11,9 +11,10 @@ import kotlin.math.roundToInt
  * themselves live in `ui/ThemeColors.kt`.
  */
 object ThemeRules {
-    /** Keys in the picker's order; the first is the default. */
+    /** Keys in the picker's order. */
     val ORDER = listOf("cocoa", "moon", "sage", "ink")
-    const val DEFAULT = "cocoa"
+    /** UX v0.13: 달밤 is the default (was 코코아 up to v0.12). */
+    const val DEFAULT = "moon"
     const val CROSSFADE_MS = 200
 
     // Picker metrics (Figma 727:696).
@@ -48,7 +49,7 @@ object ThemeRules {
     const val RABBIT_SILHOUETTE_MAX = 24f
     const val RABBIT_BODY_OPACITY = 0.62f
 
-    /** The theme for a stored value; anything that is not one of the keys reads as cocoa. */
+    /** The theme for a stored value; anything that is not one of the keys reads as moon. */
     fun stored(value: Any?): String = if (value is String && value in ORDER) value else DEFAULT
 
     data class Pick(val theme: String, val changed: Boolean, val haptic: String?, val crossfadeMs: Int)

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Themed (monochrome) app icon: the folded-ear silhouette in one colour, eyes and nose cut out,
-     placed like the glass rabbit of the cocoa icon (Figma 722:512). 384 units = the 108dp layer. -->
+     placed like the glass rabbit of the app icon (Figma 722:512). 384 units = the 108dp layer. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="384" android:viewportHeight="384">

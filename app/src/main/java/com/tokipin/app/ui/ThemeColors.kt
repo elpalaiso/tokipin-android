@@ -19,9 +19,10 @@ enum class ThemeKey(val key: String) {
     val palette: TkPalette get() = TkPalettes.of(this)
 
     companion object {
-        val DEFAULT = COCOA
+        /** 달밤 since UX v0.13 (was 코코아). A saved key, cocoa included, stays. */
+        val DEFAULT = MOON
 
-        /** A missing, unknown or retired key reads as cocoa (themes.md · 저장과 처음 상태). */
+        /** A missing, unknown or retired key reads as the default, moon (UX v0.13 `themeStored`). */
         fun parse(key: String?): ThemeKey = entries.firstOrNull { it.key == key } ?: DEFAULT
     }
 }

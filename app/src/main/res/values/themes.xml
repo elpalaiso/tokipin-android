@@ -7,7 +7,7 @@
         <item name="android:windowLightStatusBar">false</item>
     </style>
 
-    <!-- Android starts with the system splash: the cocoa app icon on cocoa background.middle (v0.10 theme.launch). -->
+    <!-- Android starts with the system splash: the moon app icon on moon background.middle (v0.13 theme.launch; cocoa up to v0.12). -->
     <style name="Theme.Tokipin.Starting" parent="Theme.SplashScreen.IconBackground">
         <item name="windowSplashScreenBackground">@color/splash_background</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
