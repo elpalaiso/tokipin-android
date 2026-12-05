@@ -53,14 +53,15 @@ internal fun Modifier.tourTarget(active: Boolean, ring: androidx.compose.ui.grap
     if (active) border(2.dp, Tk.Focus.copy(alpha = 0.85f), ring) else this
 
 @Composable
-internal fun SampleControls(vm: AppViewModel, inline: Boolean = false, onNext: () -> Unit = { vm.tour?.next(vm) }) {
+/** [replayClose]: false where the screen's own header already shows the developer replay's ×. */
+internal fun SampleControls(vm: AppViewModel, inline: Boolean = false, replayClose: Boolean = true, onNext: () -> Unit = { vm.tour?.next(vm) }) {
     val tour = vm.tour ?: return
     if (tour.sheet == TourSheet.Invitation || tour.sheet == TourSheet.PreviewUsage) return
     val rail = if (inline) Modifier else Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp)
     Row(rail.testTag("onboarding"),
         horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
         val close = LocalCloseDeveloperReplay.current
-        if (close != null && !inline) {
+        if (close != null && !inline && replayClose) {
             DeveloperReplayClose(close)
             Spacer(Modifier.weight(1f))
         }

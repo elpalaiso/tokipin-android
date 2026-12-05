@@ -61,7 +61,7 @@ class LaunchDeviceTest {
     }
 
     private fun exists(tag: String) = compose.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty()
-    private fun top(tag: String) = compose.onNode(hasTestTag(tag)).fetchSemanticsNode().boundsInRoot.top
+    private fun box(tag: String) = compose.onNode(hasTestTag(tag)).fetchSemanticsNode().boundsInRoot
 
     @Test fun coldStartOpensTheMonthOnToday() {
         launch()
@@ -82,7 +82,11 @@ class LaunchDeviceTest {
         // No card on the 19th: the nearest is the 20th (one day away; the 15th is four).
         compose.waitUntil(3_000) { exists("card_2026-12-20") }
         compose.waitForIdle()
-        if (exists("card_2026-12-15")) assertTrue("the 15th sits above the 20th", top("card_2026-12-15") < top("card_2026-12-20"))
+        // Ascending: the 15th comes first, above the 20th or before it in the same bento row.
+        if (exists("card_2026-12-15")) {
+            val a = box("card_2026-12-15"); val b = box("card_2026-12-20")
+            assertTrue("the 15th comes before the 20th ($a, $b)", a.top < b.top - 1f || (kotlin.math.abs(a.top - b.top) <= 1f && a.left < b.left))
+        }
         // Swipe back to November and forth: an earlier month starts from its top.
         scenario!!.onActivity { it.vm.recorded { tap(java.time.YearMonth.of(2026, 11)) } }
         compose.waitUntil(3_000) { exists("card_2026-11-02") }
