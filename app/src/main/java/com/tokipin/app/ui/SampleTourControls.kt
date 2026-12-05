@@ -164,7 +164,7 @@ internal fun SampleExitSheet(vm: AppViewModel, onStart: () -> Unit) {
 }
 
 /**
- * Native UX v0.11 `theme.startSheet`: the colour dots on '내 기록 시작' — cocoa, moon, sage, ink, each
+ * Native UX v0.11 `theme.startSheet`: the colour dots on '내 기록 시작' — moon, cocoa, sage, ink, each
  * its theme's backdrop with a 1dp `line.cardBorder` and its accent in the middle. The current theme
  * carries a ring in the current `accent.fill`, drawn outside the dot. A tap applies and stores the
  * theme at once (the same key as Settings › 테마); the sheet stays. One single-choice group, read by
