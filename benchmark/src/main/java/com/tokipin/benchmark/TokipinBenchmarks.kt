@@ -18,6 +18,9 @@ import org.junit.runner.RunWith
 
 private const val PACKAGE = "com.tokipin.app"
 
+/** The view a cold start opens on (UX v0.7 첫 진입: the month calendar on today). */
+internal const val LAUNCH_LEVEL = "level_MONTH"
+
 /** The view menu is a popup (its own window, without resource ids), so items are found by label. */
 internal val MENU_LABELS = mapOf("DAILY" to "일간", "RECORDS" to "기록한 날", "MONTH" to "월간 달력", "YEAR" to "연간")
 
@@ -43,16 +46,18 @@ class TokipinBenchmarks {
 
     /** Replaces the journal with the large sample and waits until it is on screen. */
     private fun MacrobenchmarkScope.seed() {
+        // The steps find menu items by their Korean labels, whatever the emulator language.
+        device.executeShellCommand("cmd locale set-app-locales $PACKAGE --locales ko")
         pressHome()
         startActivityAndWait(Intent().setClassName(PACKAGE, "$PACKAGE.MainActivity").putExtra("tokipin.seed", "large"))
-        device.wait(Until.hasObject(By.res("level_RECORDS")), 30_000)
+        device.wait(Until.hasObject(By.res(LAUNCH_LEVEL)), 30_000)
         device.wait(Until.findObject(By.res("usageLater")), 1_000)?.click()
         killProcess()
     }
 
     private fun MacrobenchmarkScope.open() {
         startActivityAndWait()
-        device.wait(Until.hasObject(By.res("level_RECORDS")), 20_000)
+        device.wait(Until.hasObject(By.res(LAUNCH_LEVEL)), 20_000)
         device.waitForIdle()
     }
 
@@ -79,7 +84,7 @@ class TokipinBenchmarks {
         setupBlock = { seedOnce() },
     ) {
         startActivityAndWait()
-        device.wait(Until.hasObject(By.res("level_RECORDS")), 20_000)
+        device.wait(Until.hasObject(By.res(LAUNCH_LEVEL)), 20_000)
     }
 
     @OptIn(ExperimentalMetricApi::class)
@@ -107,14 +112,14 @@ class TokipinBenchmarks {
 
     @Test fun yearCalendarScroll() = frames("year", { menu("YEAR") }) { flingList(4) }
 
-    @Test fun recordedDaysPaging() = frames("records", {}) {
+    @Test fun recordedDaysPaging() = frames("records", { menu("RECORDS") }) {
         val body = device.findObject(By.res("recordsBody"))
         body.setGestureMargin(device.displayWidth / 10)
         repeat(6) { body.swipe(Direction.RIGHT, 0.6f, 1800); device.waitForIdle() }
         repeat(6) { body.swipe(Direction.LEFT, 0.6f, 1800); device.waitForIdle() }
     }
 
-    @Test fun recordedDaysRailFling() = frames("rail", {}) {
+    @Test fun recordedDaysRailFling() = frames("rail", { menu("RECORDS") }) {
         val rail = device.findObject(By.res("monthRail"))
         repeat(3) { rail.fling(Direction.RIGHT); device.waitForIdle() }
         repeat(3) { rail.fling(Direction.LEFT); device.waitForIdle() }
@@ -134,7 +139,18 @@ class TokipinBenchmarks {
     }
 
     @Test fun editorDrag() = frames("editor", {
-        menu("DAILY")
+        // The app opens on today, which may have no records: open a recorded day from 기록한 날.
+        menu("RECORDS")
+        val card = java.util.regex.Pattern.compile("card_.*")
+        // This month may be empty too: page back to the latest month with cards.
+        repeat(3) {
+            if (!device.hasObject(By.res(card))) {
+                device.findObject(By.res("recordsBody")).let { b -> b.setGestureMargin(device.displayWidth / 10); b.swipe(Direction.RIGHT, 0.6f, 1800) }
+                device.waitForIdle()
+            }
+        }
+        device.findObject(By.res(card)).click()
+        device.wait(Until.hasObject(By.res("editDay")), 5_000)
         device.findObject(By.res("editDay")).click()
         device.wait(Until.hasObject(By.res("editorList")), 5_000)
         device.waitForIdle()

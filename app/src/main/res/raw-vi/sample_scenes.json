@@ -1,7 +1,7 @@
 {
-  "firstWord": "Trà đá",
+  "firstWord": "Hoàng hôn",
   "searchPlace": "Quán cà phê đầu ngõ",
-  "featured": {"word": "Về đúng giờ", "place": "Quán vỉa hè", "time": "19:40", "emoji": "🍲", "note": "Nói chuyện mãi"},
+  "featured": {"word": "Hẹn ăn tối", "place": "Quán vỉa hè", "time": "19:40", "emoji": "🍲", "note": "Nói chuyện mãi"},
   "scenes": {
     "commute": {"hours": [7, 9], "words": ["Kẹt xe", "Podcast", "Suýt trễ"], "places": ["Ngã tư", "Trạm xe buýt"], "emoji": ["🛵", "🎧"]},
     "lunch": {"hours": [12, 13], "words": ["Cơm văn phòng", "Bún chả", "Cơm hộp"], "places": ["Quán cơm", "Văn phòng"], "emoji": ["🍚", "🍜"]},

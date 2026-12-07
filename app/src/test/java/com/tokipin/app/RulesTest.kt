@@ -91,4 +91,16 @@ class RulesTest {
         assertEquals(d(11), com.tokipin.app.rules.RecordedOrder.restoreCard(cards, d(5)))
         assertEquals(d(20), com.tokipin.app.rules.RecordedOrder.restoreCard(cards, d(25)))
     }
+
+    @Test fun formattersAreMadeOncePerPatternAndLocale() {
+        val ko = java.util.Locale.KOREAN
+        val f = com.tokipin.app.rules.Formatters
+        assertTrue(f.ofPattern("a h:mm", ko) === f.ofPattern("a h:mm", ko))
+        assertTrue(f.ofPattern("a h:mm", ko) !== f.ofPattern("a h:mm", java.util.Locale.ENGLISH))
+        var asked = 0
+        val best = { _: java.util.Locale, s: String -> asked++; s }
+        f.ofSkeleton("yyyyMM", ko, best); f.ofSkeleton("yyyyMM", ko, best)
+        assertEquals(1, asked)
+        assertEquals("오후 6:45", com.tokipin.app.rules.TimeRules.display("18:45", false, ko))
+    }
 }

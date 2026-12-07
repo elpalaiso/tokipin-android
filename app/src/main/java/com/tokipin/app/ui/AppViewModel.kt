@@ -572,9 +572,13 @@ class AppViewModel private constructor(
             active = current?.date, drafts = all.toList(),
             stories = storyDrafts,
         )
-        // One writer, in order, so a later state is never overwritten by an earlier one.
-        viewModelScope.launch(draftWriter) { store.writeDrafts(file) }
+        // One writer, in order, so a later state is never overwritten by an earlier one. Each
+        // keystroke asks for a write, but a write (with its fsync) that has a newer state waiting
+        // behind it is skipped: only the latest state is written once the writer is free.
+        pendingDrafts.set(file)
+        viewModelScope.launch(draftWriter) { pendingDrafts.getAndSet(null)?.let(store::writeDrafts) }
     }
+    private val pendingDrafts = java.util.concurrent.atomic.AtomicReference<com.tokipin.app.data.DraftsFile?>(null)
 
     // endregion
 
@@ -1233,9 +1237,12 @@ class AppViewModel private constructor(
         val store = store ?: return
         val resolver = getApplication<Application>().contentResolver
         viewModelScope.launch {
+            val snapshot = journal
             val ok = runCatching {
-                val out = resolver.openOutputStream(uri) ?: error("no stream")
-                store.export(journal, out)
+                // Opening the destination can wait on a document provider (a cloud drive): not on
+                // the main thread.
+                val out = withContext(Dispatchers.IO) { resolver.openOutputStream(uri) } ?: error("no stream")
+                store.export(snapshot, out)
             }.isSuccess
             transientMessage = res.getString(if (ok) R.string.settings_export_done else R.string.settings_export_failed)
         }

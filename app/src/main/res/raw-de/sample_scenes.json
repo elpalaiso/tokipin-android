@@ -1,12 +1,12 @@
 {
-  "firstWord": "Feierabend",
+  "firstWord": "Abendrot",
   "searchPlace": "Café um die Ecke",
-  "featured": {"word": "Pünktlich Feierabend", "place": "Biergarten", "time": "19:40", "emoji": "🍻", "note": "Lange gequatscht"},
+  "featured": {"word": "Verabredung", "place": "Biergarten", "time": "19:40", "emoji": "🍻", "note": "Lange gequatscht"},
   "scenes": {
     "commute": {"hours": [7, 9], "words": ["S-Bahn verpasst", "Podcast", "Stehplatz"], "places": ["Bahnsteig", "Bushaltestelle"], "emoji": ["🚆", "🎧"]},
     "lunch": {"hours": [12, 13], "words": ["Mittagstisch", "Reste von gestern", "Döner"], "places": ["Kantine", "Imbiss"], "emoji": ["🥙", "🍽️"]},
     "afternoonCoffee": {"hours": [14, 16], "words": ["Zweiter Kaffee", "Kuchen im Büro", "Kurz raus"], "places": ["Kaffeeküche", "Bäckerei"], "emoji": ["☕", "🍰"]},
-    "offWork": {"hours": [18, 19], "words": ["Feierabend", "Abendsonne", "Zu Fuß heim"], "places": ["Heimweg", "Am Kanal"], "emoji": ["🌇", "🚶"]},
+    "offWork": {"hours": [18, 19], "words": ["Feierabend", "Abendrot", "Zu Fuß heim"], "places": ["Heimweg", "Am Kanal"], "emoji": ["🌇", "🚶"]},
     "lateWork": {"hours": [21, 23], "words": ["Überstunden", "Letzte Bahn", "Endlich fertig"], "places": ["Büro", "Haltestelle"], "emoji": ["🌙", "💻"]},
     "dinnerOut": {"hours": [19, 22], "words": ["Feierabendbier", "Lange nicht gesehen", "Noch eine Runde"], "places": ["Biergarten", "Kneipe"], "emoji": ["🍻", "🥨"]},
     "soloDinner": {"hours": [19, 21], "words": ["Nudeln mit Pesto", "Lieferdienst", "Abwasch morgen"], "places": ["Küche", "Sofa"], "emoji": ["🍝", "🛋️"]},

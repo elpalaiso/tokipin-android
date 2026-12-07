@@ -1,7 +1,7 @@
 {
-  "firstWord": "夜跑",
+  "firstWord": "日落",
   "searchPlace": "茶餐廳",
-  "featured": {"word": "準時收工", "place": "大牌檔", "time": "19:40", "emoji": "🍻", "note": "傾咗好耐"},
+  "featured": {"word": "約食飯", "place": "大牌檔", "time": "19:40", "emoji": "🍻", "note": "傾咗好耐"},
   "scenes": {
     "commute": {"hours": [7, 9], "words": ["逼港鐵", "聽Podcast", "差啲遲到"], "places": ["港鐵站", "巴士上層"], "emoji": ["🚇", "🎧"]},
     "lunch": {"hours": [12, 13], "words": ["兩餸飯", "茶記", "排長龍"], "places": ["公司樓下", "茶餐廳"], "emoji": ["🍱", "🥢"]},

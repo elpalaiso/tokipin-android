@@ -1,12 +1,12 @@
 {
-  "firstWord": "Nongkrong",
+  "firstWord": "Senja",
   "searchPlace": "Warung kopi",
-  "featured": {"word": "Pulang tepat waktu", "place": "Warung tenda", "time": "19:40", "emoji": "🍜", "note": "Ngobrol lama"},
+  "featured": {"word": "Janjian makan", "place": "Warung tenda", "time": "19:40", "emoji": "🍜", "note": "Ngobrol lama"},
   "scenes": {
     "commute": {"hours": [7, 9], "words": ["KRL penuh", "Podcast", "Hampir telat"], "places": ["Stasiun", "Halte"], "emoji": ["🚆", "🎧"]},
     "lunch": {"hours": [12, 13], "words": ["Nasi padang", "Bekal", "Makan siang bareng"], "places": ["Warteg", "Kantin"], "emoji": ["🍛", "🍽️"]},
     "afternoonCoffee": {"hours": [14, 16], "words": ["Es kopi susu", "Gorengan", "Cari angin"], "places": ["Kedai kopi", "Rooftop kantor"], "emoji": ["🧋", "☕"]},
-    "offWork": {"hours": [18, 19], "words": ["Pulang tepat waktu", "Langit sore", "Jalan kaki"], "places": ["Jalan pulang", "Taman"], "emoji": ["🌇", "🚶"]},
+    "offWork": {"hours": [18, 19], "words": ["Pulang tepat waktu", "Senja", "Jalan kaki"], "places": ["Jalan pulang", "Taman"], "emoji": ["🌇", "🚶"]},
     "lateWork": {"hours": [21, 23], "words": ["Lembur", "Kereta terakhir", "Ojek online"], "places": ["Kantor", "Depan rumah"], "emoji": ["🌙", "🛵"]},
     "dinnerOut": {"hours": [19, 22], "words": ["Bakso", "Lama nggak ketemu", "Nongkrong"], "places": ["Warung tenda", "Kafe"], "emoji": ["🍜", "🧋"]},
     "soloDinner": {"hours": [19, 21], "words": ["Pesan antar", "Mi instan", "Cuci piring besok"], "places": ["Kosan", "Dapur"], "emoji": ["🍜", "🛵"]},

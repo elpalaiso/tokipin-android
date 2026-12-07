@@ -15,6 +15,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
@@ -63,6 +65,11 @@ fun <T> SwipePager(
     val direction = LocalLayoutDirection.current
     val edges = WindowInsets.systemGestures
     val holder = remember { arrayOfNulls<LayoutCoordinates>(1) }
+    // The gesture below restarts only when the page or width changes; it must still call the
+    // latest callbacks (a list that lost a month, the motion setting of now).
+    val commit by rememberUpdatedState(onCommit)
+    val movable by rememberUpdatedState(canMove)
+    val reduced by rememberUpdatedState(reduceMotion)
 
     BoxWithConstraints(modifier.clipToBounds().onGloballyPositioned { holder[0] = it }) {
         val widthPx = constraints.maxWidth.toFloat()
@@ -104,7 +111,7 @@ fun <T> SwipePager(
                             if (axis == Axis.VERTICAL) return@awaitEachGesture
                             if (axis == Axis.HORIZONTAL) {
                                 change.consume()
-                                val blocked = !canMove(page, if (total.x < 0) 1 else -1)
+                                val blocked = !movable(page, if (total.x < 0) 1 else -1)
                                 scope.launch { offset.snapTo(if (blocked) total.x * 0.25f else total.x) }
                             }
                         }
@@ -115,15 +122,15 @@ fun <T> SwipePager(
                     if (axis != Axis.HORIZONTAL) return@awaitEachGesture
                     val dir = if (released) {
                         SwipeRules.commit(widthDp, total.x / density.density, tracker.calculateVelocity().x / density.density)
-                            .let { if (it != 0 && !canMove(page, it)) 0 else it }
+                            .let { if (it != 0 && !movable(page, it)) 0 else it }
                     } else 0
                     scope.launch {
                         if (dir != 0) {
-                            if (!reduceMotion) offset.animateTo(-dir * widthPx, tween(UxSpec.COMMIT_MS))
-                            onCommit(dir)
+                            if (!reduced) offset.animateTo(-dir * widthPx, tween(UxSpec.COMMIT_MS))
+                            commit(dir)
                             offset.snapTo(0f)
                         } else {
-                            offset.animateTo(0f, tween(if (reduceMotion) 0 else UxSpec.CANCEL_MS))
+                            offset.animateTo(0f, tween(if (reduced) 0 else UxSpec.CANCEL_MS))
                         }
                     }
                 }
@@ -131,6 +138,10 @@ fun <T> SwipePager(
         ) {
             for (d in -1..1) {
                 val p = neighbor(page, d)
+                // At an end (기록한 날's first or latest month) the "neighbour" is the page itself:
+                // drawing it twice composed and measured the whole month again off screen, and its
+                // cards registered as pinch / follow targets in the wrong place.
+                if (d != 0 && p == page) continue
                 key(p) {
                     Box(
                         Modifier

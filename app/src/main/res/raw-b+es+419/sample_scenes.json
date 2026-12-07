@@ -1,7 +1,7 @@
 {
-  "firstWord": "Antojo",
+  "firstWord": "Atardecer",
   "searchPlace": "Café de la esquina",
-  "featured": {"word": "Salida a tiempo", "place": "Taquería", "time": "19:40", "emoji": "🌮", "note": "Charla larga"},
+  "featured": {"word": "Cena con amigos", "place": "Taquería", "time": "19:40", "emoji": "🌮", "note": "Charla larga"},
   "scenes": {
     "commute": {"hours": [7, 9], "words": ["Metro lleno", "Pódcast", "Casi llego tarde"], "places": ["Andén", "Parada"], "emoji": ["🚇", "🎧"]},
     "lunch": {"hours": [12, 13], "words": ["Menú del día", "Comida de casa", "Antojo"], "places": ["Comedor", "Puesto de la esquina"], "emoji": ["🌮", "🍽️"]},

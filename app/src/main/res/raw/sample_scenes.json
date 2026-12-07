@@ -1,12 +1,12 @@
 {
-  "firstWord": "Long day",
+  "firstWord": "Sunset",
   "searchPlace": "Corner café",
-  "featured": {"word": "Left on time", "place": "Taco place", "time": "19:40", "emoji": "🌮", "note": "Finally caught up"},
+  "featured": {"word": "Dinner plans", "place": "Taco place", "time": "19:40", "emoji": "🌮", "note": "Finally caught up"},
   "scenes": {
     "commute": {"hours": [7, 9], "words": ["Missed the train", "Podcast", "Standing room"], "places": ["Platform 2", "Bus stop"], "emoji": ["🚆", "🎧"]},
     "lunch": {"hours": [12, 13], "words": ["Leftovers", "Desk lunch", "Burrito bowl"], "places": ["Break room", "Food truck"], "emoji": ["🥗", "🌯"]},
     "afternoonCoffee": {"hours": [14, 16], "words": ["Iced latte", "Second coffee", "Quick walk"], "places": ["Coffee shop", "Office rooftop"], "emoji": ["☕", "🧊"]},
-    "offWork": {"hours": [17, 19], "words": ["Long day", "Left on time", "Golden hour"], "places": ["Walk home", "Riverside path"], "emoji": ["🌇", "🚶"]},
+    "offWork": {"hours": [17, 19], "words": ["Long day", "Left on time", "Sunset"], "places": ["Walk home", "Riverside path"], "emoji": ["🌇", "🚶"]},
     "lateWork": {"hours": [20, 23], "words": ["Late shift", "Last bus", "Inbox zero"], "places": ["Office", "Rideshare"], "emoji": ["🌙", "💻"]},
     "dinnerOut": {"hours": [19, 22], "words": ["Tacos", "Catching up", "One more round"], "places": ["Taco place", "Rooftop bar"], "emoji": ["🌮", "🍻"]},
     "soloDinner": {"hours": [19, 21], "words": ["Takeout", "Frozen pizza", "Dishes can wait"], "places": ["Couch", "Kitchen"], "emoji": ["🍕", "🛋️"]},

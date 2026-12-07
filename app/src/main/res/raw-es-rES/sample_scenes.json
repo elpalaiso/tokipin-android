@@ -1,7 +1,7 @@
 {
-  "firstWord": "Cañas",
+  "firstWord": "Atardecer",
   "searchPlace": "Café de la plaza",
-  "featured": {"word": "Salir a mi hora", "place": "Bar de abajo", "time": "20:30", "emoji": "🍻", "note": "Charla larga"},
+  "featured": {"word": "Quedada", "place": "Bar de abajo", "time": "20:30", "emoji": "🍻", "note": "Charla larga"},
   "scenes": {
     "commute": {"hours": [7, 9], "words": ["Metro lleno", "Pódcast", "Casi llego tarde"], "places": ["Andén", "Parada de bus"], "emoji": ["🚇", "🎧"]},
     "lunch": {"hours": [14, 15], "words": ["Menú del día", "Táper", "Bocadillo"], "places": ["Bar de abajo", "Oficina"], "emoji": ["🥪", "🍽️"]},

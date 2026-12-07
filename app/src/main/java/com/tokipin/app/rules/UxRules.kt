@@ -238,8 +238,29 @@ object TimeRules {
         pattern12: String = "a h:mm", pattern24: String = "HH:mm",
     ): String {
         val time = parse(value) ?: return value
-        return DateTimeFormatter.ofPattern(if (is24Hour) pattern24 else pattern12, locale).format(time)
+        return Formatters.ofPattern(if (is24Hour) pattern24 else pattern12, locale).format(time)
     }
+}
+
+/**
+ * DateTimeFormatter by pattern and locale, made once. Times, card dates and TalkBack dates are
+ * formatted for every cell and card on screen; parsing the pattern (and asking ICU for the best
+ * pattern of a skeleton) each time showed up while scrolling long journals.
+ */
+object Formatters {
+    private val patterns = java.util.concurrent.ConcurrentHashMap<Pair<String, Locale>, DateTimeFormatter>()
+    private val skeletons = java.util.concurrent.ConcurrentHashMap<Pair<String, Locale>, DateTimeFormatter>()
+    private val styles = java.util.concurrent.ConcurrentHashMap<Pair<java.time.format.FormatStyle, Locale>, DateTimeFormatter>()
+
+    fun ofPattern(pattern: String, locale: Locale): DateTimeFormatter =
+        patterns.getOrPut(pattern to locale) { DateTimeFormatter.ofPattern(pattern, locale) }
+
+    /** The platform's best pattern for [skeleton] in [locale] ([best] is DateFormat.getBestDateTimePattern on Android). */
+    fun ofSkeleton(skeleton: String, locale: Locale, best: (Locale, String) -> String): DateTimeFormatter =
+        skeletons.getOrPut(skeleton to locale) { DateTimeFormatter.ofPattern(best(locale, skeleton), locale) }
+
+    fun ofLocalizedDate(style: java.time.format.FormatStyle, locale: Locale): DateTimeFormatter =
+        styles.getOrPut(style to locale) { DateTimeFormatter.ofLocalizedDate(style).withLocale(locale) }
 }
 
 object EmojiRules {

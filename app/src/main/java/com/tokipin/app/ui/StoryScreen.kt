@@ -59,7 +59,9 @@ fun StoryScreen(vm: AppViewModel) {
         mutableStateOf(TextFieldValue(vm.storyText, TextRange(vm.storyText.length)))
     }
     if (field.text != vm.storyText && field.composition == null) field = TextFieldValue(vm.storyText, TextRange(vm.storyText.length))
-    val length = DayStory.length(field.text)
+    // Counted on every keystroke: below the counter's threshold in UTF-16 units it is below it in
+    // characters too, and the exact count is not shown, so the grapheme walk is skipped.
+    val length = if (field.text.length < DayStory.COUNTER_FROM) field.text.length else DayStory.length(field.text)
     val format = remember(com.tokipin.app.AppLocale.format) { java.text.NumberFormat.getIntegerInstance(com.tokipin.app.AppLocale.format) }
     val limitText = format.format(DayStory.LIMIT)
     val spokenCount = stringResource(R.string.cd_story_count, format.format(length), limitText)
