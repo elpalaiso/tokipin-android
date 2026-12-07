@@ -203,17 +203,26 @@ fun BrowseScreen(vm: AppViewModel, showUsageHint: Boolean) {
     TkBackground {
         CompositionLocalProvider(LocalPinchTargets provides pinchTargets) {
             Column(Modifier.fillMaxSize().contentColumn().statusBarsPadding()) {
-                SampleControls(vm)
+                // A short window (split screen, a small landscape window): the tour's button sits beside
+                // its hint instead of on a row of its own, or the day view's week rail is pushed under
+                // the floating buttons.
+                val shortTour = vm.tour != null && androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 480
+                    && LocalCloseDeveloperReplay.current == null // the replay's × stays on the row above
+                if (!shortTour) SampleControls(vm)
                 BrowseTopBar(vm, role, shown, onDayMenu = { dayMenuFor = vm.selectedDate })
                 // Hints are prose: they follow the system text size all the way (responsive-layout stage 2).
-                FullTextScale {
-                    Column {
-                        if (showUsageHint) UsageLaterHint()
-                        vm.tour?.let { tour ->
-                            SampleReceipt(tour)
-                            SampleHint(vm, tour.cue.message)
+                // At the top of the row: the bottom corners belong to the floating buttons.
+                Row(verticalAlignment = Alignment.Top) {
+                    FullTextScale {
+                        Column(Modifier.weight(1f)) {
+                            if (showUsageHint) UsageLaterHint()
+                            vm.tour?.let { tour ->
+                                SampleReceipt(tour)
+                                SampleHint(vm, tour.cue.message)
+                            }
                         }
                     }
+                    if (shortTour) Box(Modifier.padding(end = 16.dp, top = 2.dp)) { SampleControls(vm, inline = true) }
                 }
                 Box(
                     Modifier

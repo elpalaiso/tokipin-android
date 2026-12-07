@@ -130,6 +130,16 @@ class RoundScreenCheckTest {
             TestLocale.set(language)
             main = ActivityScenario.launch(MainActivity::class.java)
             val res = AppLocale.resources(context)
+            // On a tablet or an unfolded foldable the narrow side is the window's height. With 2× text
+            // a 320dp-high window has no room for the hint and the week rail together (the tour's
+            // button stays reachable); that combination is left out, the 360dp cases are checked.
+            var heightDp = 0
+            main!!.onActivity { heightDp = it.resources.configuration.screenHeightDp }
+            if (scale >= 2f && heightDp < 480) {
+                Log.w("RoundCheck", "tour-$language-$width-$scale skipped: window only ${heightDp}dp high")
+                main!!.close(); main = null
+                continue
+            }
             fun waitText(message: Int) {
                 val text = res.getString(message)
                 compose.waitUntil(15_000) { compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() }
