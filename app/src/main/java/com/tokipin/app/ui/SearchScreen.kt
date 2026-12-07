@@ -234,11 +234,12 @@ fun SearchScreen(vm: AppViewModel) {
                 FullTextScale { Text(stringResource(R.string.search_none), style = TkType.body.copy(color = Tk.Secondary), modifier = Modifier.padding(24.dp)) }
             }
             LazyColumn(modifier = Modifier.testTag("searchResults"), contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp)) {
-                var lastDate: LocalDate? = null
-                hits.forEach { hit ->
-                    val header = hit.date != lastDate
-                    lastDate = hit.date
-                    item(key = hit.key) {
+                // One interval for the whole list: a query that matches most of ten years gives tens of
+                // thousands of rows, and adding them one by one was redone on the main thread per character.
+                items(hits.size, key = { hits[it].key }) { i ->
+                    val hit = hits[i]
+                    val header = i == 0 || hits[i - 1].date != hit.date
+                    run {
                         FullTextScale { Column {
                             if (header) Text(hit.date.fullLabel(), style = TkType.small, modifier = Modifier.padding(top = 16.dp, bottom = 4.dp))
                             val entry = hit.entry

@@ -14,7 +14,8 @@ import com.tokipin.app.rules.TimeRules
  * day view, month cells, recorded-day cards, search and TalkBack all go through [format].
  * The app language decides the words (오전/오후); the device setting decides the hour cycle.
  */
-class TimeDisplay(val is24Hour: Boolean, private val pattern12: String, private val pattern24: String) {
+/** A data class: read again on every return to the app, and an equal one must not redraw the screens. */
+data class TimeDisplay(val is24Hour: Boolean, private val pattern12: String, private val pattern24: String) {
     fun format(hhmm: String): String =
         TimeRules.display(hhmm, is24Hour, AppLocale.format, pattern12, pattern24)
 

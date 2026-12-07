@@ -186,4 +186,46 @@ class RecordCrudTest {
     }
 
     // endregion
+
+    // region A fragment opened and left as it was
+
+    @Test fun lookingAtASavedFragmentIsNotADraft() {
+        val opened = Draft(date = day.toString(), items = saved)
+        assertTrue(DraftRules.holdsNothingNew(opened, saved))
+        // Tapped: its value sits in the field, untouched.
+        val tapped = opened.copy(editId = "b", raw = "연남동", kind = EntryKind.PLACE)
+        assertTrue(DraftRules.holdsNothingNew(tapped, saved))
+        // Tapping another fragment confirms the first as it was: still nothing changed.
+        val confirmed = (DraftRules.commit(tapped) as Commit.Ok).draft
+        assertFalse(confirmed.changed)
+        assertEquals(saved, confirmed.items)
+        assertTrue(DraftRules.holdsNothingNew(confirmed.copy(editId = "c", raw = "16:20", kind = EntryKind.TIME), saved))
+    }
+
+    @Test fun anythingTypedOrMovedIsADraft() {
+        val opened = Draft(date = day.toString(), items = saved)
+        assertFalse(DraftRules.holdsNothingNew(opened.copy(raw = "새 단어"), saved))
+        assertFalse(DraftRules.holdsNothingNew(opened.copy(editId = "b", raw = "연남동 골목", kind = EntryKind.PLACE), saved))
+        // The same text under another tool is a change of kind.
+        assertFalse(DraftRules.holdsNothingNew(opened.copy(editId = "b", raw = "연남동", kind = EntryKind.WORD), saved))
+        assertFalse(DraftRules.holdsNothingNew(DraftRules.move(opened, 0, 2), saved))
+        val edited = (DraftRules.commit(opened.copy(editId = "a", raw = "귤잼", kind = EntryKind.WORD)) as Commit.Ok).draft
+        assertTrue(edited.changed)
+        assertFalse(DraftRules.holdsNothingNew(edited, saved))
+    }
+
+    @Test fun changedAndPutBackHoldsNothingNew() {
+        val opened = Draft(date = day.toString(), items = saved)
+        val back = DraftRules.move(DraftRules.move(opened, 0, 2), 2, 0)
+        assertTrue(back.changed)
+        assertTrue(DraftRules.holdsNothingNew(back, saved))
+        // An empty day: a fragment added and removed again leaves nothing to keep.
+        val empty = Draft(date = day.toString())
+        val added = (DraftRules.commit(empty.copy(raw = "잠깐")) as Commit.Ok).draft
+        val (removed, _) = DraftRules.remove(added, added.items.mapTo(HashSet()) { it.id })
+        assertTrue(DraftRules.holdsNothingNew(removed, emptyList()))
+        assertFalse(DraftRules.holdsNothingNew(added, emptyList()))
+    }
+
+    // endregion
 }

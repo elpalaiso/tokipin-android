@@ -1223,7 +1223,7 @@ private val BENTO_SHAPE = RoundedCornerShape(16.dp)
 private class BentoRowUi(val dates: List<LocalDate>, val cards: List<BentoCard>, val geometry: com.tokipin.app.rules.Bento.Row)
 
 /** One piece of a card's flowing line: a fragment (icon for place and time) or the " · " between. */
-private class BentoPiece(val entry: Entry?, val text: String, val width: Float, val rows: Int = 1)
+private class BentoPiece(val entry: Entry?, val text: String, val width: Float, val rows: Int = 1, val height: Float = 0f)
 
 /** A measured card: its lines of pieces, natural size and height, all in dp. */
 private class BentoCard(val label: String, val lines: List<List<BentoPiece>>, val size: com.tokipin.app.rules.Bento.Card, val height: Float)
@@ -1239,8 +1239,8 @@ private class BentoMeasure(
     val fragment: androidx.compose.ui.text.TextStyle,
     val label: androidx.compose.ui.text.TextStyle,
 ) {
-    private fun widthOf(text: String, style: androidx.compose.ui.text.TextStyle): Float =
-        with(density) { measurer.measure(text, style, softWrap = false, maxLines = 1).size.width.toDp().value }
+    private fun sizeOf(text: String, style: androidx.compose.ui.text.TextStyle): Pair<Float, Float> =
+        with(density) { measurer.measure(text, style, softWrap = false, maxLines = 1).size.let { it.width.toDp().value to it.height.toDp().value } }
 
     val lineHeight: Float = with(density) { measurer.measure("가", fragment).size.height.toDp().value }
 
@@ -1248,26 +1248,40 @@ private class BentoMeasure(
     private val scale: Float = com.tokipin.app.rules.LargeText.cardScale(with(density) { fragment.fontSize.toDp().value })
     val sep: Float = SEP * scale
     val icon: Float = ICON * scale
-    private val labelHeight: Float = with(density) { measurer.measure("26 / 목", label).size.height.toDp().value }
+    private val sepHeight: Float = sizeOf("·", fragment).second
 
-    /** Lines a fragment takes when wrapped to [width] dp. */
-    private fun rowsOf(text: String, width: Float): Int {
+    /**
+     * Widths as the layout will make them: every spacer, icon and text is placed on whole pixels,
+     * each rounded on its own. Summing the dp values instead left the last text of a line up to
+     * 2px short (seen as "09:05" losing its edge at 320dp with 2× text).
+     */
+    private fun placed(vararg parts: Float): Float = with(density) { parts.sumOf { it.dp.roundToPx() }.toDp().value }
+    private val sepWidth: Float = placed(SEP_BEFORE, sep, SEP_AFTER)
+    private val iconWidth: Float = placed(icon, ICON_GAP)
+    /** The card's own width and its two paddings are rounded too: at most half a pixel each. */
+    private val rounding: Float = with(density) { 2.toDp().value }
+
+    /** Lines a fragment takes when wrapped to [width] dp, and the height of those lines. */
+    private fun wrapped(text: String, width: Float): Pair<Int, Float> {
         val px = with(density) { width.dp.toPx() }.toInt().coerceAtLeast(1)
-        return measurer.measure(text, fragment, constraints = androidx.compose.ui.unit.Constraints(maxWidth = px)).lineCount
+        val result = measurer.measure(text, fragment, constraints = androidx.compose.ui.unit.Constraints(maxWidth = px))
+        return result.lineCount to with(density) { result.size.height.toDp().value }
     }
 
     fun card(date: LocalDate, items: List<Entry>, time: TimeDisplay, rowWidth: Float): BentoCard {
         val label = date.cardLabel()
         val pieces = mutableListOf<BentoPiece>()
-        val maxContent = rowWidth - com.tokipin.app.rules.Bento.PAD_LEADING - com.tokipin.app.rules.Bento.PAD_TRAILING
+        val maxContent = rowWidth - com.tokipin.app.rules.Bento.PAD_LEADING - com.tokipin.app.rules.Bento.PAD_TRAILING - rounding
         items.forEachIndexed { i, e ->
-            if (i > 0) pieces += BentoPiece(null, "·", SEP_BEFORE + sep + SEP_AFTER)
-            val icon = if (e.kind == EntryKind.PLACE || e.kind == EntryKind.TIME) this.icon + ICON_GAP else 0f
+            if (i > 0) pieces += BentoPiece(null, "·", sepWidth, height = sepHeight)
+            val icon = if (e.kind == EntryKind.PLACE || e.kind == EntryKind.TIME) iconWidth else 0f
             val text = time.text(e)
-            val width = icon + widthOf(text, fragment)
+            val (textWidth, textHeight) = sizeOf(text, fragment)
+            val width = icon + textWidth
             // A fragment wider than the card (a long word, large text, a narrow pane) wraps inside
             // it on a line of its own instead of being cut at the card's edge, as on iOS.
-            pieces += if (width > maxContent) BentoPiece(e, text, maxContent, rowsOf(text, maxContent - icon)) else BentoPiece(e, text, width)
+            pieces += if (width > maxContent) wrapped(text, maxContent - icon).let { (rows, height) -> BentoPiece(e, text, maxContent, rows, height) }
+            else BentoPiece(e, text, width, height = textHeight)
         }
         // Wrap between fragments; a separator never starts a line.
         val lines = mutableListOf(mutableListOf<BentoPiece>())
@@ -1287,10 +1301,14 @@ private class BentoMeasure(
             k++
         }
         val widest = lines.maxOf { l -> l.sumOf { it.width.toDouble() }.toFloat() }
-        val labelWidth = widthOf(label, this.label)
-        val natural = com.tokipin.app.rules.Bento.natural(maxOf(widest, labelWidth), rowWidth)
+        val (labelWidth, labelHeight) = sizeOf(label, this.label)
+        val natural = com.tokipin.app.rules.Bento.natural(maxOf(widest, labelWidth) + rounding, rowWidth)
         val textRows = lines.sumOf { l -> l.maxOf { it.rows } }
-        val height = TOP + labelHeight + LABEL_GAP + lineHeight * textRows + BOTTOM
+        // The heights of the texts as they are, not of a sample: a line box depends on the fonts
+        // its characters come from (digits and Latin stand taller than Hangul at large text, Thai
+        // taller still), and a card sized from a sample cut the taller ones at the bottom.
+        val textHeight = lines.sumOf { l -> maxOf(l.maxOf { it.height }, lineHeight * l.maxOf { it.rows }).toDouble() }.toFloat()
+        val height = TOP + labelHeight + LABEL_GAP + textHeight + BOTTOM
         return BentoCard(label, lines, com.tokipin.app.rules.Bento.Card(natural, textRows > 1), height)
     }
 
