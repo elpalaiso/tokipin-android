@@ -151,7 +151,20 @@ object DraftRules {
         val index = items.indexOfFirst { it.id == d.editId }
         if (index >= 0) items[index] = items[index].copy(kind = d.kind, value = value)
         else items += Entry(kind = d.kind, value = value)
-        return Commit.Ok(d.copy(items = items, raw = "", editId = null, changed = true))
+        // Confirming a fragment exactly as it was (tapped to look at, then left) changes nothing.
+        return Commit.Ok(d.copy(items = items, raw = "", editId = null, changed = d.changed || items != d.items))
+    }
+
+    /**
+     * Nothing in [d] differs from the day's [saved] fragments: the same fragments in the same
+     * order, and no typed value other than a saved fragment opened and left as it was. Such a
+     * draft is not worth keeping, reopening at launch, or saving again.
+     */
+    fun holdsNothingNew(d: Draft, saved: List<Entry>): Boolean {
+        if (d.items != saved) return false
+        if (d.raw.isBlank()) return true
+        val editing = d.items.firstOrNull { it.id == d.editId } ?: return false
+        return editing.kind == d.kind && editing.value == EntryRules.normalized(d.kind, d.raw)
     }
 
     /** Leaving a pending value or an edit without confirming it keeps the items as they were. */

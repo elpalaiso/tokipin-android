@@ -88,7 +88,33 @@ class MainActivity : ComponentActivity() {
                 // Re-read the 12/24-hour setting whenever the app comes back to the foreground.
                 var resumes by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
                 androidx.lifecycle.compose.LifecycleResumeEffect(vm) { resumes++; vm.refreshToday(); onPauseOrDispose { } }
-                val timeDisplay = androidx.compose.runtime.remember(resumes) { com.tokipin.app.ui.TimeDisplay.from(context) }
+                // While the app stays in front (also beside Settings in split screen): midnight, a
+                // new time zone or a changed clock moves "today"; a changed clock or 12/24-hour
+                // setting is read again. The minute tick covers devices that skip the date broadcast.
+                androidx.compose.runtime.DisposableEffect(vm) {
+                    val receiver = object : android.content.BroadcastReceiver() {
+                        override fun onReceive(context: android.content.Context?, intent: android.content.Intent?) {
+                            if (intent?.action == android.content.Intent.ACTION_TIME_CHANGED) resumes++
+                            vm.refreshTodayIfChanged()
+                        }
+                    }
+                    val filter = android.content.IntentFilter().apply {
+                        addAction(android.content.Intent.ACTION_DATE_CHANGED)
+                        addAction(android.content.Intent.ACTION_TIMEZONE_CHANGED)
+                        addAction(android.content.Intent.ACTION_TIME_CHANGED)
+                        addAction(android.content.Intent.ACTION_TIME_TICK)
+                    }
+                    androidx.core.content.ContextCompat.registerReceiver(
+                        context, receiver, filter, androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED,
+                    )
+                    onDispose { runCatching { context.unregisterReceiver(receiver) } }
+                }
+                // The same instance is kept while the setting reads the same: a new one would redraw every
+                // screen, measure the day cards again and rebuild the search index on each return to the app.
+                val readTime = androidx.compose.runtime.remember(resumes) { com.tokipin.app.ui.TimeDisplay.from(context) }
+                val keptTime = androidx.compose.runtime.remember { arrayOf(readTime) }
+                if (keptTime[0] != readTime) keptTime[0] = readTime
+                val timeDisplay = keptTime[0]
                 val retainedSettings = if (personal.settingsOpen) androidx.compose.runtime.saveable.rememberSaveableStateHolder() else null
                 val fold = com.tokipin.app.ui.rememberFold()
                 CompositionLocalProvider(

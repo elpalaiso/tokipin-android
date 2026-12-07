@@ -209,7 +209,9 @@ class AppViewModel private constructor(
                 }
             }
             val drafts = store.loadDrafts()
-            keptDrafts = drafts.drafts.filter { it.hasContent }.associateBy { it.date }
+            // A draft that holds nothing the saved day does not (a fragment opened and left as it
+            // was) is no draft: it would reopen the editor and keep imports away from that day.
+            keptDrafts = drafts.drafts.filter { it.hasContent && !DraftRules.holdsNothingNew(it, journal.itemsOn(it.localDate)) }.associateBy { it.date }
             draft = drafts.active?.let { keptDrafts[it] }
             // Story drafts only for days that still have fragments; one equal to the saved story is no draft.
             storyDrafts = drafts.stories.filter { (date, text) ->
@@ -452,7 +454,9 @@ class AppViewModel private constructor(
     fun saveDraft() {
         if (savingDraft || !commitRaw()) return
         val d = draft ?: return
-        if (!d.changed && (tour == null || d.items == journal.itemsOn(d.localDate))) {
+        // Nothing to write: untouched, or changed and put back as it was (the day keeps its stamp).
+        val same = d.items == journal.itemsOn(d.localDate)
+        if ((!d.changed || (same && d.items.isNotEmpty())) && (tour == null || same)) {
             if (d.items.isEmpty()) { editorMessage = res.getString(R.string.editor_need_one); return }
             closeEditor(d.localDate, keepDraft = false, saved = true)
             return
@@ -517,7 +521,7 @@ class AppViewModel private constructor(
     /** Back keeps the draft; "+" on the home continues it. */
     fun leaveEditor() {
         val d = draft ?: return
-        val pending = d.raw.isNotBlank() || d.changed
+        val pending = (d.raw.isNotBlank() || d.changed) && !DraftRules.holdsNothingNew(d, journal.itemsOn(d.localDate))
         closeEditor(d.localDate, keepDraft = pending)
     }
 
@@ -697,6 +701,10 @@ class AppViewModel private constructor(
     fun refreshToday() {
         today = com.tokipin.app.rules.AppClock.today()
         reconcileRecorded()
+    }
+    /** The date moved while the app stayed in front (midnight, a new time zone, a changed clock). */
+    fun refreshTodayIfChanged() {
+        if (com.tokipin.app.rules.AppClock.today() != today) refreshToday()
     }
 
     /** From the earlier of 11 months ago and the oldest saved record, to the current month. */
@@ -1162,7 +1170,7 @@ class AppViewModel private constructor(
     private fun latestSelectableDate(): LocalDate = journal.recordedDates().firstOrNull(range::canWrite) ?: today
 
     private fun importDraftDates(): Set<String> {
-        val active = draft?.takeIf { it.hasContent }
+        val active = draft?.takeIf { it.hasContent && !DraftRules.holdsNothingNew(it, journal.itemsOn(it.localDate)) }
         return if (active == null) keptDrafts.keys else keptDrafts.keys + active.date
     }
 
