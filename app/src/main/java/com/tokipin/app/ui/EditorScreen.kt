@@ -18,6 +18,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.Orientation
@@ -291,7 +292,12 @@ fun EditorScreen(vm: AppViewModel, showUsageHint: Boolean) {
                 if (draft.items.isNotEmpty()) listState.animateScrollToItem(listState.layoutInfo.totalItemsCount.coerceAtLeast(1) - 1)
             }
 
-            Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            // In a window too short for all of it (split screen, a small landscape window) the tools
+            // scroll instead of being squeezed: the time fields were cut to half their height there.
+            Column(
+                Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
                 vm.editorMessage?.let {
                     Text(it, style = TkType.label.copy(color = Tk.DangerText), modifier = Modifier.padding(horizontal = 6.dp))
                 }
@@ -966,6 +972,10 @@ private fun TimePanel(
     // (a phone with the display zoomed) keeps them beside smaller fields, or the tool bar is crushed.
     val tall = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp >= 640
     val stacked = !fits && besideScale < 0.8f && tall
+    // A short window (split screen, landscape): + and cancel go side by side, so the panel is as
+    // low as the fields; the fields give up the width for the second button.
+    val short = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 480
+    val shortScale = ((panelWidth - besideStart - narrowInset * 2 - 48.dp * 2 - 8.dp) / fieldsWidth).coerceAtMost(1f)
     val panel = Modifier.fillMaxWidth().glass(RoundedCornerShape(22.dp)).background(Tk.Surface.copy(alpha = 0.6f))
     val fields: @Composable (Modifier) -> Unit = { modifier ->
         TimeInput(
@@ -1010,7 +1020,15 @@ private fun TimePanel(
             }
         }
     }
-    if (stacked) {
+    if (short && shortScale >= 0.7f) {
+        Row(panel.padding(start = besideStart, end = narrowInset).padding(top = 10.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            fields(scaled(shortScale))
+            Spacer(Modifier.weight(1f))
+            cancel(false)
+            Spacer(Modifier.width(8.dp))
+            add()
+        }
+    } else if (stacked) {
         val scale = ((panelWidth - narrowInset * 2) / fieldsWidth).coerceAtMost(1f)
         Column(panel.padding(horizontal = narrowInset).padding(top = 10.dp, bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             fields(scaled(scale))
