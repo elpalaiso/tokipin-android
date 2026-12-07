@@ -1,12 +1,12 @@
 {
-  "firstWord": "Apéro",
+  "firstWord": "Coucher de soleil",
   "searchPlace": "Café du coin",
-  "featured": {"word": "Fini à l’heure", "place": "Terrasse", "time": "19:40", "emoji": "🍷", "note": "Papoté longtemps"},
+  "featured": {"word": "Dîner entre amis", "place": "Terrasse", "time": "19:40", "emoji": "🍷", "note": "Papoté longtemps"},
   "scenes": {
     "commute": {"hours": [7, 9], "words": ["Métro bondé", "Podcast", "Réveil raté"], "places": ["Quai du métro", "Arrêt de bus"], "emoji": ["🚇", "🎧"]},
     "lunch": {"hours": [12, 13], "words": ["Formule du midi", "Restes d’hier", "Sandwich"], "places": ["Cantine", "Boulangerie"], "emoji": ["🥪", "🍽️"]},
     "afternoonCoffee": {"hours": [14, 16], "words": ["Deuxième café", "Pause goûter", "Petit tour"], "places": ["Machine à café", "Terrasse"], "emoji": ["☕", "🍫"]},
-    "offWork": {"hours": [18, 19], "words": ["Fini à l’heure", "Lumière du soir", "Retour à pied"], "places": ["Chemin du retour", "Quais"], "emoji": ["🌇", "🚶"]},
+    "offWork": {"hours": [18, 19], "words": ["Fini à l’heure", "Coucher de soleil", "Retour à pied"], "places": ["Chemin du retour", "Quais"], "emoji": ["🌇", "🚶"]},
     "lateWork": {"hours": [21, 23], "words": ["Heures sup", "Dernier métro", "Enfin fini"], "places": ["Bureau", "Taxi"], "emoji": ["🌙", "💻"]},
     "dinnerOut": {"hours": [19, 22], "words": ["Apéro", "Ça faisait longtemps", "Un dernier verre"], "places": ["Terrasse", "Bistrot"], "emoji": ["🍷", "🧀"]},
     "soloDinner": {"hours": [19, 21], "words": ["Pâtes", "Livraison", "Vaisselle demain"], "places": ["Cuisine", "Canapé"], "emoji": ["🍝", "🛋️"]},

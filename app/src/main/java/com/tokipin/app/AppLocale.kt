@@ -35,7 +35,15 @@ object AppLocale {
      * device speaks that language too, so British English reads "Wed, 25 Nov 2026" and Mexican
      * Spanish uses Mexico's conventions, while the words stay in the app language.
      */
-    val format: Locale get() = formatFor(current, device)
+    val format: Locale
+        get() {
+            // Read on every date label, weekday and time on screen: built once per (app, device) pair.
+            val app = current
+            val dev = device
+            formatCache?.let { (a, d, f) -> if (a === app && d === dev) return f }
+            return formatFor(app, dev).also { formatCache = Triple(app, dev, it) }
+        }
+    @Volatile private var formatCache: Triple<Locale, Locale, Locale>? = null
 
     fun formatFor(app: Locale, device: Locale): Locale {
         val sameScript = device.script.isEmpty() || app.script.isEmpty() || device.script == app.script
@@ -70,9 +78,13 @@ object AppLocale {
      */
     val firstDayOfWeek: java.time.DayOfWeek
         get() {
-            val icu = android.icu.util.Calendar.getInstance(android.icu.util.ULocale.forLocale(device)).firstDayOfWeek
-            return java.time.DayOfWeek.SUNDAY.plus((icu - 1).toLong())
+            // An ICU calendar per call is slow, and the calendars ask for every month they draw.
+            val dev = device
+            weekStartCache?.let { (d, day) -> if (d === dev) return day }
+            val icu = android.icu.util.Calendar.getInstance(android.icu.util.ULocale.forLocale(dev)).firstDayOfWeek
+            return java.time.DayOfWeek.SUNDAY.plus((icu - 1).toLong()).also { weekStartCache = dev to it }
         }
+    @Volatile private var weekStartCache: Pair<Locale, java.time.DayOfWeek>? = null
 
     /** Tests only (like AppClock.override): a language list used instead of the device's. */
     @Volatile var override: LocaleList? = null

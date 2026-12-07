@@ -1,7 +1,7 @@
 {
-  "firstWord": "칼퇴",
+  "firstWord": "노을",
   "searchPlace": "카페",
-  "featured": {"word": "퇴근", "place": "연남동", "time": "19:40", "emoji": "🍜", "note": "오랜만에 수다"},
+  "featured": {"word": "저녁 약속", "place": "연남동", "time": "19:40", "emoji": "🍜", "note": "오랜만에 수다"},
   "scenes": {
     "commute": {"hours": [7, 9], "words": ["지하철", "플레이리스트", "겨우 앉음"], "places": ["2호선", "버스 정류장"], "emoji": ["🚇", "🎧"]},
     "lunch": {"hours": [12, 13], "words": ["김치찌개", "줄 서는 집", "제육볶음"], "places": ["회사 앞", "구내식당"], "emoji": ["🍲", "🍚"]},

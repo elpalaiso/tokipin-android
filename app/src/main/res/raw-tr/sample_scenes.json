@@ -1,7 +1,7 @@
 {
-  "firstWord": "Çay molası",
+  "firstWord": "Gün batımı",
   "searchPlace": "Çay bahçesi",
-  "featured": {"word": "Vaktinde çıkış", "place": "Sahil", "time": "19:40", "emoji": "🍵", "note": "Uzun sohbet"},
+  "featured": {"word": "Akşam buluşması", "place": "Sahil", "time": "19:40", "emoji": "🍵", "note": "Uzun sohbet"},
   "scenes": {
     "commute": {"hours": [7, 9], "words": ["Metrobüs", "Podcast", "Az kalsın gecikiyordum"], "places": ["Durak", "Vapur iskelesi"], "emoji": ["🚌", "🎧"]},
     "lunch": {"hours": [12, 13], "words": ["Esnaf lokantası", "Evden yemek", "Simit"], "places": ["Lokanta", "Ofis mutfağı"], "emoji": ["🍲", "🥯"]},

@@ -269,7 +269,7 @@ object DayStory {
     fun commit(text: String, saved: String?): Commit {
         val next = normalized(text)
         if (next.orEmpty() == saved.orEmpty()) return Commit(CommitAction.UNCHANGED, saved)
-        if (next != null && length(next) > LIMIT) return Commit(CommitAction.BLOCKED, saved)
+        if (next != null && longerThan(next, LIMIT)) return Commit(CommitAction.BLOCKED, saved)
         return if (next == null) Commit(CommitAction.DELETE, null) else Commit(CommitAction.SAVE, next)
     }
 
@@ -297,6 +297,9 @@ object DayStory {
     }
 
     fun unifyBreaks(text: String): String = text.replace("\r\n", "\n").replace('\r', '\n')
+
+    /** Whether [text] has more than [count] characters; counts graphemes only when it can. */
+    fun longerThan(text: String, count: Int): Boolean = text.length > count && length(text) > count
 
     fun length(text: String): Int {
         if (text.isEmpty()) return 0
@@ -327,6 +330,9 @@ object DayStory {
      */
     fun limit(before: String, after: String): Edit? {
         val next = unifyBreaks(after)
+        // Every typed character in a story of normal length: no grapheme count needed (a text has
+        // at most as many characters as UTF-16 units).
+        if (next.length <= LIMIT) return if (next == after) null else Edit(next, -1)
         val afterLength = length(next)
         if (afterLength <= LIMIT || afterLength <= length(before)) return if (next == after) null else Edit(next, -1)
         // The part that changed: what is between the common prefix and the common suffix.
@@ -346,7 +352,7 @@ object DayStory {
         return Edit(text, head.length + kept.length)
     }
 
-    fun counterShown(text: String): Boolean = length(text) >= COUNTER_FROM
+    fun counterShown(text: String): Boolean = text.length >= COUNTER_FROM && length(text) >= COUNTER_FROM
 
     /** v0.8 `storyCounter`. */
     data class Counter(val count: Int, val visible: Boolean, val atLimit: Boolean, val over: Boolean)

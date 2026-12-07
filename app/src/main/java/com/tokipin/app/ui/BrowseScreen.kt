@@ -58,6 +58,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -163,22 +164,26 @@ fun BrowseScreen(vm: AppViewModel, showUsageHint: Boolean) {
         PaneRole.DAY -> Unit
     }
 
+    // The listener lives as long as the screen; it must read the level and motion setting of now,
+    // not of the first frame (a pinch after the level changed eased in the wrong direction).
+    val currentShown by rememberUpdatedState(shown)
+    val currentReduceMotion by rememberUpdatedState(reduceMotion)
     val listener = remember(vm) {
         object : PinchListener {
             override fun onStart(origin0: Offset) { origin = origin0 }
             override fun onScale(scale0: Float) {
-                scope.launch { scale.snapTo(if (reduceMotion) 1f else scale0.coerceIn(0.5f, 2f)) }
+                scope.launch { scale.snapTo(if (currentReduceMotion) 1f else scale0.coerceIn(0.5f, 2f)) }
             }
             override fun onCancel() {
-                scope.launch { scale.animateTo(1f, tween(if (reduceMotion) 0 else UxSpec.CANCEL_MS)) }
+                scope.launch { scale.animateTo(1f, tween(if (currentReduceMotion) 0 else UxSpec.CANCEL_MS)) }
             }
             override fun onEnd(next: Level, target: Any?, origin: Offset) {
-                val zoomIn = next.ordinal > shown.ordinal
+                val zoomIn = next.ordinal > currentShown.ordinal
                 val changed = vm.pinchTo(next, target, origin.y)
                 if (!changed) { onCancel(); return }
                 haptics.report(NavEvent.LEVEL_COMMIT)
                 scope.launch {
-                    if (reduceMotion) {
+                    if (currentReduceMotion) {
                         scale.snapTo(1f)
                         alpha.snapTo(0f)
                         alpha.animateTo(1f, tween(UxSpec.REDUCED_MOTION_FADE_MS))
@@ -1193,6 +1198,7 @@ private fun MonthPage(vm: AppViewModel, month: YearMonth, onLongPress: (LocalDat
                         DayCard(
                             date = date,
                             layout = row.cards[i],
+                            measure = measure,
                             width = row.geometry.widths[i],
                             selected = date == vm.selectedDate,
                             onClick = {
@@ -1330,13 +1336,15 @@ private fun EmptyBento(width: Float) {
 private fun DayCard(
     date: LocalDate,
     layout: BentoCard,
+    measure: BentoMeasure,
     width: Float,
     selected: Boolean,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
 ) {
+    // The page's measure, not one per card: each new one built its own text measurer and measured
+    // its sample lines again, for every card a month page or a swipe brought on screen.
     val time = LocalTimeDisplay.current
-    val measure = rememberBentoMeasure()
     // Extra width beyond the natural one goes to the leading side; the content keeps its 18 trailing.
     val extra = (width - layout.size.natural).coerceAtLeast(0f)
     Column(
@@ -1662,7 +1670,9 @@ private fun MonthBlock(month: YearMonth, vm: AppViewModel, metrics: MonthMetrics
             }
         }
         val shape = RoundedCornerShape(20.dp)
-        val today = com.tokipin.app.rules.AppClock.today()
+        // The view model's today (re-read on return to the app), so a calendar left open past
+        // midnight marks the same day as the rest of the screen.
+        val today = vm.today
         Column(Modifier.padding(top = 6.dp).clip(shape).background(Tk.Surface.copy(alpha = 0.55f)).border(0.8.dp, Tk.CardBorder, shape).padding(4.dp)) {
             repeat(weeks) { week ->
                 if (week > 0) HorizontalDivider(color = Tk.Divider, modifier = Modifier.padding(horizontal = 6.dp))
@@ -1915,7 +1925,8 @@ private val MINI_DOT_OFF = com.tokipin.app.rules.LargeText.OTHER_DOT.dp
 
 /** Day numbers 1–31 of the mini months, measured once per style and colour. */
 private class MiniDayText(private val measurer: androidx.compose.ui.text.TextMeasurer, private val density: androidx.compose.ui.unit.Density) {
-    private val cache = HashMap<Long, androidx.compose.ui.text.TextLayoutResult>()
+    private data class Key(val day: Int, val bold: Boolean, val color: Color)
+    private val cache = HashMap<Key, androidx.compose.ui.text.TextLayoutResult>()
     private var widestSize: IntSize? = null
 
     /** The widest day number (bold, 10–31) and the numbers' height, in px. */
@@ -1924,7 +1935,9 @@ private class MiniDayText(private val measurer: androidx.compose.ui.text.TextMea
     }.also { widestSize = it }
 
     fun layout(day: Int, bold: Boolean, color: Color): androidx.compose.ui.text.TextLayoutResult =
-        cache.getOrPut((color.value.toLong() shl 8) xor (day.toLong() shl 1) xor (if (bold) 1L else 0L)) {
+        // The whole colour is part of the key: a packed Long shifted its alpha bits away, so two
+        // colours differing only in opacity (themes) could share one cached layout.
+        cache.getOrPut(Key(day, bold, color)) {
             measurer.measure(
                 day.toString(),
                 androidx.compose.ui.text.TextStyle(

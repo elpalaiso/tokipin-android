@@ -1,7 +1,7 @@
 {
-  "firstWord": "寄り道",
+  "firstWord": "夕焼け",
   "searchPlace": "喫茶店",
-  "featured": {"word": "定時退社", "place": "下北沢", "time": "19:40", "emoji": "🍜", "note": "久しぶりに長話"},
+  "featured": {"word": "晩ごはんの約束", "place": "下北沢", "time": "19:40", "emoji": "🍜", "note": "久しぶりに長話"},
   "scenes": {
     "commute": {"hours": [7, 9], "words": ["満員電車", "寝坊", "一本早い電車"], "places": ["駅のホーム", "バス停"], "emoji": ["🚃", "🎧"]},
     "lunch": {"hours": [12, 13], "words": ["日替わり定食", "コンビニおにぎり", "お弁当"], "places": ["会社の近く", "休憩室"], "emoji": ["🍱", "🍙"]},

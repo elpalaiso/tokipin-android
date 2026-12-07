@@ -1,7 +1,7 @@
 {
-  "firstWord": "夜跑",
+  "firstWord": "晚霞",
   "searchPlace": "巷口咖啡店",
-  "featured": {"word": "準時下班", "place": "巷口熱炒店", "time": "19:40", "emoji": "🍻", "note": "聊到忘記時間"},
+  "featured": {"word": "約吃飯", "place": "巷口熱炒店", "time": "19:40", "emoji": "🍻", "note": "聊到忘記時間"},
   "scenes": {
     "commute": {"hours": [7, 9], "words": ["擠捷運", "Podcast", "差點遲到"], "places": ["捷運站", "公車上"], "emoji": ["🚇", "🎧"]},
     "lunch": {"hours": [12, 13], "words": ["便當", "滷肉飯", "排隊名店"], "places": ["公司樓下", "自助餐店"], "emoji": ["🍱", "🥢"]},

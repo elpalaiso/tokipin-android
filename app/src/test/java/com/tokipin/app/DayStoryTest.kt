@@ -73,4 +73,19 @@ class DayStoryTest {
         assertNull(DayStory.limit(long, long.dropLast(1)))
         assertFalse(DayStory.counterShown("가".repeat(899)))
     }
+
+    /** The short-text fast paths agree with counting graphemes. */
+    @Test fun shortTextsSkipCountingButLongEmojiTextsStillCount() {
+        val family = "👨‍👩‍👧‍👦" // one character, eleven UTF-16 units
+        val emojis = family.repeat(DayStory.LIMIT)
+        assertNull(DayStory.limit(emojis.dropLast(family.length), emojis))
+        assertEquals(emojis, DayStory.limit(emojis, emojis + family)!!.text)
+        assertFalse(DayStory.longerThan(emojis, DayStory.LIMIT))
+        assertTrue(DayStory.longerThan(emojis + family, DayStory.LIMIT))
+        assertTrue(DayStory.counterShown(family.repeat(DayStory.COUNTER_FROM)))
+        assertFalse(DayStory.counterShown(family.repeat(DayStory.COUNTER_FROM - 1)))
+        assertEquals("가\n나", DayStory.limit("가", "가\r\n나")!!.text)
+        assertEquals(DayStory.CommitAction.SAVE, DayStory.commit(emojis, null).action)
+        assertEquals(DayStory.CommitAction.BLOCKED, DayStory.commit(emojis + family, null).action)
+    }
 }

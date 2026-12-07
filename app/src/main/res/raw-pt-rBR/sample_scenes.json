@@ -1,7 +1,7 @@
 {
-  "firstWord": "Happy hour",
+  "firstWord": "Pôr do sol",
   "searchPlace": "Café da esquina",
-  "featured": {"word": "Saída no horário", "place": "Boteco", "time": "19:40", "emoji": "🍻", "note": "Papo longo"},
+  "featured": {"word": "Encontro com amigos", "place": "Boteco", "time": "19:40", "emoji": "🍻", "note": "Papo longo"},
   "scenes": {
     "commute": {"hours": [7, 9], "words": ["Metrô lotado", "Podcast", "Quase atrasei"], "places": ["Plataforma", "Ponto de ônibus"], "emoji": ["🚇", "🎧"]},
     "lunch": {"hours": [12, 13], "words": ["Marmita", "Prato feito", "Fila do almoço"], "places": ["Copa", "Restaurante a quilo"], "emoji": ["🍛", "🍽️"]},

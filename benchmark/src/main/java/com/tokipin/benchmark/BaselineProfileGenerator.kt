@@ -22,9 +22,11 @@ class BaselineProfileGenerator {
     @get:Rule val rule = BaselineProfileRule()
 
     @Test fun generate() = rule.collect(packageName = "com.tokipin.app", includeInStartupProfile = true) {
+        // The steps find menu items by their Korean labels, whatever the emulator language.
+        device.executeShellCommand("cmd locale set-app-locales com.tokipin.app --locales ko")
         pressHome()
         startActivityAndWait(Intent().setClassName(packageName, "$packageName.MainActivity").putExtra("tokipin.seed", "large"))
-        device.wait(Until.hasObject(By.res("level_RECORDS")), 30_000)
+        device.wait(Until.hasObject(By.res(LAUNCH_LEVEL)), 30_000)
         device.wait(Until.findObject(By.res("usageLater")), 1_000)?.click()
         device.waitForIdle()
 
@@ -47,6 +49,12 @@ class BaselineProfileGenerator {
                 list.fling(Direction.DOWN); device.waitForIdle()
             }
             if (level == "DAILY") {
+                // Today may have no records: step back to a day that has some, then open the editor.
+                repeat(14) {
+                    if (device.hasObject(By.res("editDay"))) return@repeat
+                    device.findObject(By.res("dayBody"))?.let { b -> b.setGestureMargin(device.displayWidth / 10); b.swipe(Direction.RIGHT, 0.6f, 1800) }
+                    device.waitForIdle()
+                }
                 device.findObject(By.res("editDay"))?.click()
                 device.wait(Until.hasObject(By.res("editorList")), 5_000)
                 val rows = device.findObjects(By.res(java.util.regex.Pattern.compile("editRow_.*")))
@@ -54,8 +62,23 @@ class BaselineProfileGenerator {
                 device.waitForIdle()
                 device.pressBack()
                 device.waitForIdle()
+                // 이야기: the day's story (or the line to write one), a few characters, back as a draft.
+                device.findObject(By.res(java.util.regex.Pattern.compile("(dayStory|writeStory)_.*")))?.let { row ->
+                    row.click()
+                    device.wait(Until.hasObject(By.res("storyField")), 5_000)
+                    device.findObject(By.res("storyField"))?.let { f -> f.text = (f.text ?: "") + " 산책" }
+                    device.waitForIdle()
+                    // The first back may only close the keyboard.
+                    repeat(2) { if (device.hasObject(By.res("storyField"))) { device.pressBack(); device.waitForIdle() } }
+                }
             }
         }
+
+        // Settings, where the colour themes are chosen.
+        device.findObject(By.res("openSettings"))?.click()
+        device.waitForIdle()
+        device.pressBack()
+        device.waitForIdle()
 
         device.findObject(By.desc("기록 검색"))?.click()
         device.wait(Until.hasObject(By.res("searchField")), 5_000)
